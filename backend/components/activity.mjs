@@ -12,11 +12,11 @@ export default function Activity(id, category, date, idUser, start_time, end_tim
 
     this.toString = () => {
         return `Id: ${this.id}, ` +
-            `Categoria: ${this.category}, ` +
-            `Data: ${this.date}, ` +
-            `Orario Inizio: ${this.start_time}, ` +
-            `Orario Fine: ${this.end_time}, ` +
-            `Ripetizione: ${this.repetition}, ` +
-            `Descrizione: ${this.description}`;
+            `Category: ${this.category}, ` +
+            `Date: ${this.date}, ` +
+            `Start Time: ${this.start_time}, ` +
+            `End Time: ${this.end_time}, ` +
+            `Repetition: ${this.repetition}, ` +
+            `Description: ${this.description}`;
     };
 }
