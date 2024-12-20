@@ -10,11 +10,11 @@ export default function Feedback(id, q1, q2, q3, q4, q5, idUser, date) {
     this.date = new dayjs(date).format('YYYY/MM/DD');
     this.toString = () => {
         return `Id: ${this.id}, ` +
-            `Q1: ${this.q1 ?? "Not answered"}, ` +
-            `Q2: ${this.q2 ?? "Not answered"}, ` +
-            `Q3: ${this.q3 ?? "Not answered"}, ` +
-            `Q4: ${this.q4 ?? "Not answered"}, ` +
-            `Q5: ${this.q5 ?? "Not answered"}, ` +
+            `Q1: ${this.q1}, ` +
+            `Q2: ${this.q2}, ` +
+            `Q3: ${this.q3}, ` +
+            `Q4: ${this.q4}, ` +
+            `Q5: ${this.q5}, ` +
             `IdUser: ${this.idUser}, ` +
             `Date: ${this.date}`;
     };
