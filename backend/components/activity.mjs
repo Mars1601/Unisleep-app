@@ -8,7 +8,7 @@ export default function Activity(id, category, date, idUser, start_time, end_tim
     this.start_time = dayjs(start_time).format('HH:mm:ss');
     this.end_time = dayjs(end_time).format('HH:mm:ss'); 
     this.repetition = repetition;
-    this.description = description;
+    this.description = description ?? null;
 
     this.toString = () => {
         return `Id: ${this.id}, ` +
@@ -17,6 +17,6 @@ export default function Activity(id, category, date, idUser, start_time, end_tim
             `Start Time: ${this.start_time}, ` +
             `End Time: ${this.end_time}, ` +
             `Repetition: ${this.repetition}, ` +
-            `Description: ${this.description}`;
+            `Description: ${this.description !== null ? this.description : 'N/A'}`;
     };
 }
