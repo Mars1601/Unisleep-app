@@ -10,7 +10,16 @@ class DaoSuggestedActivity {
                     //unico errore: non ci sono attività suggerite
                     res({error: "No suggested_activity found"});
                 } else {
-                    res(rows);
+                    const suggested_activities = rows.map(row => new suggested_activity(
+                        row.id,
+                        row.category,
+                        row.userid,
+                        row.date,
+                        row.start_time,
+                        row.end_time,
+                        row.check
+                    ));
+                    res(suggested_activities);
                 }
             });
         });
