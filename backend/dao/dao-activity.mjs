@@ -1,5 +1,5 @@
 import db from './db.mjs';
-import Activity from './path-to-activity-class.mjs'; // Adjust the import path accordingly
+import Activity from '../model/activity.mjs';
 export default function ActivityDao(){
 
     this.addActivity= (activity)=>{
@@ -8,7 +8,6 @@ export default function ActivityDao(){
             db.run(sql,[activity.description,activity.category,activity.iduser,activity.date,activity.start_time,activity.end_time,activity.repetition],(err)=>{
                 if(err){
                     reject(err);
-                    return;
                 }
                 resolve(this.lastID);
             });
@@ -24,7 +23,6 @@ export default function ActivityDao(){
             db.run(sql,[activity.description,activity.category,activity.iduser,activity.date,activity.start_time,activity.end_time,activity.repetition,activity.id],(err)=>{
                 if(err){
                     reject(err);
-                    return;
                 }
                 resolve();
             });
@@ -37,7 +35,6 @@ export default function ActivityDao(){
             db.run(sql,[id],(err)=>{
                 if(err){
                     reject(err);
-                    return;
                 }
                 resolve();
             });
@@ -50,8 +47,8 @@ export default function ActivityDao(){
             db.all(sql, [date, iduser], (err, rows) => {
                 if (err) {
                     reject(err);
-                    return;
                 }
+
                 const activities = rows.map(row => new Activity(
                     row.id,
                     row.category,
@@ -66,9 +63,4 @@ export default function ActivityDao(){
             });
         });
     };
-
-
-
-
-
 };
