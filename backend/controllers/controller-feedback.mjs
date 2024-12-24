@@ -1,0 +1,40 @@
+import Feedback from "../components/feedback.mjs";
+import FeedbackDAO from "../dao/dao-feedback.mjs";
+
+class FeedbackController {
+    async getFeedback(){
+        try{
+            return await FeedbackDAO.getFeedback();
+        }catch(err){
+            console.error(err);
+            return err;
+        }
+    }
+
+    async getFeedbackByUserId(iduser){
+        try{
+            return await FeedbackDAO.getFeedbackByUserId(iduser);
+        }catch(err){
+            console.error(err);
+            return err;
+        }
+    }
+
+    async getLastFeedbackByUserId(iduser){
+        try{
+            return await FeedbackDAO.getLastFeedbackByUserId(iduser);
+        }catch(err){
+            console.error(err);
+            return err;
+        }
+    }
+
+    async createFeedback(iduser, q1, q2, q3, q4, q5){
+        try{
+            return await FeedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
+        }catch(err){
+            console.error(err);
+            return err;
+        }
+    }
+}
