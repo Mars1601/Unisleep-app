@@ -235,6 +235,33 @@ class SuggestedActivityController {
             return err;
         }
     }
+
+    async deleteSuggestedActivity(id, user) {
+        try {
+            // Controllo che l'ID sia specificato
+            if (!id) {
+                throw new Error('Suggested task ID not specified.');
+            }
+
+            // Controllo che l'utente sia specificato
+            if (!user) {
+                throw new Error('User not specified.');
+            }
+
+            //Controllo che l'attività non sia già passata
+            const currentTime = dayjs();
+            const suggestedActivity = await SuggestedActivityDAO.getSuggestedActivityById(id, user);
+            const activityTime = dayjs(suggestedActivity.start_time, 'HH:mm');
+            if (activityTime.isBefore(currentTime)) {
+                throw new Error('It is not possible to delete a suggested activity for an hour that has already passed.');
+            }
+
+            return await SuggestedActivityDAO.deleteSuggestedActivity(id, user);
+        } catch (err) {
+            console.error(err);
+            return err;
+        }
+    }
 }
 
 export default SuggestedActivityController;
