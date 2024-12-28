@@ -6,8 +6,8 @@ export default function SuggestedActivityDAO() {
         return new Promise(async (resolve, reject) => {
             
             try {
-                const sql = "INSERT INTO suggested_activities (category, userid, date, start_time, end_time) VALUES(?, ?, ?, ?, ?)";
-                db.run(sql, [suggestedActivity.category, suggestedActivity.userid, suggestedActivity.date, suggestedActivity.start_time, suggestedActivity.end_time], function (err) {
+                const sql = "INSERT INTO suggested_activities (category, userid, date, start_time, end_time, check, effective_start_time, effective_end_time) VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
+                db.run(sql, [suggestedActivity.category, suggestedActivity.userid, suggestedActivity.date, suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.check, suggestedActivity.effective_start_time, suggestedActivity.effective_end_time], function (err) {
                     if (err) {
                         reject(err);
                         return
@@ -24,8 +24,8 @@ export default function SuggestedActivityDAO() {
 
     this.editSuggestedActivity = (suggestedActivity) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'UPDATE suggested_activities SET category = ?, date = ?, start_time = ?, end_time = ?, check = ? WHERE id = ? AND userid = ?';
-            db.run(query, [suggestedActivity.category, suggestedActivity.date, suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.check, suggestedActivity.id, suggestedActivity.userid], function (err) {
+            const query = 'UPDATE suggested_activities SET category = ?, date = ?, start_time = ?, end_time = ? WHERE id = ? AND userid = ?';
+            db.run(query, [suggestedActivity.category, suggestedActivity.date, suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id, suggestedActivity.userid], function (err) {
                 if (err) {
                     reject(err);
                 }
@@ -53,14 +53,14 @@ export default function SuggestedActivityDAO() {
         });
     };
     
-    this.checkSuggestedActivity = (id, user, answer) => {
+    this.checkSuggestedActivity = (id, user, answer, effective_start_time, effective_end_time) => {
         return new Promise(async (resolve, reject) => {
             const validAnswers = ['Yes', 'No', 'Partially'];
             if (!validAnswers.includes(answer)) {
                 return reject(new Error("Invalid answer value"));
             }
-            const query = 'UPDATE suggested_activities SET check = ? WHERE id = ? AND userid = ?';
-            db.run(query, [answer, id, user.id], function (err) {
+            const query = 'UPDATE suggested_activities SET check = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ? AND userid = ?';
+            db.run(query, [answer, id, user.id, effective_start_time, effective_end_time], function (err) {
                 if (err) {
                     reject(err);
                 }

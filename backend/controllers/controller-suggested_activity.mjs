@@ -1,10 +1,10 @@
 import dayjs from 'dayjs';
-import SuggestedActivity from '../models/model-suggested_activity.mjs';
+import SuggestedActivity from '../components/suggested_activity.mjs';
 import SuggestedActivityDAO from '../dao/dao-suggested_activity.mjs';
 import ActivityDao from '../dao/dao-activity.mjs';
 
 class SuggestedActivityController {
-    async addSuggestedActivity() {
+    async createRoutine() {
     
         try {  
 
@@ -17,13 +17,23 @@ class SuggestedActivityController {
 
             // Step 2: Calcola le ore di sonno della notte precedente
             const sleepingHours = yesterdaySuggestedActivities
-                .filter(activity => activity.category === 'sleeping_time')
-                .reduce((total, activity) => {
-                    // TO DO: Aggiungere un check riguardo la durata del sonno effettiva verificabile con il campo check inserito dall'utente
-                    const startTime = dayjs(activity.start_time, 'HH:mm');
-                    const endTime = dayjs(activity.end_time, 'HH:mm');
-                    return total + endTime.diff(startTime, 'hour', true); // Ore totali
-                }, 0);
+            .filter(activity => activity.category === 'sleeping_time' || 'power_nap')
+            .reduce((total, activity) => {
+                if (activity.check === 'no') {
+                    return total; // Non considerare l'attività
+                }
+
+                let startTime, endTime;
+                if (activity.check === 'yes') {
+                    startTime = dayjs(activity.start_time, 'HH:mm');
+                    endTime = dayjs(activity.end_time, 'HH:mm');
+                } else if (activity.check === 'partially') {
+                    startTime = dayjs(activity.effective_start_time, 'HH:mm');
+                    endTime = dayjs(activity.effective_end_time, 'HH:mm');
+                }
+
+                return total + endTime.diff(startTime, 'hour', true); // Ore totali
+            }, 0);
 
             // Step 3: Calcola le ore svolte in ogni attività oggi
             const analyzeRoutine = (activities) => {
@@ -126,7 +136,7 @@ class SuggestedActivityController {
                 currentStartTime = nextActivity ? dayjs(nextActivity.end_time, 'HH:mm') : endTime;
             }
 
-            if (maxConsecutiveMinutes >= 45) {
+            if (maxConsecutiveMinutes >= 45 && sleepScore < 75) {
                 const newSuggestedActivity1 = {
                     category: "power_nap",
                     userid: userid,
@@ -136,7 +146,7 @@ class SuggestedActivityController {
                     check: null
                 };
                 await SuggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
-            } else if (maxConsecutiveMinutes >= 20) {
+            } else if (maxConsecutiveMinutes >= 20 && sleepScore < 75) {
                 const newSuggestedActivity1 = {
                     category: "power_nap",
                     userid: userid,
