@@ -262,6 +262,31 @@ class SuggestedActivityController {
             return err;
         }
     }
+
+    async checkSuggestedActivity(id, user, answer) {
+        try {
+            // Controllo che l'ID sia specificato
+            if (!id) {
+                throw new Error('Suggested task ID not specified.');
+            }
+
+            // Controllo che l'utente sia specificato
+            if (!user) {
+                throw new Error('User not specified.');
+            }
+
+            // Controllo che la risposta sia valida
+            const validAnswers = ['Yes', 'No', 'Partially'];
+            if (!validAnswers.includes(answer)) {
+                throw new Error('Invalid answer value.');
+            }
+
+            return await SuggestedActivityDAO.checkSuggestedActivity(id, user, answer);
+        } catch (err) {
+            console.error(err);
+            return err;
+        }
+    }
 }
 
 export default SuggestedActivityController;
