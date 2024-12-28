@@ -4,8 +4,10 @@ import SuggestedActivityDAO from '../dao/dao-suggested_activity.mjs';
 import ActivityDao from '../dao/dao-activity.mjs';
 
 class SuggestedActivityController {
-    async addSuggestedActivity(userid) {
-        try {
+    async addSuggestedActivity() {
+    
+        try {  
+
             const today = dayjs().format('YYYY-MM-DD');
             const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
 
@@ -160,6 +162,74 @@ class SuggestedActivityController {
                 };
                 await SuggestedActivityDAO.addSuggestedActivity(newSuggestedActivity2);
             }
+        } catch (err) {
+            console.error(err);
+            return err;
+        }
+    }
+
+    async editSuggestedActivity(NewSuggestedActivity) {
+        try {
+            // Controllo che l'ID sia specificato
+            if (!NewSuggestedActivity.id) {
+                throw new Error('Suggested task ID not specified.');
+            }
+
+            //si può modificare solo se l'ora non è passata
+            const currentTime = dayjs();
+            const OldSuggestedActivitiy = await SuggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
+            const OldActivityTime = dayjs(OldSuggestedActivitiy.start_time, 'HH:mm'); 
+            const NewActivityTime = dayjs(NewSuggestedActivity.start_time, 'HH:mm');   
+
+            // attività passata
+            if (OldActivityTime.isBefore(currentTime)) {
+                throw new Error('It is not possible to change a suggested activity for an hour that has already passed.');
+            }
+
+            // non è possibile inserire attività in un'ora che è già passata
+            if (NewActivityTime.isBefore(currentTime)) {
+                throw new Error('it is not possible to insert the activity in a past hour');
+            }
+
+            // controlla che non si voglia inserire attivtià in uno slot già occupato
+            const today = dayjs().format('YYYY-MM-DD');
+            const activities = await ActivityDao.getActivityByDate(today, userid);
+            const suggestedActivities = await SuggestedActivityDAO.getSuggestedActivity(userid, suggestedActivity.date); 
+
+            const timeActivities = activities.map(activity => {
+                return {
+                    start_time: dayjs(`${activity.date}T${activity.start_time}`),
+                    end_time: dayjs(`${activity.date}T${activity.end_time}`)
+                };
+             });
+             const timeSuggestedActivities = suggestedActivities.map(activity => ({
+                start_time: dayjs(`${activity.date}T${activity.start_time}`),
+                end_time: dayjs(`${activity.date}T${activity.end_time}`)
+            }));
+
+
+            const newStartTime = dayjs(`${today}T${NewSuggestedActivity.start_time}`);
+            const newEndTime = dayjs(`${today}T${NewSuggestedActivity.end_time}`);
+
+            //funzione che viene richiamata per controllare se l'attività si sovrappone con un'altra attività
+            const isOverlapping = (start1, end1, start2, end2) => {
+                return start1.isBefore(end2) && start2.isBefore(end1);
+            };
+
+            for (const activity of [...timeActivities, ...timeSuggestedActivities]) {
+                if (isOverlapping(newStartTime, newEndTime, activity.start_time, activity.end_time)) {
+                    throw new Error('The new suggested activity time overlaps with an existing activity.');
+                }
+            }
+
+            // Controlla se esiste già un'altra attività di categoria "power nap" nel giorno specificato - 
+            // se sì, non è possibile inserirne un'altra
+            const existingPowerNap = suggestedActivities.find(activity => activity.category === 'power_nap');
+            if (existingPowerNap && NewSuggestedActivity.category === 'power_nap') {
+                throw new Error('It is not possible to insert a new power nap activity as one already exists for the day.');
+            }
+
+            return await SuggestedActivityDAO.editSuggestedActivity(suggestedActivity);
         } catch (err) {
             console.error(err);
             return err;
