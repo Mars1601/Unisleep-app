@@ -1,4 +1,3 @@
-/** DB access module **/
 import sqlite3 from "sqlite3";
 
 
