@@ -7,20 +7,19 @@ class SuggestedActivityController {
     async createRoutine() {
     
         try {  
-
             const today = dayjs().format('YYYY-MM-DD');
             const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
 
-            // Step 1: Recupera le attività di oggi e di ieri
+            // Step 1: Recover the activities of the day and the suggested activities of the previous day
             const activities = await ActivityDao.getActivityByDate(today, userid);
             const yesterdaySuggestedActivities = await SuggestedActivityDAO.getSuggestedActivity(userid, yesterday);
 
-            // Step 2: Calcola le ore di sonno della notte precedente
+            // Step 2: Calculate the hours of sleep
             const sleepingHours = yesterdaySuggestedActivities
             .filter(activity => activity.category === 'sleeping_time' || 'power_nap')
             .reduce((total, activity) => {
                 if (activity.check === 'no') {
-                    return total; // Non considerare l'attività
+                    return total;
                 }
 
                 let startTime, endTime;
@@ -35,7 +34,7 @@ class SuggestedActivityController {
                 return total + endTime.diff(startTime, 'hour', true); // Ore totali
             }, 0);
 
-            // Step 3: Calcola le ore svolte in ogni attività oggi
+            // Step 3: Calculate the routine of the day
             const analyzeRoutine = (activities) => {
                 return activities.reduce((acc, activity) => {
                     const duration = dayjs(`${activity.date}T${activity.end_time}`).diff(
@@ -49,34 +48,34 @@ class SuggestedActivityController {
 
             const routineToday = analyzeRoutine(activities);
 
-            // Step 4: Calcola lo sleepScore
+            // Step 4: Calculate the sleep score
             let sleepScore = 100;
             if (sleepingHours < 6) {
-                sleepScore -= (6 - sleepingHours) * 10; // Penalità per ore di sonno insufficienti
+                sleepScore -= (6 - sleepingHours) * 10; 
             }
             if (routineToday['sport'] > 120) {
-                sleepScore -= 10; // Penalità per attività fisica intensa
+                sleepScore -= 10;
             }
             if (routineToday['study'] > 180) {
-                sleepScore -= 10; // Penalità per studio prolungato
+                sleepScore -= 10; 
             }if (routineToday['lecture'] > 300) {
-                sleepScore -= 10; // Penalità per ore di lezione seguite prolungata
+                sleepScore -= 10;
             }if (routineToday['leisure'] > 120) {
-                sleepScore -= 5; // Penalità per ore di attività piacevoli prolungate
+                sleepScore -= 5;
             }
-            sleepScore = Math.max(0, sleepScore); // Assicura che il punteggio non scenda sotto 0
+            sleepScore = Math.max(0, sleepScore);
 
-            // Step 5: Determina le ore di sonno consigliate
+            // Step 5: Decide how many hours to sleep
             const defaultSleepHours = 7.5;
             let suggestedSleepHours = defaultSleepHours;
             if (sleepScore < 50) {
-                suggestedSleepHours += 1; // Aggiungi un'ora in caso di punteggio basso
+                suggestedSleepHours += 1; 
             } else if (sleepScore > 75) {
-                suggestedSleepHours -= 0.5; // Riduci leggermente per punteggi alti
+                suggestedSleepHours -= 0.5;
             }
 
             const nextDayActivities = await ActivityDao.getActivityByDate(dayjs(today).add(1, 'day').format('YYYY-MM-DD'), userid);
-            let wakeUpTime = dayjs('08:00', 'HH:mm'); // Default sveglia alle 08:00
+            let wakeUpTime = dayjs('08:00', 'HH:mm'); 
 
             if (nextDayActivities.length > 0) {
                 const firstActivity = nextDayActivities.reduce((earliest, activity) => {
@@ -84,14 +83,13 @@ class SuggestedActivityController {
                     return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
                 }, dayjs('23:59', 'HH:mm'));
                 if (firstActivity.isBefore(dayjs('10:00', 'HH:mm'))) {
-                    wakeUpTime = firstActivity.subtract(60, 'minute'); // Sveglia 60 minuti prima della prima attività
+                    wakeUpTime = firstActivity.subtract(60, 'minute');
                 }
             }
 
-            // Calcolo di suggestedBedtime
             let suggestedBedtime = wakeUpTime.subtract(suggestedSleepHours, 'hour');
 
-            // Assicura che il bedtime sia tra le 22:00 e le 08:00
+            // Bedtime can not be before 22:00 or after 08:00
             const minBedtime = dayjs('22:00', 'HH:mm');
             const maxBedtime = dayjs('08:00', 'HH:mm').subtract(suggestedSleepHours, 'hour');
 
@@ -111,7 +109,7 @@ class SuggestedActivityController {
             };
             await SuggestedActivityDAO.addSuggestedActivity(newSuggestedSleepingTime);
 
-            // Step 7: Calcola e suggerisci il power nap o il caffè
+            // Step 7: Suggest a power nap if the user has a low sleep score
             const startTime = dayjs('14:00', 'HH:mm');
             const endTime = dayjs('17:30', 'HH:mm');
 
@@ -158,7 +156,6 @@ class SuggestedActivityController {
                 await SuggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
             }
 
-            // Suggerisci il caffè se ci sono slot brevi al mattino
             const morningStartTime = dayjs('09:00', 'HH:mm');
             const morningEndTime = dayjs('11:00', 'HH:mm');
             if (morningEndTime.diff(morningStartTime, 'minute') >= 10) {
@@ -178,30 +175,32 @@ class SuggestedActivityController {
         }
     }
 
-    async editSuggestedActivity(NewSuggestedActivity) {
+    async editSuggestedActivity(suggestedActivity) {
         try {
-            // Controllo che l'ID sia specificato
-            if (!NewSuggestedActivity.id) {
+            if (!suggestedActivity.id) {
                 throw new Error('Suggested task ID not specified.');
             }
 
-            //si può modificare solo se l'ora non è passata
+            // The activity is editable only if it has not already passed
             const currentTime = dayjs();
-            const OldSuggestedActivitiy = await SuggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
-            const OldActivityTime = dayjs(OldSuggestedActivitiy.start_time, 'HH:mm'); 
-            const NewActivityTime = dayjs(NewSuggestedActivity.start_time, 'HH:mm');   
+            const OldSuggestedActivity = await SuggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
+            const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'HH:mm'); 
+            const NewActivityTime = dayjs(suggestedActivity.start_time, 'HH:mm');   
+            const timeFormat = 'HH:mm';
 
-            // attività passata
+            if (!dayjs(suggestedActivity.start_time, timeFormat, true).isValid() || 
+                !dayjs(suggestedActivity.end_time, timeFormat, true).isValid()) {
+                throw new Error("Invalid time format. Expected format is 'HH:mm'.");
+            }
             if (OldActivityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to change a suggested activity for an hour that has already passed.');
             }
 
-            // non è possibile inserire attività in un'ora che è già passata
             if (NewActivityTime.isBefore(currentTime)) {
                 throw new Error('it is not possible to insert the activity in a past hour');
             }
 
-            // controlla che non si voglia inserire attivtià in uno slot già occupato
+            // Check if the new suggested activity overlaps with another activity
             const today = dayjs().format('YYYY-MM-DD');
             const activities = await ActivityDao.getActivityByDate(today, userid);
             const suggestedActivities = await SuggestedActivityDAO.getSuggestedActivity(userid, suggestedActivity.date); 
@@ -211,17 +210,17 @@ class SuggestedActivityController {
                     start_time: dayjs(`${activity.date}T${activity.start_time}`),
                     end_time: dayjs(`${activity.date}T${activity.end_time}`)
                 };
-             });
-             const timeSuggestedActivities = suggestedActivities.map(activity => ({
+            });
+            
+            const timeSuggestedActivities = suggestedActivities.map(activity => ({
                 start_time: dayjs(`${activity.date}T${activity.start_time}`),
                 end_time: dayjs(`${activity.date}T${activity.end_time}`)
             }));
 
 
-            const newStartTime = dayjs(`${today}T${NewSuggestedActivity.start_time}`);
-            const newEndTime = dayjs(`${today}T${NewSuggestedActivity.end_time}`);
+            const newStartTime = dayjs(`${today}T${suggestedActivity.start_time}`);
+            const newEndTime = dayjs(`${today}T${suggestedActivity.end_time}`);
 
-            //funzione che viene richiamata per controllare se l'attività si sovrappone con un'altra attività
             const isOverlapping = (start1, end1, start2, end2) => {
                 return start1.isBefore(end2) && start2.isBefore(end1);
             };
@@ -232,10 +231,8 @@ class SuggestedActivityController {
                 }
             }
 
-            // Controlla se esiste già un'altra attività di categoria "power nap" nel giorno specificato - 
-            // se sì, non è possibile inserirne un'altra
             const existingPowerNap = suggestedActivities.find(activity => activity.category === 'power_nap');
-            if (existingPowerNap && NewSuggestedActivity.category === 'power_nap') {
+            if (existingPowerNap && suggestedActivity.category === 'power_nap') {
                 throw new Error('It is not possible to insert a new power nap activity as one already exists for the day.');
             }
 
@@ -248,17 +245,12 @@ class SuggestedActivityController {
 
     async deleteSuggestedActivity(id, user) {
         try {
-            // Controllo che l'ID sia specificato
             if (!id) {
                 throw new Error('Suggested task ID not specified.');
             }
-
-            // Controllo che l'utente sia specificato
             if (!user) {
                 throw new Error('User not specified.');
             }
-
-            //Controllo che l'attività non sia già passata
             const currentTime = dayjs();
             const suggestedActivity = await SuggestedActivityDAO.getSuggestedActivityById(id, user);
             const activityTime = dayjs(suggestedActivity.start_time, 'HH:mm');
@@ -275,26 +267,46 @@ class SuggestedActivityController {
 
     async checkSuggestedActivity(id, user, answer) {
         try {
-            // Controllo che l'ID sia specificato
             if (!id) {
                 throw new Error('Suggested task ID not specified.');
             }
-
-            // Controllo che l'utente sia specificato
             if (!user) {
                 throw new Error('User not specified.');
             }
-
-            // Controllo che la risposta sia valida
             const validAnswers = ['Yes', 'No', 'Partially'];
-            if (!validAnswers.includes(answer)) {
+            if (!validAnswers.includes(answer.answer)) {
                 throw new Error('Invalid answer value.');
+            }
+
+            const timeFormat = 'HH:mm';
+            if (answer.answer === 'Partially' && (!dayjs(answer.effective_start_time, timeFormat, true).isValid() || 
+                !dayjs(answer.effective_end_time, timeFormat, true).isValid())) {
+                throw new Error("Invalid time format. Expected format is 'HH:mm'.");
             }
 
             return await SuggestedActivityDAO.checkSuggestedActivity(id, user, answer);
         } catch (err) {
             console.error(err);
             return err;
+        }
+    }
+
+    async getSuggestedActivityByDate(userid, date) {
+        try {
+            if (!userid) {
+                throw new Error('User ID not specified.');
+            }
+            if (!date) {
+                throw new Error('Date not specified.');
+            }
+            if (!dayjs(date, 'YYYY-MM-DD', true).isValid()) {
+                throw new Error('Invalid date format. Expected format is YYYY-MM-DD.');
+            }
+            const activities = await SuggestedActivityDAO.getSuggestedActivityByDate(userid, date);
+            return activities;
+        } catch (err) {
+            console.error(err);
+            throw err;
         }
     }
 }
