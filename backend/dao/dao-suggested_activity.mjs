@@ -97,4 +97,20 @@ export default function SuggestedActivityDAO() {
 
         })
     }
+
+    this.getSuggestedActivityById = (id, userid) => {
+        return new Promise(async (resolve, reject) => {
+            const query = 'SELECT * FROM suggested_activities WHERE id = ? AND userid = ?';
+            db.get(query, [id, userid], (err, row) => {
+                if (err) {
+                    reject(err);
+                }
+                if (row) {
+                    resolve(new SuggestedActivity(row.id, row.category, row.userid, row.date, row.start_time, row.end_time, row.check));
+                } else {
+                    reject(new Error("Suggested activity not found or not associated to the user"));
+                }
+            });
+        });
+    }
 }
