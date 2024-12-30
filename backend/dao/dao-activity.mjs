@@ -1,5 +1,7 @@
 import db from './db.mjs';
 import Activity from '../model/activity.mjs';
+
+
 export default function ActivityDao(){
 
     this.addActivity= (activity)=>{
