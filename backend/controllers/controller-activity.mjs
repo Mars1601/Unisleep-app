@@ -10,8 +10,8 @@ class ActivityController {
         try {
             const currentDate = dayjs().format('YYYY/MM/DD');
             const activityDate = dayjs(activity.date).format('YYYY/MM/DD');
-            const startTime = dayjs(activity.start_time, 'HH:mm:ss');
-            const endTime = dayjs(activity.end_time, 'HH:mm:ss');
+            const startTime = dayjs(activity.start_time, 'HH:mm');
+            const endTime = dayjs(activity.end_time, 'HH:mm');
 
             if (activityDate < currentDate) {
                 throw new Error('Cannot add activities for past dates.');
@@ -23,17 +23,19 @@ class ActivityController {
 
             const activities = await this.activityDao.getActivityByDate(activity.date, activity.idUser);
             for (const existingActivity of activities) {
-                const existingStartTime = dayjs(existingActivity.start_time, 'HH:mm:ss');
-                const existingEndTime = dayjs(existingActivity.end_time, 'HH:mm:ss');
+                const existingStartTime = dayjs(existingActivity.start_time, 'HH:mm');
+                const existingEndTime = dayjs(existingActivity.end_time, 'HH:mm');
                 if (startTime.isBefore(existingEndTime) && endTime.isAfter(existingStartTime)) {
                     throw new Error('Activity times overlap with an existing activity.');
                 }
             }
             const newActivityId = await this.activityDao.addActivity(activity);
-            return { id: newActivityId, ...activity };
+            activity.id = newActivityId;
+            return activity;
         } catch (err) {
             console.error(err);
             if (err.message.includes('SQLITE_ERROR')) {
+                console.log(err);
                 throw new Error('Database error');
             }
             throw err;
@@ -44,8 +46,8 @@ class ActivityController {
         try {
             const currentDate = dayjs().format('YYYY/MM/DD');
             const activityDate = dayjs(activity.date).format('YYYY/MM/DD');
-            const startTime = dayjs(activity.start_time, 'HH:mm:ss');
-            const endTime = dayjs(activity.end_time, 'HH:mm:ss');
+            const startTime = dayjs(activity.start_time, 'HH:mm');
+            const endTime = dayjs(activity.end_time, 'HH:mm');
 
             if (activityDate < currentDate) {
                 throw new Error('Cannot edit activities for past dates.');
@@ -55,18 +57,24 @@ class ActivityController {
                 throw new Error('Start time must be before end time.');
             }
 
+            // Check for overlapping activities excluding the current activity
             const activities = await this.activityDao.getActivityByDate(activity.date, activity.idUser);
-            for (const existingActivity of activities) {
-                if (existingActivity.id !== activity.id) {
-                    const existingStartTime = dayjs(existingActivity.start_time, 'HH:mm:ss');
-                    const existingEndTime = dayjs(existingActivity.end_time, 'HH:mm:ss');
-                    if (startTime.isBefore(existingEndTime) && endTime.isAfter(existingStartTime)) {
-                        throw new Error('Activity times overlap with an existing activity.');
-                    }
+            const overlappingActivity = activities.find(existingActivity => {
+                if (existingActivity.id === parseInt(activity.id)) {
+                    return false; // Skip the current activity
                 }
-            }
+                const existingStartTime = dayjs(existingActivity.start_time, 'HH:mm');
+                const existingEndTime = dayjs(existingActivity.end_time, 'HH:mm');
+                return startTime.isBefore(existingEndTime) && endTime.isAfter(existingStartTime);
+            });
 
-            return await this.activityDao.editActivity(activity);
+            if (overlappingActivity) {
+                throw new Error('Activity times overlap with an existing activity.');
+            }
+            const result = await this.activityDao.editActivity(activity);
+            if (result.changes === 0) {
+                throw new Error('Activity not found');
+            }
         } catch (err) {
             console.error(err);
             if (err.message.includes('SQLITE_ERROR')) {
@@ -78,7 +86,10 @@ class ActivityController {
 
     async deleteActivity(id) {
         try {
-            return await this.activityDao.deleteActivity(id);
+            const result =  await this.activityDao.deleteActivity(id);
+            if (result.changes === 0) {
+                throw new Error('Activity not found');
+            }
         } catch (err) {
             console.error(err);
             if (err.message.includes('SQLITE_ERROR')) {

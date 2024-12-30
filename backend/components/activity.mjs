@@ -5,8 +5,8 @@ export default function Activity(id, category, date, idUser, start_time, end_tim
     this.category = category;
     this.date = dayjs(date).format('YYYY/MM/DD');
     this.idUser = idUser;
-    this.start_time = dayjs(start_time).format('HH:mm:ss');
-    this.end_time = dayjs(end_time).format('HH:mm:ss'); 
+    this.start_time = start_time;
+    this.end_time = end_time; 
     this.repetition = repetition;
     this.description = description ?? null;
 
