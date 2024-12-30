@@ -4,7 +4,7 @@ import SuggestedActivityDAO from '../dao/dao-suggested_activity.mjs';
 import ActivityDao from '../dao/dao-activity.mjs';
 
 class SuggestedActivityController {
-    async createRoutine() {
+    async createRoutine(userid) {
     
         try {  
             const today = dayjs().format('YYYY-MM-DD');

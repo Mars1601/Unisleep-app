@@ -109,3 +109,91 @@ app.post('/api/feedback', isLoggedIn,
         }
     }
 )
+
+// Suggested Activities API
+app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
+  try {
+      const result = await suggestedActivityController.createRoutine(req.user.id);
+      res.status(200).json(result);
+  } catch (err) {
+    if (err.message === "User ID not found."){
+      res.status(404).json({error: "User ID not found."});
+    }
+    else{
+        res.status(503).json({ error: `Database error: ${err.message}` });
+    }
+  }
+});
+
+app.get('/api/suggested-activities/:date', isLoggedIn, async (req, res) => {
+  try {
+      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.user.id, req.params.date);
+      res.status(200).json(activities);
+  } catch (err) {
+    res.status(503).json({ error: `Database error: ${err.message}` });
+  }
+});
+
+
+app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
+  try {
+      const suggestedActivity = {
+          id: req.params.id,
+          userid: req.user.id,
+          start_time: req.body.start_time,
+          end_time: req.body.end_time,
+          category: req.body.category,
+          date: req.body.date,
+          check: req.body.check,
+          effective_start_time: req.body.effective_start_time,
+          effective_end_time: req.body.effective_end_time
+      };
+      const result = await suggestedActivityController.editSuggestedActivity(suggestedActivity);
+      res.status(200).json(result);
+  } catch (err) {
+      if (err.message === 'It is not possible to change a suggested activity for an hour that has already passed.') {
+          res.status(400).json({ error: 'It is not possible to change a suggested activity for an hour that has already passed.' });
+      } else if (err.message === 'it is not possible to insert the activity in a past hour') {
+          res.status(400).json({ error: 'It is not possible to insert the activity in a past hour' });
+      } else if (err.message === 'The new suggested activity time overlaps with an existing activity.') {
+          res.status(400).json({ error: 'The new suggested activity time overlaps with an existing activity.' });
+      } else if (err.message === 'It is not possible to insert a new power nap activity as one already exists for the day.') {
+          res.status(400).json({ error: 'It is not possible to insert a new power nap activity as one already exists for the day.' });
+      } else {
+          res.status(503).json({ error: `Database error: ${err.message}` });
+      }
+  }
+});
+
+app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
+  try {
+      const result = await suggestedActivityController.deleteSuggestedActivity(req.params.id, req.user);
+      res.status(200).json(result);
+  } catch (err) {
+      if (err.message === 'It is not possible to delete a suggested activity for an hour that has already passed.') {
+          res.status(400).json({ error: 'It is not possible to delete a suggested activity for an hour that has already passed.' });
+      } else {
+          res.status(503).json({ error: `Database error: ${err.message}` });
+      }
+  }
+});
+
+app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => {
+  try {
+      const answer = {
+          answer: req.body.answer,
+          effective_start_time: req.body.effective_start_time,
+          effective_end_time: req.body.effective_end_time
+      };
+      const result = await suggestedActivityController.checkSuggestedActivity(req.params.id, req.user, answer);
+      res.status(200).json(result);
+  } catch (err) {
+      if (err.message === 'Invalid answer value.') {
+          res.status(400).json({ error: 'Invalid answer value.' });
+      } else if (err.message === 'Invalid time format. Expected format is \'HH:mm\'.') {
+          res.status(400).json({ error: 'Invalid time format. Expected format is \'HH:mm\'.' });
+      } else {
+          res.status(503).json({ error: `Database error: ${err.message}` });
+      }
+  }
+});
