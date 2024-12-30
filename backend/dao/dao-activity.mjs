@@ -65,4 +65,31 @@ export default function ActivityDao(){
             });
         });
     };
+
+    this.getActivityById = (id) => {
+        return new Promise((resolve, reject) => {
+            const sql = "SELECT * FROM activities WHERE id=?";
+            db.get(sql, [id], (err, row) => {
+                if (err) {
+                    reject(err);
+                }
+                if (row) {
+                    const activity = new Activity(
+                        row.id,
+                        row.category,
+                        row.date,
+                        row.iduser,
+                        row.start_time,
+                        row.end_time,
+                        row.repetition,
+                        row.description
+                    );
+                    resolve(activity);
+                } else {
+                    resolve(null);
+                }
+            });
+        });
+    };
+
 };

@@ -29,10 +29,13 @@ class ActivityController {
                     throw new Error('Activity times overlap with an existing activity.');
                 }
             }
-
-            return await this.activityDao.addActivity(activity);
+            const newActivityId = await this.activityDao.addActivity(activity);
+            return { id: newActivityId, ...activity };
         } catch (err) {
             console.error(err);
+            if (err.message.includes('SQLITE_ERROR')) {
+                throw new Error('Database error');
+            }
             throw err;
         }
     }
@@ -66,6 +69,9 @@ class ActivityController {
             return await this.activityDao.editActivity(activity);
         } catch (err) {
             console.error(err);
+            if (err.message.includes('SQLITE_ERROR')) {
+                throw new Error('Database error');
+            }
             throw err;
         }
     }
@@ -75,6 +81,9 @@ class ActivityController {
             return await this.activityDao.deleteActivity(id);
         } catch (err) {
             console.error(err);
+            if (err.message.includes('SQLITE_ERROR')) {
+                throw new Error('Database error');
+            }
             throw err;
         }
     }
@@ -84,9 +93,26 @@ class ActivityController {
             return await this.activityDao.getActivityByDate(date, idUser);
         } catch (err) {
             console.error(err);
+            if (err.message.includes('SQLITE_ERROR')) {
+                throw new Error('Database error');
+            }
             throw err;
         }
     }
+
+    async getActivityById(id) {
+        try {
+            return await this.activityDao.getActivityById(id);
+        } catch (err) {
+            console.error(err);
+            if (err.message.includes('SQLITE_ERROR')) {
+                throw new Error('Database error');
+            }
+            throw err;
+        }
+    }
+
+
 }
 
 export default ActivityController;

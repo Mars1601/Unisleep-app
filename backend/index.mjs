@@ -7,6 +7,9 @@ import LocalStrategy from "passport-local";
 import FeedbackDAO from './dao/dao-feedback.mjs';
 import UserDao from './dao/dao-user.mjs';
 
+import { check, validationResult } from 'express-validator';
+import ActivityController from '../controllers/controller-activity.mjs';
+import Activity from '../components/activity.mjs';
 const feedbackDAO = new FeedbackDAO();
 const userDao = new UserDao();
 
@@ -258,5 +261,144 @@ app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => 
         else {
           res.status(503).json({ error: `Database error: ${err.message}` });
       }
+  }
+});
+
+
+
+// Activity API
+
+const activityController = new ActivityController();
+
+const categoryOptions = ['study', 'sport', 'lecture', 'meal', 'leisure', 'other'];
+const repetitionOptions = ['never', 'daily', 'weekly', 'every two week', 'monthly', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+//add activity
+app.post('api/activities', isLoggedIn, [
+  check('category').isIn(categoryOptions).withMessage(`Category must be one of: ${categoryOptions.join(', ')}`),
+  check('date').isISO8601().withMessage('Date must be in ISO8601 format'),
+  check('start_time').matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Start time must be in HH:mm format'),
+  check('end_time').matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('End time must be in HH:mm format'),
+  check('repetition').isIn(repetitionOptions).withMessage(`Repetition must be one of: ${repetitionOptions.join(', ')}`),
+  check('description').optional().isString().withMessage('Description must be a string')
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  try {
+    const {category, date, start_time, end_time, repetition, description } = req.body;
+    const idUser = req.user.id; 
+    const activity = new Activity(null, category, date, idUser, start_time, end_time, repetition, description);
+    const result = await activityController.addActivity(activity);
+    res.status(201).json(result);
+  } catch (err) {
+    if (err.message === 'Database error') {
+      res.status(505).json({ error: err.message });
+    } else {
+      res.status(400).json({ error: err.message });
+    }
+  }
+});
+
+//edit activity
+app.put('api/activities/:id', isLoggedIn, [
+  check('id').isInt().withMessage('Activity ID must be an integer'),
+  check('category').isIn(categoryOptions).withMessage(`Category must be one of: ${categoryOptions.join(', ')}`),
+  check('date').isISO8601().withMessage('Date must be in ISO8601 format'),
+  check('start_time').matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Start time must be in HH:mm format'),
+  check('end_time').matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('End time must be in HH:mm format'),
+  check('repetition').isIn(repetitionOptions).withMessage(`Repetition must be one of: ${repetitionOptions.join(', ')}`),
+  check('description').optional().isString().withMessage('Description must be a string')
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  try {
+    const { id } = req.params;
+    const { category, date, start_time, end_time, repetition, description } = req.body;
+    const idUser = req.user.id; 
+    const activity = new Activity(id, category, date, idUser, start_time, end_time, repetition, description);
+    const result = await activityController.editActivity(activity);
+    res.status(200).json(result);
+  } catch (err) {
+    if (err.message === 'Database error') {
+      res.status(505).json({ error: err.message });
+    } else {
+      res.status(400).json({ error: err.message });
+    }
+  }
+});
+
+//delete activity
+app.delete('api/activities/:id', isLoggedIn, [
+  check('id').isInt().withMessage('Activity ID must be an integer')
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  try {
+    const { id } = req.params;
+    const result = await activityController.deleteActivity(id);
+    res.status(200).json(result);
+  } catch (err) {
+    if (err.message === 'Database error') {
+      res.status(505).json({ error: err.message });
+    } else {
+      res.status(400).json({ error: err.message });
+    }
+  }
+});
+
+//get activities by date
+app.get('api/activities/date/:date', isLoggedIn, [
+  check('date').isISO8601().withMessage('Date must be in ISO8601(YYYY-MM-DD) format'),
+  check('idUser').isInt().withMessage('User ID must be an integer')
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  try {
+    const { date, idUser } = req.query;
+    const result = await activityController.getActivityByDate(date, idUser);
+    res.status(200).json(result);
+  } catch (err) {
+    if (err.message === 'Database error') {
+      res.status(505).json({ error: err.message });
+    } else {
+      res.status(400).json({ error: err.message });
+    }
+  }
+});
+
+//get activities by id
+app.get('/api/activities/:id', isLoggedIn, [
+  check('id').isInt().withMessage('Activity ID must be an integer')
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  try {
+    const { id } = req.params;
+    const result = await activityController.getActivityById(id);
+    if (result) {
+      res.status(200).json(result);
+    } else {
+      res.status(404).json({ error: 'Activity not found' });
+    }
+  } catch (err) {
+    if (err.message === 'Database error') {
+      res.status(505).json({ error: err.message });
+    } else {
+      res.status(400).json({ error: err.message });
+    }
   }
 });
