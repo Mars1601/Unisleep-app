@@ -1,5 +1,5 @@
 import db from '../db.mjs';
-import Activity from '../model/activity.mjs';
+import Activity from '../components/activity.mjs';
 
 
 export default function ActivityDao(){

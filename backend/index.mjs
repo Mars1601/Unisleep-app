@@ -8,8 +8,8 @@ import FeedbackDAO from './dao/dao-feedback.mjs';
 import UserDao from './dao/dao-user.mjs';
 
 import { check, validationResult } from 'express-validator';
-import ActivityController from '../controllers/controller-activity.mjs';
-import Activity from '../components/activity.mjs';
+import ActivityController from './controllers/controller-activity.mjs';
+import Activity from './components/activity.mjs';
 const feedbackDAO = new FeedbackDAO();
 const userDao = new UserDao();
 
