@@ -5,8 +5,8 @@ POST http://localhost:3001/api/sessions HTTP/1.1
 content-type: application/json
 
 {
-    "username": "user3",
-    "password": "user3"
+    "username": "user1",
+    "password": "user1"
 }
 ###
 
@@ -132,3 +132,49 @@ content-type: application/json
 
 ###
 
+
+
+
+
+
+
+#API Activity
+# Create a new activity
+POST http://localhost:3001/api/activities
+Content-Type: application/json
+
+{
+  "category": "study",
+  "date": "2025-01-25",
+  "start_time": "2025-01-25T14:00:00",
+  "end_time": "2025-01-25T15:30:00",
+  "repetition": "never",
+  "description": "Study session"
+}
+###
+
+# Edit an existing activity
+PUT http://localhost:3001/api/activities/9
+Content-Type: application/json
+
+{
+  "category": "sport",
+  "date": "2025-01-25",
+  "start_time": "2025-01-25T18:00:00",
+  "end_time": "2025-01-25T19:30:00",
+  "repetition": "mon",
+  "description": "Gym session"
+}
+###
+
+# Delete an activity
+DELETE http://localhost:3001/api/activities/7
+###
+
+# Get activities by date
+GET http://localhost:3001/api/activities/date/2025-01-25
+###
+
+# Get activity by ID
+GET http://localhost:3001/api/activities/9
+###
