@@ -6,14 +6,14 @@ import morgan from 'morgan';
 import LocalStrategy from "passport-local";
 import FeedbackDAO from './dao/dao-feedback.mjs';
 import UserDao from './dao/dao-user.mjs';
-
+import SuggestedActivityController from './controllers/controller-suggested_activity.mjs';
 import { check, validationResult } from 'express-validator';
 import ActivityController from './controllers/controller-activity.mjs';
 import Activity from './components/activity.mjs';
 import dayjs from 'dayjs';
 const feedbackDAO = new FeedbackDAO();
 const userDao = new UserDao();
-
+const suggestedActivityController = new SuggestedActivityController();
 const app = new express();
 const port = 3001;
 

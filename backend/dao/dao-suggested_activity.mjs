@@ -1,9 +1,10 @@
-import {SuggestedActivity} from "../components/suggested_activity.mjs";
-
+import db from "../db.mjs";
+import SuggestedActivity from "../components/suggested_activity.mjs";
 export default function SuggestedActivityDAO() {
 
     this.addSuggestedActivity = (suggestedActivity) => {
         return new Promise(async (resolve, reject) => {
+            
             const userCheckSql = "SELECT COUNT(*) as count FROM users WHERE id = ?";
             db.get(userCheckSql, [suggestedActivity.userid], (err, row) => {
                 if (err) {
@@ -15,6 +16,16 @@ export default function SuggestedActivityDAO() {
                     return;
                 }
                 const sql = "INSERT INTO suggested_activities (category, userid, date, start_time, end_time, check, effective_start_time, effective_end_time) VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
+                console.log("Executing SQL:", sql, [
+                    suggestedActivity.category,
+                    suggestedActivity.userid,
+                    suggestedActivity.date,
+                    suggestedActivity.start_time,
+                    suggestedActivity.end_time,
+                    suggestedActivity.check,
+                    suggestedActivity.effective_start_time,
+                    suggestedActivity.effective_end_time,
+                ]);
                 db.run(sql, [suggestedActivity.category, suggestedActivity.userid, suggestedActivity.date, suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.check, suggestedActivity.effective_start_time, suggestedActivity.effective_end_time], function (err) {
                     if (err) {
                         reject(err);
