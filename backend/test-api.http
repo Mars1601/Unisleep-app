@@ -1,0 +1,109 @@
+# API testing
+
+##login
+POST http://localhost:3001/api/sessions HTTP/1.1
+content-type: application/json
+
+{
+    "username": "user0",
+    "password": "admin"
+}
+###
+
+## Check current user
+GET http://localhost:3001/api/sessions/current HTTP/1.1
+###
+
+## logout
+DELETE http://localhost:3001/api/sessions/current HTTP/1.1
+###
+
+## Settaggio del budget
+POST http://localhost:3001/budgetsociale/budget HTTP/1.1
+content-type: application/json
+
+{
+    "budget": 30000
+}
+###
+
+## Controlla il budget
+GET http://localhost:3001/budgetsociale/budget HTTP/1.1
+###
+
+## Controlla la fase
+GET http://localhost:3001/budgetsociale/fase HTTP/1.1
+###
+
+## Crea una nuova proposta
+POST http://localhost:3001/budgetsociale/proposte HTTP/1.1
+content-type: application/json
+
+{
+    "descrizione": "Caffè con Bill Gates 3",
+    "costo": 10000
+}
+###
+
+
+## Carica le proposte dell'utente loggato
+GET http://localhost:3001/budgetsociale/proposte HTTP/1.1
+###
+
+## Aggiorna una proposta esistente
+PUT http://localhost:3001/budgetsociale/proposte/98 HTTP/1.1
+content-type: application/json
+
+{
+    "descrizione": "Nuovissima proposta modificata",
+    "costo": 20001
+}
+###
+
+## Elimina una proposta esistente
+DELETE http://localhost:3001/budgetsociale/proposte/98 HTTP/1.1
+###
+
+## Stop alle proposte e passaggio alla fase 2
+PUT http://localhost:3001/budgetsociale/stopproposte HTTP/1.1
+content-type: application/json
+
+###
+
+## Carica tutte le proposte
+GET http://localhost:3001/budgetsociale/proposte/all HTTP/1.1
+###
+
+## Crea una nuova preferenza
+POST http://localhost:3001/budgetsociale/preferenze/99 HTTP/1.1
+content-type: application/json
+
+{
+    "voto": 3
+}
+###
+
+## Carica le preferenze dell'utente loggato
+GET http://localhost:3001/budgetsociale/preferenze HTTP/1.1
+###
+
+## Elimina una preferenza esistente
+DELETE http://localhost:3001/budgetsociale/preferenze/123 HTTP/1.1
+###
+
+## Stop alle preferenze e passaggio alla fase 3
+PUT http://localhost:3001/budgetsociale/stoppreferenze HTTP/1.1
+content-type: application/json
+
+###
+
+## Carica la classifica delle proposte
+GET http://localhost:3001/budgetsociale/proposte/classifica HTTP/1.1
+###
+
+## Reset budget, proposte e preferenze, ritorno alla fase 0
+PUT http://localhost:3001/budgetsociale/reset HTTP/1.1
+content-type: application/json
+
+###
+

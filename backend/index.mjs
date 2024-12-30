@@ -5,8 +5,10 @@ import session from 'express-session';
 import morgan from 'morgan';
 import LocalStrategy from "passport-local";
 import FeedbackDAO from './dao/dao-feedback.mjs';
+import UserDao from './dao/dao-user.mjs';
 
 const feedbackDAO = new FeedbackDAO();
+const userDao = new UserDao();
 
 const app = new express();
 const port = 3001;
@@ -14,6 +16,10 @@ const port = 3001;
 app.use(express.json());
 app.use(passport.initialize());
 app.use(morgan('dev'));
+
+app.listen(port, () => {
+  console.log(`Server listening at http://localhost:${port}`);
+});
 
 const corsOptions = {
   origin: 'http://localhost:5173',

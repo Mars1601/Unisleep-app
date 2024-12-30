@@ -1,4 +1,4 @@
-import db from './db.mjs';
+import db from '../db.mjs';
 import Activity from '../model/activity.mjs';
 
 
