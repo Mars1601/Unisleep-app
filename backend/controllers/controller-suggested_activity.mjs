@@ -180,6 +180,9 @@ class SuggestedActivityController {
             if (!suggestedActivity.id) {
                 throw new Error('Suggested task ID not specified.');
             }
+            if (!Number.isInteger(suggestedActivity.id)) {
+                throw new Error('Suggested task ID must be an integer.');
+            }
 
             // The activity is editable only if it has not already passed
             const currentTime = dayjs();
@@ -188,6 +191,9 @@ class SuggestedActivityController {
             const NewActivityTime = dayjs(suggestedActivity.start_time, 'HH:mm');   
             const timeFormat = 'HH:mm';
 
+            if (suggestedActivity.start_time == null || suggestedActivity.end_time == null) {
+                throw new Error("Start time or end time cannot be null.");
+            }
             if (!dayjs(suggestedActivity.start_time, timeFormat, true).isValid() || 
                 !dayjs(suggestedActivity.end_time, timeFormat, true).isValid()) {
                 throw new Error("Invalid time format. Expected format is 'HH:mm'.");

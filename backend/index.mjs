@@ -185,10 +185,7 @@ app.get('/api/suggested-activities/:date', isLoggedIn, async (req, res) => {
       const activities = await suggestedActivityController.getSuggestedActivityByDate(req.user.id, req.params.date);
       res.status(200).json(activities);
   } catch (err) {
-    if (err.message === 'User ID not specified.') {
-      res.status(400).json({ error: 'User ID not specified.' });
-    }
-    else if(err.message === 'Date not specified.') {
+    if(err.message === 'Date not specified.') {
       res.status(400).json({ error: 'Date not specified.' }); 
     }else if(err.message === 'Invalid date format. Expected format is YYYY-MM-DD.') {
       res.status(400).json({ error: 'Invalid date format. Expected format is YYYY-MM-DD.' }); 
@@ -203,7 +200,7 @@ app.get('/api/suggested-activities/:date', isLoggedIn, async (req, res) => {
 app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
       const suggestedActivity = {
-          id: req.params.id,
+          id: Number(req.params.id),
           userid: req.user.id,
           start_time: req.body.start_time,
           end_time: req.body.end_time,
@@ -221,7 +218,15 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
           res.status(400).json({ error: 'The new suggested activity time overlaps with an existing activity.' });
       } else if (err.message === 'It is not possible to insert a new power nap activity as one already exists for the day.') {
           res.status(400).json({ error: 'It is not possible to insert a new power nap activity as one already exists for the day.' });
-      } else {
+      } else if (err.message === "Invalid time format. Expected format is 'HH:mm'."){
+        res.status(400).json({error: "Invalid time format. Expected format is 'HH:mm'."});
+      }else if (err.message === "Suggested task ID not specified."){
+        res.status(400).json({error: "Suggested task ID not specified."});
+      }else if (err.message === "Suggested task ID must be an integer."){
+        res.status(400).json({error: "Suggested task ID must be an integer."});
+      }else if (err.message === "Start time or end time cannot be null."){
+        res.status(400).json({error: "Start time or end time cannot be null."});
+      }else {
           res.status(503).json({ error: `Database error: ${err.message}` });
       }
   }
@@ -229,13 +234,18 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
 
 app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
-      const result = await suggestedActivityController.deleteSuggestedActivity(req.params.id, req.user);
+      const result = await suggestedActivityController.deleteSuggestedActivity(Number(req.params.id), req.user);
       res.status(200).json(result);
   } catch (err) {
       if (err.message === 'It is not possible to delete a suggested activity for an hour that has already passed.') {
           res.status(400).json({ error: 'It is not possible to delete a suggested activity for an hour that has already passed.' });
       } else if (err.message === "Suggested Activity not found or not associated to the user"){
         res.status(404).json({error: "Suggested Activity not found or not associated to the user"});}
+        else if (err.message === "Suggested task ID not specified."){
+          res.status(400).json({error: "Suggested task ID not specified."});
+        }else if (err.message === "Suggested task ID must be an integer."){
+          res.status(400).json({error: "Suggested task ID must be an integer."});
+        }
         else {
           res.status(503).json({ error: `Database error: ${err.message}` });
       }
@@ -249,7 +259,7 @@ app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => 
           effective_start_time: req.body.effective_start_time,
           effective_end_time: req.body.effective_end_time
       };
-      const result = await suggestedActivityController.checkSuggestedActivity(req.params.id, req.user, answer);
+      const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user, answer);
       res.status(200).json(result);
   } catch (err) {
       if (err.message === 'Invalid answer value.') {
