@@ -5,8 +5,8 @@ POST http://localhost:3001/api/sessions HTTP/1.1
 content-type: application/json
 
 {
-    "username": "user0",
-    "password": "admin"
+    "username": "user3",
+    "password": "user3"
 }
 ###
 
@@ -16,6 +16,31 @@ GET http://localhost:3001/api/sessions/current HTTP/1.1
 
 ## logout
 DELETE http://localhost:3001/api/sessions/current HTTP/1.1
+###
+
+## Create feedback
+POST http://localhost:3001/api/feedback HTTP/1.1
+content-type: application/json
+
+{
+    "q1": 1,
+    "q2": 2,
+    "q3": 3,
+    "q4": 4,
+    "q5": 5
+}
+###
+
+## Get feedback
+GET http://localhost:3001/api/feedback HTTP/1.1
+###
+
+## Get feedback by UserID
+GET http://localhost:3001/api/feedback/3 HTTP/1.1
+###
+
+## Get last feedback by UserID
+GET http://localhost:3001/api/lastfeedback/1 HTTP/1.1
 ###
 
 ## Settaggio budget

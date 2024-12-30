@@ -10,6 +10,7 @@ import UserDao from './dao/dao-user.mjs';
 import { check, validationResult } from 'express-validator';
 import ActivityController from './controllers/controller-activity.mjs';
 import Activity from './components/activity.mjs';
+import dayjs from 'dayjs';
 const feedbackDAO = new FeedbackDAO();
 const userDao = new UserDao();
 
@@ -107,7 +108,7 @@ app.post('/api/sessions', function(req, res, next){
 app.get('/api/feedback', isLoggedIn,
     async(req, res) => {
         try{
-            const feedback = await feedbackDAO.getFeedback();
+            const feedback = await feedbackDAO.getFeedback(req.user.id);
             res.status(200).json(feedback);
         }catch(err){
             res.status(503).json({error: "Database error"})
@@ -117,7 +118,10 @@ app.get('/api/feedback', isLoggedIn,
 
 app.get('/api/feedback/:id', isLoggedIn,
     async(req,res) => {
-        const iduser = req.params.id;
+        const iduser = parseInt(req.params.id);
+        if(iduser !== req.user.id){
+            return res.status(401).json({error: "You are not authorized to view this feedback."})
+        }
         try{
             const feedback = await feedbackDAO.getFeedbackByUserId(iduser);
             res.status(200).json(feedback);
@@ -133,7 +137,10 @@ app.get('/api/feedback/:id', isLoggedIn,
 
 app.get('/api/lastfeedback/:id', isLoggedIn,
     async(req,res) => {
-        const iduser = req.params.id;
+        const iduser = parseInt(req.params.id);
+        if(iduser !== req.user.id){
+            return res.status(401).json({error: "You are not authorized to view this feedback."})
+        }
         try{
             const feedback = await feedbackDAO.getLastFeedbackByUserId(iduser);
             res.status(200).json(feedback);
@@ -147,23 +154,34 @@ app.get('/api/lastfeedback/:id', isLoggedIn,
     }
 );
 
-app.post('/api/feedback', isLoggedIn,
-    async(req,res) => {
-        const {iduser, q1, q2, q3, q4, q5} = req.body;
-        try{
-            const feedback = await feedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
-            res.status(200).json(feedback);
-        }catch(err){
-            if(err.message == "Invalid feedback values. Must be numbers between 1 and 5."){
-                res.status(400).json({error: "Invalid feedback values. Must be numbers between 1 and 5."})
-            }else if (err.message == "Suggested userId not specified."){
-                res.status(400).json({error: "Suggested userId not specified."})
-            }else{
-                res.status(503).json({error: "Database error"})
+app.post('/api/feedback', isLoggedIn, async (req, res) => {
+    const iduser = req.user.id;
+    const { q1, q2, q3, q4, q5 } = req.body;
+    try {
+        const lastFeedback = await feedbackDAO.getLastFeedbackByUserId(iduser);
+
+        if (lastFeedback) { 
+            const lastFeedbackDate = dayjs(lastFeedback.date);
+            const today = dayjs();
+            if (today.diff(lastFeedbackDate, 'day') < 7) {
+                return res.status(400).json({ error: "You can only submit feedback once every 7 days." });
             }
         }
+        const feedback = await feedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
+        res.status(200).json(feedback);
+
+    } catch (err) {
+        if (err.message === "Invalid feedback values. Must be numbers between 1 and 5.") {
+            res.status(400).json({ error: "Invalid feedback values. Must be numbers between 1 and 5." });
+        } else if (err.message === "Suggested userId not specified.") {
+            res.status(400).json({ error: "Suggested userId not specified." });
+        } else {
+            console.error(err); 
+            res.status(503).json({ error: "Database error" });
+        }
     }
-)
+});
+
 
 // Suggested Activities API
 app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
