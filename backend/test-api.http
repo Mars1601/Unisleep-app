@@ -1,6 +1,5 @@
-# API testing
-
-##login
+#API Users
+## Login
 POST http://localhost:3001/api/sessions HTTP/1.1
 content-type: application/json
 
@@ -14,10 +13,11 @@ content-type: application/json
 GET http://localhost:3001/api/sessions/current HTTP/1.1
 ###
 
-## logout
+## Logout
 DELETE http://localhost:3001/api/sessions/current HTTP/1.1
 ###
 
+#API Feedback
 ## Create feedback
 POST http://localhost:3001/api/feedback HTTP/1.1
 content-type: application/json
@@ -43,101 +43,6 @@ GET http://localhost:3001/api/feedback/3 HTTP/1.1
 GET http://localhost:3001/api/lastfeedback/1 HTTP/1.1
 ###
 
-## Settaggio budget
-POST http://localhost:3001/budgetsociale/budget HTTP/1.1
-content-type: application/json
-
-{
-    "budget": 30000
-}
-###
-
-## Controlla il budget
-GET http://localhost:3001/budgetsociale/budget HTTP/1.1
-###
-
-## Controlla la fase
-GET http://localhost:3001/budgetsociale/fase HTTP/1.1
-###
-
-## Crea una nuova proposta
-POST http://localhost:3001/budgetsociale/proposte HTTP/1.1
-content-type: application/json
-
-{
-    "descrizione": "Caffè con Bill Gates 3",
-    "costo": 10000
-}
-###
-
-
-## Carica le proposte dell'utente loggato
-GET http://localhost:3001/budgetsociale/proposte HTTP/1.1
-###
-
-## Aggiorna una proposta esistente
-PUT http://localhost:3001/budgetsociale/proposte/98 HTTP/1.1
-content-type: application/json
-
-{
-    "descrizione": "Nuovissima proposta modificata",
-    "costo": 20001
-}
-###
-
-## Elimina una proposta esistente
-DELETE http://localhost:3001/budgetsociale/proposte/98 HTTP/1.1
-###
-
-## Stop alle proposte e passaggio alla fase 2
-PUT http://localhost:3001/budgetsociale/stopproposte HTTP/1.1
-content-type: application/json
-
-###
-
-## Carica tutte le proposte
-GET http://localhost:3001/budgetsociale/proposte/all HTTP/1.1
-###
-
-## Crea una nuova preferenza
-POST http://localhost:3001/budgetsociale/preferenze/99 HTTP/1.1
-content-type: application/json
-
-{
-    "voto": 3
-}
-###
-
-## Carica le preferenze dell'utente loggato
-GET http://localhost:3001/budgetsociale/preferenze HTTP/1.1
-###
-
-## Elimina una preferenza esistente
-DELETE http://localhost:3001/budgetsociale/preferenze/123 HTTP/1.1
-###
-
-## Stop alle preferenze e passaggio alla fase 3
-PUT http://localhost:3001/budgetsociale/stoppreferenze HTTP/1.1
-content-type: application/json
-
-###
-
-## Carica la classifica delle proposte
-GET http://localhost:3001/budgetsociale/proposte/classifica HTTP/1.1
-###
-
-## Reset budget, proposte e preferenze, ritorno alla fase 0
-PUT http://localhost:3001/budgetsociale/reset HTTP/1.1
-content-type: application/json
-
-###
-
-
-
-
-
-
-
 #API Activity
 # Create a new activity
 POST http://localhost:3001/api/activities
@@ -146,8 +51,8 @@ Content-Type: application/json
 {
   "category": "study",
   "date": "2025-01-25",
-  "start_time": "2025-01-25T14:00:00",
-  "end_time": "2025-01-25T15:30:00",
+  "start_time": "2025-01-25T16:00:00",
+  "end_time": "2025-01-25T16:30:00",
   "repetition": "never",
   "description": "Study session"
 }
@@ -176,5 +81,13 @@ GET http://localhost:3001/api/activities/date/2025-01-25
 ###
 
 # Get activity by ID
-GET http://localhost:3001/api/activities/9
+GET http://localhost:3001/api/activities/1
 ###
+
+#API Suggested Activity
+## Create Routine
+POST http://localhost:3001/api/suggested-activities/routine
+###
+
+## Get Routine By Date
+GET  http://localhost:3001/api/suggested-activities/2025-01-25
