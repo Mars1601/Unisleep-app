@@ -61,11 +61,7 @@ export default function SuggestedActivityDAO() {
     
     this.checkSuggestedActivity = (id, user, answer) => {
         return new Promise(async (resolve, reject) => {
-            const validAnswers = ['Yes', 'No', 'Partially'];
-            if (!validAnswers.includes(answer.answer)) {
-                return reject(new Error("Invalid answer value"));
-            }
-            else if (answer.answer === 'Partially'){
+            if (answer.answer === 'Partially'){
                 const query = 'UPDATE suggested_activities SET check = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ? AND userid = ?';
                 db.run(query, [answer.answer, id, user.id, answer.effective_start_time, answer.effective_end_time], function (err) {
                     if (err) {
