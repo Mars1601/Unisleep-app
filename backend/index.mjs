@@ -81,7 +81,11 @@ app.get('/api/feedback/:id', isLoggedIn,
             const feedback = await feedbackDAO.getFeedbackByUserId(iduser);
             res.status(200).json(feedback);
         }catch(err){
-            res.status(503).json({error: "Database error"});
+            if (err.message == "Suggested userId not specified."){
+                res.status(400).json({error: "Suggested userId not specified."})
+            }else{
+                res.status(503).json({error: "Database error"});
+            }
         }
     }
 );
@@ -93,7 +97,11 @@ app.get('/api/lastfeedback/:id', isLoggedIn,
             const feedback = await feedbackDAO.getLastFeedbackByUserId(iduser);
             res.status(200).json(feedback);
         }catch(err){
-            res.status(503).json({error: "Database error"});
+            if (err.message == "Suggested userId not specified."){
+                res.status(400).json({error: "Suggested userId not specified."})
+            }else{
+                res.status(503).json({error: "Database error"});
+            }
         }
     }
 );
@@ -105,7 +113,13 @@ app.post('/api/feedback', isLoggedIn,
             const feedback = await feedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
             res.status(200).json(feedback);
         }catch(err){
-            res.status(503).json({error: "Database error"})
+            if(err.message == "Invalid feedback values. Must be numbers between 1 and 5."){
+                res.status(400).json({error: "Invalid feedback values. Must be numbers between 1 and 5."})
+            }else if (err.message == "Suggested userId not specified."){
+                res.status(400).json({error: "Suggested userId not specified."})
+            }else{
+                res.status(503).json({error: "Database error"})
+            }
         }
     }
 )
