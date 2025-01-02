@@ -30,9 +30,16 @@ class SuggestedActivityController {
                 sleepingHours = yesterdaySuggestedActivities
                 .filter(activity => ['sleeping_time', 'power_nap'].includes(activity.category))
                 .reduce((total, activity) => {
-                if (activity.check === 'no') return total;
-                    const startTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
-                    const endTime = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                    if (activity.check === 'No') return total;
+                    let startTime, endTime;
+                    if (activity.check === 'Yes' || activity.check === null) {
+                        startTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                        endTime = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                    } else if (activity.check === 'Partially') {
+                        startTime = dayjs(activity.effective_start_time, 'YYYY-MM-DDTHH:mm:ss');
+                        endTime = dayjs(activity.effective_end_time, 'YYYY-MM-DDTHH:mm:ss');
+                    }
+
                     return total + endTime.diff(startTime, 'hour', true);
                 }, 0);
             }
@@ -40,8 +47,8 @@ class SuggestedActivityController {
             // Step 3: Analyze routine
             const analyzeRoutine = (activities) => {
                 return activities.reduce((acc, activity) => {
-                    const duration = dayjs(`${activity.date}T${activity.end_time}`).diff(
-                        dayjs(`${activity.date}T${activity.start_time}`),
+                    const duration = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss').diff(
+                        dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss'),
                         'minute'
                     );
                     acc[activity.category] = (acc[activity.category] || 0) + duration;
@@ -78,14 +85,16 @@ class SuggestedActivityController {
             } else if (sleepScore > 75) {
                 suggestedSleepHours -= 0.5;
             }
-    
-            const nextDayActivities = await activityDao.getActivityByDate(dayjs(today).add(1, 'day').format('YYYY/MM/DD'), userid);
-            let wakeUpTime = dayjs('08:00', 'YYYY-MM-DDTHH:mm:ss');
+            
+            const tomorrow = dayjs(today).add(1, 'day');
+            const nextDayActivities = await activityDao.getActivityByDate(tomorrow.format('YYYY/MM/DD'), userid);
+            let wakeUpTime = dayjs(`${tomorrow.format('YYYY-MM-DD')}T08:00:00`);
+            console.log("wakeUpTime:\n", wakeUpTime);
             if (nextDayActivities.length > 0) {
                 const firstActivity = nextDayActivities.reduce((earliest, activity) => {
                     const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
                     return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
-                }, dayjs('23:59', 'YYYY-MM-DDTHH:mm:ss'));
+                }, dayjs(`${today}T23:59:59`, 'YYYY-MM-DDTHH:mm:ss'));
     
                 if (firstActivity.diff(wakeUpTime, 'minute') < 60) {
                     wakeUpTime = firstActivity.subtract(60, 'minute');
@@ -93,12 +102,6 @@ class SuggestedActivityController {
             }
     
             let suggestedBedtime = wakeUpTime.subtract(suggestedSleepHours, 'hour');
-    
-            // Bedtime can't be before 22:00
-            const minBedtime = dayjs('22:00', 'YYYY-MM-DDTHH:mm:ss');
-            if (suggestedBedtime.isBefore(minBedtime)) {
-                suggestedBedtime = minBedtime;
-            }
     
             const newSuggestedSleepingTime = {
                 category: "sleeping_time",
@@ -112,8 +115,8 @@ class SuggestedActivityController {
             await suggestedActivityDAO.addSuggestedActivity(newSuggestedSleepingTime);
 
             // Step 6: Suggest a power nap if the user has a low sleep score
-            const startTime = dayjs('14:00', 'YYYY-MM-DDTHH:mm:ss');
-            const endTime = dayjs('17:30', 'YYYY-MM-DDTHH:mm:ss');
+            const startTime = dayjs(`${today}T14:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+            const endTime = dayjs(`${today}T17:30:00`, 'YYYY-MM-DDTHH:mm:ss');
  
             let maxConsecutiveMinutes = 0;
             let availableStartTime = null;
@@ -159,8 +162,8 @@ class SuggestedActivityController {
             }
  
             // Step 7: Suggest a coffee break in the morning
-            const morningStartTime = dayjs('09:00', 'YYYY-MM-DDTHH:mm:ss');
-            const morningEndTime = dayjs('11:00', 'YYYY-MM-DDTHH:mm:ss');
+            const morningStartTime = dayjs(`${today}T09:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+            const morningEndTime = dayjs(`${today}T11:00:00`, 'YYYY-MM-DDTHH:mm:ss');
             if (morningEndTime.diff(morningStartTime, 'minute') >= 10) {
                 const newSuggestedActivity2 = {
                     category: "coffee",
@@ -173,7 +176,7 @@ class SuggestedActivityController {
                 await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity2);
             }   
         } catch (err) {
-            console.error("Error in createRoutine:", err);
+            console.error(err);
             throw err;
         }
     }
