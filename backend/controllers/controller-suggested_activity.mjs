@@ -19,52 +19,23 @@ class SuggestedActivityController {
             // Step 1: Recover today's activities and yesterday's suggested activities
             const activities = await activityDao.getActivityByDate(today, userid);
             const yesterdaySuggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(userid, yesterday);
+            let sleepingHours;
 
             if (yesterdaySuggestedActivities.length === 0) {
                 // Default case: no suggested activities for yesterday
-                const defaultSleepHours = 7.5;
-                let wakeUpTime = dayjs(`${dayjs().format('YYYY-MM-DD')}T08:00`);
-                
-                const nextDayActivities = await activityDao.getActivityByDate(dayjs(today).add(1, 'day').format('YYYY/MM/DD'), userid);
-
-                if (nextDayActivities.length > 0) {
-                    const firstActivity = nextDayActivities.reduce((earliest, activity) => {
-                        const activityStartTime = dayjs(activity.start_time, 'HH:mm');
-                        return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
-                    }, dayjs('23:59', 'HH:mm'));
-    
-                    if (firstActivity.diff(wakeUpTime, 'minute') < 60) {
-                        wakeUpTime = firstActivity.subtract(60, 'minute');
-                    }
-                }
-    
-                let suggestedBedtime = wakeUpTime.subtract(defaultSleepHours, 'hour');
-                if (!suggestedBedtime.isValid()) {
-                    suggestedBedtime = dayjs('22:00', 'HH:mm');
-                }
-    
-                const newSuggestedSleepingTime = {
-                    category: "sleeping_time",
-                    userid: userid,
-                    date: today,
-                    start_time: suggestedBedtime.format('YYYY-MM-DDTHH:mm:ss'),
-                    end_time: wakeUpTime.format('YYYY-MM-DDTHH:mm:ss'),
-                    check: null,
-                };
-    
-                await suggestedActivityDAO.addSuggestedActivity(newSuggestedSleepingTime);
-                return;
+                sleepingHours = 7.5;
             }
-    
-            // Step 2: Calculate sleeping hours
-            const sleepingHours = yesterdaySuggestedActivities
-            .filter(activity => ['sleeping_time', 'power_nap'].includes(activity.category))
-            .reduce((total, activity) => {
-            if (activity.check === 'no') return total;
-                const startTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
-                const endTime = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
-                return total + endTime.diff(startTime, 'hour', true);
-            }, 0);
+            else{
+                // Step 2: Calculate sleeping hours
+                sleepingHours = yesterdaySuggestedActivities
+                .filter(activity => ['sleeping_time', 'power_nap'].includes(activity.category))
+                .reduce((total, activity) => {
+                if (activity.check === 'no') return total;
+                    const startTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                    const endTime = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                    return total + endTime.diff(startTime, 'hour', true);
+                }, 0);
+            }
     
             // Step 3: Analyze routine
             const analyzeRoutine = (activities) => {
