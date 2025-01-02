@@ -5,11 +5,11 @@ export default function SuggestedActivity(id, category, date, idUser, start_time
     this.category = category;
     this.date = dayjs(date).format('YYYY/MM/DD');
     this.idUser = idUser;
-    this.start_time = dayjs(start_time).format('HH:mm:ss');
-    this.end_time = dayjs(end_time).format('HH:mm:ss'); 
+    this.start_time = start_time;
+    this.end_time = end_time; 
     this.check = check;
-    this.effective_start_time = dayjs(effective_start_time).format('HH:mm:ss');
-    this.effective_end_time = dayjs(effective_end_time).format('HH:mm:ss');
+    this.effective_start_time = effective_start_time;
+    this.effective_end_time = effective_end_time;
 
     this.toString = () => {
         return `Id: ${this.id}, ` +

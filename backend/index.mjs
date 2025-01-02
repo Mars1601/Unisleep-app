@@ -194,6 +194,9 @@ app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
     if (err.message === "User ID not found."){
       res.status(404).json({error: "User ID not found."});
     }
+    else if(err.message === 'A suggested activity already exists for today. Creation of new activities is not allowed.') {
+      res.status(400).json({ error: 'A suggested activity already exists for today. Creation of new activities is not allowed.' });  
+    }
     else{
         res.status(503).json({ error: `Database error: ${err.message}` });
     }

@@ -49,12 +49,12 @@ POST http://localhost:3001/api/activities
 Content-Type: application/json
 
 {
-  "category": "study",
+  "category": "lecture",
   "date": "2025-01-25",
-  "start_time": "2025-01-25T16:00:00",
-  "end_time": "2025-01-25T16:30:00",
+  "start_time": "2025-01-25T08:00:00",
+  "end_time": "2025-01-25T14:00:00",
   "repetition": "never",
-  "description": "Study session"
+  "description": "Analysis lesson"
 }
 ###
 
@@ -90,4 +90,4 @@ POST http://localhost:3001/api/suggested-activities/routine
 ###
 
 ## Get Routine By Date
-GET  http://localhost:3001/api/suggested-activities/2025-01-25
+GET http://localhost:3001/api/suggested-activities/2025-01-02
