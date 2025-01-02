@@ -50,11 +50,11 @@ Content-Type: application/json
 
 {
   "category": "lecture",
-  "date": "2025-01-25",
-  "start_time": "2025-01-25T08:00:00",
-  "end_time": "2025-01-25T14:00:00",
+  "date": "2025-01-03",
+  "start_time": "2025-01-03T08:00:00",
+  "end_time": "2025-01-03T14:00:00",
   "repetition": "never",
-  "description": "Analysis lesson"
+  "description": "CI lesson"
 }
 ###
 

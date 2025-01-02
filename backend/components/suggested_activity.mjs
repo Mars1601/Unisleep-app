@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 export default function SuggestedActivity(id, category, date, idUser, start_time, end_time, check, effective_start_time, effective_end_time) {
     this.id = id;
     this.category = category;
-    this.date = dayjs(date).format('YYYY/MM/DD');
+    this.date = dayjs(date).format('YYYY-MM-DD');
     this.idUser = idUser;
     this.start_time = start_time;
     this.end_time = end_time; 

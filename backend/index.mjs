@@ -345,8 +345,8 @@ app.put('/api/activities/:id', isLoggedIn, [
   check('id').isInt().withMessage('Activity ID must be an integer'),
   check('category').isIn(categoryOptions).withMessage(`Category must be one of: ${categoryOptions.join(', ')}`),
   check('date').isISO8601().withMessage('Date must be in ISO8601 format'),
-  check('start_time').isISO8601().withMessage('Start time must be in HH:mm format'),
-  check('end_time').isISO8601().withMessage('End time must be in HH:mm format'),
+  check('start_time').isISO8601().withMessage('Start time must be in YYYY-MM-DDTHH:mm:ss format'),
+  check('end_time').isISO8601().withMessage('End time must be in YYYY-MM-DDTHH:mm:ss format'),
   check('repetition').isIn(repetitionOptions).withMessage(`Repetition must be one of: ${repetitionOptions.join(', ')}`),
   check('description').optional().isString().withMessage('Description must be a string')
 ], async (req, res) => {

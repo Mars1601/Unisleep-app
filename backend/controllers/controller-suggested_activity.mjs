@@ -8,8 +8,8 @@ class SuggestedActivityController {
         try {
             const activityDao = new ActivityDao();
             const suggestedActivityDAO = new SuggestedActivityDAO();  
-            const today = dayjs().format('YYYY/MM/DD');
-            const yesterday = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
+            const today = dayjs().format('YYYY-MM-DD');
+            const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
 
             const todaySuggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(userid, today);
             if (todaySuggestedActivities.length > 0) {
@@ -86,10 +86,10 @@ class SuggestedActivityController {
                 suggestedSleepHours -= 0.5;
             }
             
-            const tomorrow = dayjs(today).add(1, 'day');
-            const nextDayActivities = await activityDao.getActivityByDate(tomorrow.format('YYYY/MM/DD'), userid);
-            let wakeUpTime = dayjs(`${tomorrow.format('YYYY-MM-DD')}T08:00:00`);
-            console.log("wakeUpTime:\n", wakeUpTime);
+            const tomorrow = dayjs(today).add(1, 'day').format('YYYY-MM-DD');
+            const nextDayActivities = await activityDao.getActivityByDate(tomorrow, userid);
+            let wakeUpTime = dayjs(`${tomorrow}T08:00:00`);
+            
             if (nextDayActivities.length > 0) {
                 const firstActivity = nextDayActivities.reduce((earliest, activity) => {
                     const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
@@ -194,16 +194,16 @@ class SuggestedActivityController {
             // The activity is editable only if it has not already passed
             const currentTime = dayjs();
             const OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
-            const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'HH:mm'); 
-            const NewActivityTime = dayjs(suggestedActivity.start_time, 'HH:mm');   
-            const timeFormat = 'HH:mm';
+            const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss'); 
+            const NewActivityTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
+            const timeFormat = 'YYYY-MM-DDTHH:mm:ss';
 
             if (suggestedActivity.start_time == null || suggestedActivity.end_time == null) {
                 throw new Error("Start time or end time cannot be null.");
             }
             if (!dayjs(suggestedActivity.start_time, timeFormat, true).isValid() || 
                 !dayjs(suggestedActivity.end_time, timeFormat, true).isValid()) {
-                throw new Error("Invalid time format. Expected format is 'HH:mm'.");
+                throw new Error("Invalid time format. Expected format is 'YYYY-MM-DDTHH:mm:ss'.");
             }
             if (OldActivityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to change a suggested activity for an hour that has already passed.');
@@ -214,7 +214,7 @@ class SuggestedActivityController {
             }
 
             // Check if the new suggested activity overlaps with another activity
-            const today = dayjs().format('YYYY/MM/DD');
+            const today = dayjs().format('YYYY-MM-DD');
             const activities = await ActivityDao.getActivityByDate(today, userid);
             const suggestedActivities = await suggestedActivityDAO.getSuggestedActivity(userid, suggestedActivity.date); 
 
@@ -293,10 +293,10 @@ class SuggestedActivityController {
                 throw new Error('Invalid answer value.');
             }
 
-            const timeFormat = 'HH:mm';
+            const timeFormat = 'YYYY-MM-DDTHH:mm:ss';
             if (answer.answer === 'Partially' && (!dayjs(answer.effective_start_time, timeFormat, true).isValid() || 
                 !dayjs(answer.effective_end_time, timeFormat, true).isValid())) {
-                throw new Error("Invalid time format. Expected format is 'HH:mm'.");
+                throw new Error("Invalid time format. Expected format is 'YYYY-MM-DDTHH:mm:ss'.");
             }
 
             return await suggestedActivityDAO.checkSuggestedActivity(id, user, answer);
@@ -314,8 +314,8 @@ class SuggestedActivityController {
             if (!date) {
                 throw new Error('Date not specified.');
             }
-            if (!dayjs(date, 'YYYY/MM/DD', true).isValid()) {
-                throw new Error('Invalid date format. Expected format is YYYY/MM/DD.');
+            if (!dayjs(date, 'YYYY-MM-DD', true).isValid()) {
+                throw new Error('Invalid date format. Expected format is YYYY-MM-DD.');
             }
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
             const activities = await suggestedActivityDAO.getSuggestedActivityByDate(userid, date);

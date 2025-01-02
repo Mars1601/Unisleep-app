@@ -8,10 +8,10 @@ class ActivityController {
 
     async addActivity(activity) {
         try {
-            const currentDate = dayjs().format('YYYY/MM/DD');
-            const activityDate = dayjs(activity.date).format('YYYY/MM/DD');
-            const startTime = dayjs(activity.start_time, 'HH:mm');
-            const endTime = dayjs(activity.end_time, 'HH:mm');
+            const currentDate = dayjs().format('YYYY-MM-DD');
+            const activityDate = dayjs(activity.date).format('YYYY-MM-DD');
+            const startTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+            const endTime = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
 
             if (activityDate < currentDate) {
                 throw new Error('Cannot add activities for past dates.');
@@ -23,8 +23,8 @@ class ActivityController {
 
             const activities = await this.activityDao.getActivityByDate(activity.date, activity.idUser);
             for (const existingActivity of activities) {
-                const existingStartTime = dayjs(existingActivity.start_time, 'HH:mm');
-                const existingEndTime = dayjs(existingActivity.end_time, 'HH:mm');
+                const existingStartTime = dayjs(existingActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                const existingEndTime = dayjs(existingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
                 if (startTime.isBefore(existingEndTime) && endTime.isAfter(existingStartTime)) {
                     throw new Error('Activity times overlap with an existing activity.');
                 }
@@ -44,10 +44,10 @@ class ActivityController {
 
     async editActivity(activity) {
         try {
-            const currentDate = dayjs().format('YYYY/MM/DD');
-            const activityDate = dayjs(activity.date).format('YYYY/MM/DD');
-            const startTime = dayjs(activity.start_time, 'HH:mm');
-            const endTime = dayjs(activity.end_time, 'HH:mm');
+            const currentDate = dayjs().format('YYYY-MM-DD');
+            const activityDate = dayjs(activity.date).format('YYYY-MM-DD');
+            const startTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+            const endTime = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
 
             if (activityDate < currentDate) {
                 throw new Error('Cannot edit activities for past dates.');
@@ -63,8 +63,8 @@ class ActivityController {
                 if (existingActivity.id === parseInt(activity.id)) {
                     return false; // Skip the current activity
                 }
-                const existingStartTime = dayjs(existingActivity.start_time, 'HH:mm');
-                const existingEndTime = dayjs(existingActivity.end_time, 'HH:mm');
+                const existingStartTime = dayjs(existingActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                const existingEndTime = dayjs(existingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
                 return startTime.isBefore(existingEndTime) && endTime.isAfter(existingStartTime);
             });
 
