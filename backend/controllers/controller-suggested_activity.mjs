@@ -139,6 +139,68 @@ class SuggestedActivityController {
             };
     
             await suggestedActivityDAO.addSuggestedActivity(newSuggestedSleepingTime);
+
+            // Step 6: Suggest a power nap if the user has a low sleep score
+            const startTime = dayjs('14:00', 'YYYY-MM-DDTHH:mm:ss');
+            const endTime = dayjs('17:30', 'YYYY-MM-DDTHH:mm:ss');
+ 
+            let maxConsecutiveMinutes = 0;
+            let availableStartTime = null;
+            let currentStartTime = startTime;
+ 
+            while (currentStartTime.isBefore(endTime)) {
+                const nextActivity = activities.find(activity => {
+                    const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                    return activityStartTime.isAfter(currentStartTime) || activityStartTime.isSame(currentStartTime);
+                });
+ 
+                const currentEndTime = nextActivity ? dayjs(nextActivity.start_time, 'YYYY-MM-DDTHH:mm:ss') : endTime;
+                const availableMinutes = currentEndTime.diff(currentStartTime, 'minute');
+ 
+                if (availableMinutes > maxConsecutiveMinutes) {
+                    maxConsecutiveMinutes = availableMinutes;
+                    availableStartTime = currentStartTime;
+                }
+ 
+                currentStartTime = nextActivity ? dayjs(nextActivity.end_time, 'YYYY-MM-DDTHH:mm:ss') : endTime;
+            }
+ 
+            if (maxConsecutiveMinutes >= 45 && sleepScore < 75) {
+                const newSuggestedActivity1 = {
+                    category: "power_nap",
+                    userid: userid,
+                    date: today,
+                    start_time: availableStartTime.format('YYYY-MM-DDTHH:mm:ss'),
+                    end_time: availableStartTime.add(45, 'minute').format('YYYY-MM-DDTHH:mm:ss'),
+                    check: null
+                };
+                await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
+            } else if (maxConsecutiveMinutes >= 20 && sleepScore < 75) {
+                const newSuggestedActivity1 = {
+                    category: "power_nap",
+                    userid: userid,
+                    date: today,
+                    start_time: availableStartTime.format('YYYY-MM-DDTHH:mm:ss'),
+                    end_time: availableStartTime.add(maxConsecutiveMinutes, 'minute').format('YYYY-MM-DDTHH:mm:ss'),
+                    check: null
+                };
+                await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
+            }
+ 
+            // Step 7: Suggest a coffee break in the morning
+            const morningStartTime = dayjs('09:00', 'YYYY-MM-DDTHH:mm:ss');
+            const morningEndTime = dayjs('11:00', 'YYYY-MM-DDTHH:mm:ss');
+            if (morningEndTime.diff(morningStartTime, 'minute') >= 10) {
+                const newSuggestedActivity2 = {
+                    category: "coffee",
+                    userid: userid,
+                    date: today,
+                    start_time: morningStartTime.format('YYYY-MM-DDTHH:mm:ss'),
+                    end_time: morningStartTime.add(10, 'minute').format('YYYY-MM-DDTHH:mm:ss'),
+                    check: null
+                };
+                await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity2);
+            }   
         } catch (err) {
             console.error("Error in createRoutine:", err);
             throw err;
