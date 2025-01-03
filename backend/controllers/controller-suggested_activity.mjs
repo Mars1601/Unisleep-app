@@ -97,20 +97,27 @@ class SuggestedActivityController {
             let endTime1 = firstActivity.subtract(90, 'minute'); 
             
             let startTime1 = endTime1.subtract(suggestedSleepHours, 'hour');
+
+            // Useful to keep track of the difference between the suggestedSleepHours and the sleep hours the user actually can sleep
+            const initialStartTime1 = startTime1.clone();
             
-            const overlappingActivity = activities.find(activity => {
-                const activityStart = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
-                const activityEnd = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
-                return (
-                    (startTime1.isBefore(activityEnd) && endTime1.isAfter(activityStart)) ||
-                    (startTime1.isAfter(activityStart) && startTime1.isBefore(activityEnd))
-                );
-            });
-            
-            if (overlappingActivity) {
-                const activityEnd = dayjs(overlappingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
-                startTime1 = activityEnd.add(30, 'minute');
+            while (true) {
+                const overlappingActivity = activities.find(activity => {
+                    const activityStart = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                    const activityEnd = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                    return (
+                        startTime1.isBefore(activityEnd) && endTime1.isAfter(activityStart)
+                    );
+                });
+                if (overlappingActivity) {
+                    const activityEnd = dayjs(overlappingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                    startTime1 = activityEnd.add(30, 'minute');
+                } else {
+                    break;
+                }
             }
+
+            const minutesDifference = startTime1.diff(initialStartTime1, 'minute');
     
             const newSuggestedSleepingTime = {
                 category: "sleeping_time",
@@ -133,7 +140,7 @@ class SuggestedActivityController {
  
             while (currentStartTime.isBefore(endTime2)) {
                 const nextActivity = activities.find(activity => {
-                    const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                    const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
                     return activityStartTime.isAfter(currentStartTime) || activityStartTime.isSame(currentStartTime);
                 });
  
@@ -148,7 +155,7 @@ class SuggestedActivityController {
                 currentStartTime = nextActivity ? dayjs(nextActivity.end_time, 'YYYY-MM-DDTHH:mm:ss') : endTime2;
             }
  
-            if (maxConsecutiveMinutes >= 45 && sleepScore < 75) {
+            if (maxConsecutiveMinutes >= 45 && (sleepScore < 75 || minutesDifference < 90)) {
                 const newSuggestedActivity1 = {
                     category: "power_nap",
                     userid: userid,
@@ -158,13 +165,31 @@ class SuggestedActivityController {
                     check: null
                 };
                 await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
-            } else if (maxConsecutiveMinutes >= 20 && sleepScore < 75) {
+            } else if (maxConsecutiveMinutes >= 20 && (sleepScore < 75 || minutesDifference < 90)) {
                 const newSuggestedActivity1 = {
                     category: "power_nap",
                     userid: userid,
                     date: today,
                     start_time: availableStartTime.format('YYYY-MM-DDTHH:mm:ss'),
                     end_time: availableStartTime.add(maxConsecutiveMinutes, 'minute').format('YYYY-MM-DDTHH:mm:ss'),
+                    check: null
+                };
+                await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
+            } else if (minutesDifference > 90) {
+
+                /* 
+                  If the user sleeps less than 90 minutes less than the suggested time, 
+                  it suggests a long power nap, with a duration calculated as the minimum between the maximum consecutive minutes available 
+                  and the difference between the suggested time and the actual time the user can sleep
+                */
+                
+                const duration = Math.min(maxConsecutiveMinutes, minutesDifference);
+                const newSuggestedActivity1 = {
+                    category: "power_nap",
+                    userid: userid,
+                    date: today,
+                    start_time: availableStartTime.format('YYYY-MM-DDTHH:mm:ss'),
+                    end_time: availableStartTime.add(duration, 'minute').format('YYYY-MM-DDTHH:mm:ss'),
                     check: null
                 };
                 await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity1);
