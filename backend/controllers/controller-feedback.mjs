@@ -13,6 +13,9 @@ class FeedbackController {
 
     async getFeedbackByUserId(iduser){
         try{
+            if(!iduser) {
+                throw new Error('Suggested userId not specified.');
+            }
             return await FeedbackDAO.getFeedbackByUserId(iduser);
         }catch(err){
             console.error(err);
@@ -22,6 +25,9 @@ class FeedbackController {
 
     async getLastFeedbackByUserId(iduser){
         try{
+            if(!iduser) {
+                throw new Error('Suggested userId not specified.');
+            }
             return await FeedbackDAO.getLastFeedbackByUserId(iduser);
         }catch(err){
             console.error(err);
@@ -31,6 +37,9 @@ class FeedbackController {
 
     async createFeedback(iduser, q1, q2, q3, q4, q5){
         try{
+            if(!iduser) {
+                throw new Error('Suggested userId not specified.');
+            }
             return await FeedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
         }catch(err){
             console.error(err);
@@ -38,3 +47,5 @@ class FeedbackController {
         }
     }
 }
+
+export default FeedbackController;

@@ -1,5 +1,5 @@
-import db from './db.mjs';
-const dayjs = require('dayjs');
+import db from '../db.mjs';
+import dayjs from 'dayjs';
 
 export default function FeedbackDAO(){
     this.getFeedback = () => {
@@ -55,11 +55,7 @@ export default function FeedbackDAO(){
                     reject(err);
                     return;
                 }
-                if (!row) {
-                    resolve({ message: "No feedback found for this user" });
-                } else {
-                    resolve(row);
-                }
+                resolve(row || null)
             });
         });
     };
@@ -67,7 +63,7 @@ export default function FeedbackDAO(){
 
     this.createFeedback = (iduser, q1, q2, q3, q4, q5) => {
         return new Promise((resolve, reject) => {
-            if (!id || typeof id !== 'number' || id <= 0) {
+            if (!iduser || typeof iduser !== 'number' || iduser <= 0) {
                 reject(new Error("Invalid user ID provided"));
                 return;
             }
@@ -81,7 +77,7 @@ export default function FeedbackDAO(){
             });
 
             const sql = "INSERT INTO feedback (iduser, q1, q2, q3, q4, q5, date) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            const currentDate = dayjs().format('YYYY/MM/DD');
+            const currentDate = dayjs().format('YYYY-MM-DD');
             db.run(sql, [iduser, q1, q2, q3, q4, q5, currentDate], function(err){
                 if(err){
                     reject(err);

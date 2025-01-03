@@ -1,0 +1,93 @@
+#API Users
+## Login
+POST http://localhost:3001/api/sessions HTTP/1.1
+content-type: application/json
+
+{
+    "username": "user1",
+    "password": "user1"
+}
+###
+
+## Check current user
+GET http://localhost:3001/api/sessions/current HTTP/1.1
+###
+
+## Logout
+DELETE http://localhost:3001/api/sessions/current HTTP/1.1
+###
+
+#API Feedback
+## Create feedback
+POST http://localhost:3001/api/feedback HTTP/1.1
+content-type: application/json
+
+{
+    "q1": 1,
+    "q2": 2,
+    "q3": 3,
+    "q4": 4,
+    "q5": 5
+}
+###
+
+## Get feedback
+GET http://localhost:3001/api/feedback HTTP/1.1
+###
+
+## Get feedback by UserID
+GET http://localhost:3001/api/feedback/3 HTTP/1.1
+###
+
+## Get last feedback by UserID
+GET http://localhost:3001/api/lastfeedback/1 HTTP/1.1
+###
+
+#API Activity
+# Create a new activity
+POST http://localhost:3001/api/activities
+Content-Type: application/json
+
+{
+  "category": "lecture",
+  "date": "2025-01-03",
+  "start_time": "2025-01-03T08:00:00",
+  "end_time": "2025-01-03T14:00:00",
+  "repetition": "never",
+  "description": "CI lesson"
+}
+###
+
+# Edit an existing activity
+PUT http://localhost:3001/api/activities/9
+Content-Type: application/json
+
+{
+  "category": "sport",
+  "date": "2025-01-25",
+  "start_time": "2025-01-25T18:00:00",
+  "end_time": "2025-01-25T19:30:00",
+  "repetition": "mon",
+  "description": "Gym session"
+}
+###
+
+# Delete an activity
+DELETE http://localhost:3001/api/activities/7
+###
+
+# Get activities by date
+GET http://localhost:3001/api/activities/date/2025-01-25
+###
+
+# Get activity by ID
+GET http://localhost:3001/api/activities/1
+###
+
+#API Suggested Activity
+## Create Routine
+POST http://localhost:3001/api/suggested-activities/routine
+###
+
+## Get Routine By Date
+GET http://localhost:3001/api/suggested-activities/2025-01-02

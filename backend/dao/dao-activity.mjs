@@ -1,15 +1,18 @@
-import db from './db.mjs';
-import Activity from '../model/activity.mjs';
+import db from '../db.mjs';
+import Activity from '../components/activity.mjs';
+
+
 export default function ActivityDao(){
 
     this.addActivity= (activity)=>{
         return new Promise((resolve,reject)=>{
-            const sql="INSERT INTO activities(description, category, iduser,date start_time, end_time,repetition) VALUES(?,?,?,?,?,?,?)";
-            db.run(sql,[activity.description,activity.category,activity.iduser,activity.date,activity.start_time,activity.end_time,activity.repetition],(err)=>{
+            const sql="INSERT INTO activities(description, category, iduser ,date, start_time, end_time,repetition) VALUES(?,?,?,?,?,?,?)";
+            db.run(sql,[activity.description,activity.category,activity.idUser,activity.date,activity.start_time,activity.end_time,activity.repetition],function(err){
                 if(err){
                     reject(err);
                 }
-                resolve(this.lastID);
+                const lastID=this.lastID;
+                resolve(lastID);
             });
 
 
@@ -20,11 +23,11 @@ export default function ActivityDao(){
     this.editActivity=(activity)=>{
         return new Promise((resolve,reject)=>{
             const sql="UPDATE activities SET description=?, category=?, iduser=?, date=?, start_time=?, end_time=?, repetition=? WHERE id=?";
-            db.run(sql,[activity.description,activity.category,activity.iduser,activity.date,activity.start_time,activity.end_time,activity.repetition,activity.id],(err)=>{
+            db.run(sql,[activity.description,activity.category,activity.idUser,activity.date,activity.start_time,activity.end_time,activity.repetition,activity.id],function(err){
                 if(err){
                     reject(err);
                 }
-                resolve();
+                resolve({ changes: this.changes });
             });
         });
     };
@@ -32,11 +35,11 @@ export default function ActivityDao(){
     this.deleteActivity=(id)=>{
         return new Promise((resolve,reject)=>{
             const sql="DELETE FROM activities WHERE id=?";
-            db.run(sql,[id],(err)=>{
+            db.run(sql,[id],function(err){
                 if(err){
                     reject(err);
                 }
-                resolve();
+                resolve({ changes: this.changes });
             });
         });
     };
@@ -63,4 +66,31 @@ export default function ActivityDao(){
             });
         });
     };
+
+    this.getActivityById = (id) => {
+        return new Promise((resolve, reject) => {
+            const sql = "SELECT * FROM activities WHERE id=?";
+            db.get(sql, [id], (err, row) => {
+                if (err) {
+                    reject(err);
+                }
+                if (row) {
+                    const activity = new Activity(
+                        row.id,
+                        row.category,
+                        row.date,
+                        row.iduser,
+                        row.start_time,
+                        row.end_time,
+                        row.repetition,
+                        row.description
+                    );
+                    resolve(activity);
+                } else {
+                    resolve(null);
+                }
+            });
+        });
+    };
+
 };
