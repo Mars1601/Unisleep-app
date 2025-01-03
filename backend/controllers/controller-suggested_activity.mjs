@@ -88,47 +88,56 @@ class SuggestedActivityController {
             
             const tomorrow = dayjs(today).add(1, 'day').format('YYYY-MM-DD');
             const nextDayActivities = await activityDao.getActivityByDate(tomorrow, userid);
-            let wakeUpTime = dayjs(`${tomorrow}T08:00:00`);
+
+            const firstActivity = nextDayActivities.reduce((earliest, activity) => {
+                const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
+            }, dayjs(`${tomorrow}T23:59:59`, 'YYYY-MM-DDTHH:mm:ss'));
             
-            if (nextDayActivities.length > 0) {
-                const firstActivity = nextDayActivities.reduce((earliest, activity) => {
-                    const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
-                    return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
-                }, dayjs(`${today}T23:59:59`, 'YYYY-MM-DDTHH:mm:ss'));
-    
-                if (firstActivity.diff(wakeUpTime, 'minute') < 60) {
-                    wakeUpTime = firstActivity.subtract(60, 'minute');
-                }
+            let endTime1 = firstActivity.subtract(90, 'minute'); 
+            
+            let startTime1 = endTime1.subtract(suggestedSleepHours, 'hour');
+            
+            const overlappingActivity = activities.find(activity => {
+                const activityStart = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+                const activityEnd = dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                return (
+                    (startTime1.isBefore(activityEnd) && endTime1.isAfter(activityStart)) ||
+                    (startTime1.isAfter(activityStart) && startTime1.isBefore(activityEnd))
+                );
+            });
+            
+            if (overlappingActivity) {
+                const activityEnd = dayjs(overlappingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                startTime1 = activityEnd.add(30, 'minute');
             }
-    
-            let suggestedBedtime = wakeUpTime.subtract(suggestedSleepHours, 'hour');
     
             const newSuggestedSleepingTime = {
                 category: "sleeping_time",
                 userid: userid,
                 date: today,
-                start_time: suggestedBedtime.format('YYYY-MM-DDTHH:mm:ss'),
-                end_time: wakeUpTime.format('YYYY-MM-DDTHH:mm:ss'),
+                start_time: startTime1.format('YYYY-MM-DDTHH:mm:ss'),
+                end_time: endTime1.format('YYYY-MM-DDTHH:mm:ss'),
                 check: null
             };
     
             await suggestedActivityDAO.addSuggestedActivity(newSuggestedSleepingTime);
 
             // Step 6: Suggest a power nap if the user has a low sleep score
-            const startTime = dayjs(`${today}T14:00:00`, 'YYYY-MM-DDTHH:mm:ss');
-            const endTime = dayjs(`${today}T17:30:00`, 'YYYY-MM-DDTHH:mm:ss');
+            const startTime2 = dayjs(`${today}T14:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+            const endTime2 = dayjs(`${today}T17:30:00`, 'YYYY-MM-DDTHH:mm:ss');
  
             let maxConsecutiveMinutes = 0;
             let availableStartTime = null;
-            let currentStartTime = startTime;
+            let currentStartTime = startTime2;
  
-            while (currentStartTime.isBefore(endTime)) {
+            while (currentStartTime.isBefore(endTime2)) {
                 const nextActivity = activities.find(activity => {
                     const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
                     return activityStartTime.isAfter(currentStartTime) || activityStartTime.isSame(currentStartTime);
                 });
  
-                const currentEndTime = nextActivity ? dayjs(nextActivity.start_time, 'YYYY-MM-DDTHH:mm:ss') : endTime;
+                const currentEndTime = nextActivity ? dayjs(nextActivity.start_time, 'YYYY-MM-DDTHH:mm:ss') : endTime2;
                 const availableMinutes = currentEndTime.diff(currentStartTime, 'minute');
  
                 if (availableMinutes > maxConsecutiveMinutes) {
@@ -136,7 +145,7 @@ class SuggestedActivityController {
                     availableStartTime = currentStartTime;
                 }
  
-                currentStartTime = nextActivity ? dayjs(nextActivity.end_time, 'YYYY-MM-DDTHH:mm:ss') : endTime;
+                currentStartTime = nextActivity ? dayjs(nextActivity.end_time, 'YYYY-MM-DDTHH:mm:ss') : endTime2;
             }
  
             if (maxConsecutiveMinutes >= 45 && sleepScore < 75) {

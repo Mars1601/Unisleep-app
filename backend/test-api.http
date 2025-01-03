@@ -77,7 +77,7 @@ DELETE http://localhost:3001/api/activities/7
 ###
 
 # Get activities by date
-GET http://localhost:3001/api/activities/date/2025-01-25
+GET http://localhost:3001/api/activities/date/2025-01-04
 ###
 
 # Get activity by ID
@@ -90,4 +90,4 @@ POST http://localhost:3001/api/suggested-activities/routine
 ###
 
 ## Get Routine By Date
-GET http://localhost:3001/api/suggested-activities/2025-01-02
+GET http://localhost:3001/api/suggested-activities/2025-01-03

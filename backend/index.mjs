@@ -416,7 +416,7 @@ app.get('/api/activities/date/:date', isLoggedIn, [
 
   try {
     let { date } = req.params;
-    date= dayjs(date).format('YYYY/MM/DD')
+    date= dayjs(date).format('YYYY-MM-DD')
     const idUser = req.user.id; 
     const result = await activityController.getActivityByDate(date, idUser);
     res.status(200).json(result);
