@@ -91,3 +91,20 @@ POST http://localhost:3001/api/suggested-activities/routine
 
 ## Get Routine By Date
 GET http://localhost:3001/api/suggested-activities/2025-01-03
+
+# Edit suggested_activity
+PUT http://localhost:3001/api/suggested-activities/32
+Content-Type: application/json
+
+{
+    "category": "sleeping_time",
+    "userid": 1,
+    "date": "2025-01-03",
+    "start_time": "2025-01-04T00:30:00",
+    "end_time": "2025-01-04T07:30:00", 
+    "check": null,
+    "effective_start_time": null,
+    "effective_end_time": null
+}
+###
+
