@@ -31,8 +31,8 @@ export default function SuggestedActivityDAO() {
 
     this.editSuggestedActivity = (suggestedActivity) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'UPDATE suggested_activities SET start_time = ?, end_time = ? WHERE id = ?';
-            db.run(query, [suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id], function (err) {
+            const query = 'UPDATE suggested_activities SET start_time = ?, end_time = ? WHERE id = ? AND userid = ?';
+            db.run(query, [suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id, suggestedActivity.userid], function (err) {
                 if (err) {
                     reject(err);
                 }
@@ -45,10 +45,10 @@ export default function SuggestedActivityDAO() {
         });
     };
 
-    this.deleteSuggestedActivity = (id) => {
+    this.deleteSuggestedActivity = (id, userid) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'DELETE FROM suggested_activities WHERE id = ?';
-            db.run(query, [id], function (err) {
+            const query = 'DELETE FROM suggested_activities WHERE id = ? AND userid = ?';
+            db.run(query, [id, userid], function (err) {
                 if (err) {
                     reject(err);
                 } else if (this.changes !== 1) {
@@ -59,11 +59,11 @@ export default function SuggestedActivityDAO() {
         });
     };
     
-    this.checkSuggestedActivity = (id, answer) => {
+    this.checkSuggestedActivity = (id, userid, answer) => {
         return new Promise(async (resolve, reject) => {
             if (answer.answer === 'Partially'){
-                const query = `UPDATE suggested_activities SET "check" = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ?`;
-                db.run(query, [answer.answer, answer.effective_start_time, answer.effective_end_time, id], function (err) {
+                const query = `UPDATE suggested_activities SET "check" = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ? AND userid = ?`;
+                db.run(query, [answer.answer, answer.effective_start_time, answer.effective_end_time, id, userid], function (err) {
                     if (err) {
                         reject(err);
                     }
@@ -75,7 +75,7 @@ export default function SuggestedActivityDAO() {
                 });
             } else{
                 const query = `UPDATE suggested_activities SET "check" = ? WHERE id = ? AND userid = ?`;
-                db.run(query, [answer.answer, id], function (err) {
+                db.run(query, [answer.answer, id, userid], function (err) {
                     if (err) {
                         reject(err);
                     }
@@ -90,12 +90,12 @@ export default function SuggestedActivityDAO() {
         });
     };
 
-    this.getSuggestedActivityByDate = (date) =>{
+    this.getSuggestedActivityByDate = (date, userid) =>{
 
         return new Promise(async (resolve, reject) =>{
             try{
-                const sql = 'SELECT * FROM suggested_activities WHERE date = ?';
-                db.all(sql, [date], (err, rows) => {
+                const sql = 'SELECT * FROM suggested_activities WHERE date = ? AND userid = ?';
+                db.all(sql, [date, userid], (err, rows) => {
                     if (err){
                         reject(err);
                         return
@@ -115,10 +115,10 @@ export default function SuggestedActivityDAO() {
         })
     }
 
-   this.getSuggestedActivityById = (id) => {
+   this.getSuggestedActivityById = (id, userid) => {
     return new Promise((resolve, reject) => {
-        const query = 'SELECT * FROM suggested_activities WHERE id = ?';
-        db.get(query, [id], (err, row) => {
+        const query = 'SELECT * FROM suggested_activities WHERE id = ? AND userid = ?';
+        db.get(query, [id, userid], (err, row) => {
             if (err) {
                 reject(err);
             } else if (row) {

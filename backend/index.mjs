@@ -205,7 +205,7 @@ app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
 
 app.get('/api/suggested-activities/:date', isLoggedIn, async (req, res) => {
   try {
-      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.params.date);
+      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.params.date, req.user.id);
       res.status(200).json(activities);
   } catch (err) {
     if(err.message === 'Date not specified.') {
@@ -224,6 +224,7 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
       const suggestedActivity = {
           id: req.params.id,
+          userid: req.user.id,
           start_time: req.body.start_time,
           end_time: req.body.end_time,
       };
@@ -257,9 +258,10 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
 
 app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
-      const { id } = req.params;
+      const id  = req.params.id;
+      const userid = req.user.id;
       
-      const result = await suggestedActivityController.deleteSuggestedActivity(id);
+      const result = await suggestedActivityController.deleteSuggestedActivity(id, userid);
       
       if (result) {
           res.status(200).json({ message: "Suggested activity deleted successfully" });
@@ -291,7 +293,7 @@ app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => 
           effective_start_time: req.body.effective_start_time,
           effective_end_time: req.body.effective_end_time
       };
-      const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user, answer);
+      const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user.id, answer);
       res.status(200).json(result);
   } catch (err) {
       if (err.message === 'Invalid answer value.') {

@@ -12,14 +12,15 @@ class SuggestedActivityController {
             const today = dayjs().format('YYYY-MM-DD');
             const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
 
-            const todaySuggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(userid, today);
+            const todaySuggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(today, userid);
+            
             if (todaySuggestedActivities.length > 0) {
                 throw new Error("A suggested activity already exists for today. Creation of new activities is not allowed.");
             }
     
             // Step 1: Recover today's activities and yesterday's suggested activities
             const activities = await activityDao.getActivityByDate(today, userid);
-            const yesterdaySuggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(userid, yesterday);
+            const yesterdaySuggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(yesterday, userid);
             let sleepingHours;
 
             if (yesterdaySuggestedActivities.length === 0) {
@@ -254,7 +255,7 @@ class SuggestedActivityController {
             const activityDao = new ActivityDao();
             // The activity is editable only if it has not already passed
             const currentTime = dayjs();
-            const OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id);
+            const OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
             const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss'); 
             const NewActivityTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
             const timeFormat = 'YYYY-MM-DDTHH:mm:ss';
@@ -277,23 +278,24 @@ class SuggestedActivityController {
             // Check if the new suggested activity overlaps with another activity
             const today = dayjs().format('YYYY-MM-DD');
             const activities = await activityDao.getActivityByDate(today, suggestedActivity.userid);
-            const suggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(suggestedActivity.date); 
+            const suggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(today, suggestedActivity.userid); 
 
             const timeActivities = activities.map(activity => {
                 return {
-                    start_time: dayjs(`${activity.date}T${activity.start_time}`),
-                    end_time: dayjs(`${activity.date}T${activity.end_time}`)
+                    start_time: dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss'),
+                    end_time: dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss')
                 };
             });
             
-            const timeSuggestedActivities = suggestedActivities.map(activity => ({
-                start_time: dayjs(`${activity.date}T${activity.start_time}`),
-                end_time: dayjs(`${activity.date}T${activity.end_time}`)
-            }));
+            const timeSuggestedActivities = suggestedActivities.map(activity => {
+                return{
+                    start_time: dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss'),
+                    end_time: dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss')
+                }
+            });
 
-
-            const newStartTime = dayjs(`${today}T${suggestedActivity.start_time}`);
-            const newEndTime = dayjs(`${today}T${suggestedActivity.end_time}`);
+            const newStartTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');
+            const newEndTime = dayjs(suggestedActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
 
             const isOverlapping = (start1, end1, start2, end2) => {
                 return start1.isBefore(end2) && start2.isBefore(end1);
@@ -317,7 +319,7 @@ class SuggestedActivityController {
         }
     }
 
-    async deleteSuggestedActivity(id) {
+    async deleteSuggestedActivity(id, userid) {
         try {
             if (!id) {
                 throw new Error('Suggested task ID not specified.');
@@ -326,24 +328,20 @@ class SuggestedActivityController {
             const suggestedActivityDAO = new SuggestedActivityDAO();
             const currentTime = dayjs();
     
-            // Ottieni l'attività dal DB prima della cancellazione
-            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id);
+            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id, userid);
     
-            // Verifica la categoria prima di cancellare
             if (suggestedActivity.category === 'sleeping_time') {
-                throw new Error('It is not possible to delete an activity with category "sleeping_time".');
+                throw new Error('It is not possible to delete an activity with category sleeping_time.');
             }
-    
-            // Verifica se l'orario dell'attività è passato
+
             const activityTime = dayjs(suggestedActivity.start_time, 'HH:mm');
             if (activityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to delete a suggested activity for an hour that has already passed.');
             }
     
-            // Procedi con la cancellazione dopo aver fatto tutte le verifiche
-            const result = await suggestedActivityDAO.deleteSuggestedActivity(id);
+            const result = await suggestedActivityDAO.deleteSuggestedActivity(id, userid);
     
-            return result;  // Restituisci il risultato dell'eliminazione
+            return result;  
         } catch (err) {
             console.error(err);
             throw err;
@@ -351,12 +349,12 @@ class SuggestedActivityController {
     }
     
 
-    async checkSuggestedActivity(id, user, answer) {
+    async checkSuggestedActivity(id, userid, answer) {
         try {
             if (!id) {
                 throw new Error('Suggested task ID not specified.');
             }
-            if (!user) {
+            if (!userid) {
                 throw new Error('User not specified.');
             }
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
@@ -371,14 +369,14 @@ class SuggestedActivityController {
                 throw new Error("Invalid time format. Expected format is 'YYYY-MM-DDTHH:mm:ss'.");
             }
 
-            return await suggestedActivityDAO.checkSuggestedActivity(id, user, answer);
+            return await suggestedActivityDAO.checkSuggestedActivity(id, userid, answer);
         } catch (err) {
             console.error(err);
             return err;
         }
     }
 
-    async getSuggestedActivityByDate(date) {
+    async getSuggestedActivityByDate(date, userid) {
         try {
             if (!date) {
                 throw new Error('Date not specified.');
@@ -387,7 +385,7 @@ class SuggestedActivityController {
                 throw new Error('Invalid date format. Expected format is YYYY-MM-DD.');
             }
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
-            const activities = await suggestedActivityDAO.getSuggestedActivityByDate(date);
+            const activities = await suggestedActivityDAO.getSuggestedActivityByDate(date, userid);
             return activities;
         } catch (err) {
             console.error(err);
