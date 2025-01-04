@@ -91,9 +91,10 @@ POST http://localhost:3001/api/suggested-activities/routine
 
 ## Get Routine By Date
 GET http://localhost:3001/api/suggested-activities/2025-01-03
+###
 
 # Edit suggested_activity
-PUT http://localhost:3001/api/suggested-activities/32
+PUT http://localhost:3001/api/suggested-activities/3
 Content-Type: application/json
 
 {
