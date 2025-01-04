@@ -59,11 +59,11 @@ export default function SuggestedActivityDAO() {
         });
     };
     
-    this.checkSuggestedActivity = (id, user, answer) => {
+    this.checkSuggestedActivity = (id, answer) => {
         return new Promise(async (resolve, reject) => {
             if (answer.answer === 'Partially'){
-                const query = `UPDATE suggested_activities SET "check" = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ? AND userid = ?`;
-                db.run(query, [answer.answer, id, user.id, answer.effective_start_time, answer.effective_end_time], function (err) {
+                const query = `UPDATE suggested_activities SET "check" = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ?`;
+                db.run(query, [answer.answer, answer.effective_start_time, answer.effective_end_time, id], function (err) {
                     if (err) {
                         reject(err);
                     }
@@ -75,7 +75,7 @@ export default function SuggestedActivityDAO() {
                 });
             } else{
                 const query = `UPDATE suggested_activities SET "check" = ? WHERE id = ? AND userid = ?`;
-                db.run(query, [answer.answer, id, user.id], function (err) {
+                db.run(query, [answer.answer, id], function (err) {
                     if (err) {
                         reject(err);
                     }
