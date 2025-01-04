@@ -221,13 +221,17 @@ class SuggestedActivityController {
  
             // Step 7: Suggest a coffee break in the morning
             
-            const firstActivityToday = activities.reduce((earliest, activity) => {
-                const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
-                return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
-            }, dayjs(`${today}T23:59:59`, 'YYYY-MM-DDTHH:mm:ss'));
-            
-            const wakeUpTime = firstActivityToday.subtract(90, 'minute');
-            const coffeeStartTime = dayjs(wakeUpTime).add(4, 'hour'); // 4 hours after the wake up time
+            const yesterdaySleepingActivity = yesterdaySuggestedActivities.find(activity => activity.category === 'sleeping_time');
+
+            let coffeeStartTime;
+
+            if (yesterdaySleepingActivity) {
+                const wakeUpTime = dayjs(yesterdaySleepingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
+                coffeeStartTime = wakeUpTime.add(4, 'hour');
+            } else {
+                
+                coffeeStartTime = dayjs(`${today}T10:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+            }
             const coffeeEndTime = coffeeStartTime.add(10, 'minute');
 
             const newSuggestedActivity2 = {
