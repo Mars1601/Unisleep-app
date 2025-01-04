@@ -3,6 +3,7 @@ import SuggestedActivity from '../components/suggested_activity.mjs';
 import SuggestedActivityDAO from '../dao/dao-suggested_activity.mjs';
 import ActivityDao from '../dao/dao-activity.mjs';
 
+
 class SuggestedActivityController {
     async createRoutine(userid) {
         try {
@@ -248,14 +249,12 @@ class SuggestedActivityController {
             if (!suggestedActivity.id) {
                 throw new Error('Suggested task ID not specified.');
             }
-            if (!Number.isInteger(suggestedActivity.id)) {
-                throw new Error('Suggested task ID must be an integer.');
-            }
 
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
+            const activityDao = new ActivityDao();
             // The activity is editable only if it has not already passed
             const currentTime = dayjs();
-            const OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
+            const OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id);
             const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss'); 
             const NewActivityTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
             const timeFormat = 'YYYY-MM-DDTHH:mm:ss';
@@ -277,8 +276,8 @@ class SuggestedActivityController {
 
             // Check if the new suggested activity overlaps with another activity
             const today = dayjs().format('YYYY-MM-DD');
-            const activities = await ActivityDao.getActivityByDate(today, userid);
-            const suggestedActivities = await suggestedActivityDAO.getSuggestedActivity(userid, suggestedActivity.date); 
+            const activities = await activityDao.getActivityByDate(today, suggestedActivity.userid);
+            const suggestedActivities = await suggestedActivityDAO.getSuggestedActivityByDate(suggestedActivity.date); 
 
             const timeActivities = activities.map(activity => {
                 return {
@@ -318,28 +317,39 @@ class SuggestedActivityController {
         }
     }
 
-    async deleteSuggestedActivity(id, user) {
+    async deleteSuggestedActivity(id) {
         try {
             if (!id) {
                 throw new Error('Suggested task ID not specified.');
             }
-            if (!user) {
-                throw new Error('User not specified.');
-            }
-            const suggestedActivityDAO = new SuggestedActivityDAO(); 
+    
+            const suggestedActivityDAO = new SuggestedActivityDAO();
             const currentTime = dayjs();
-            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id, user);
+    
+            // Ottieni l'attività dal DB prima della cancellazione
+            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id);
+    
+            // Verifica la categoria prima di cancellare
+            if (suggestedActivity.category === 'sleeping_time') {
+                throw new Error('It is not possible to delete an activity with category "sleeping_time".');
+            }
+    
+            // Verifica se l'orario dell'attività è passato
             const activityTime = dayjs(suggestedActivity.start_time, 'HH:mm');
             if (activityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to delete a suggested activity for an hour that has already passed.');
             }
-
-            return await suggestedActivityDAO.deleteSuggestedActivity(id, user);
+    
+            // Procedi con la cancellazione dopo aver fatto tutte le verifiche
+            const result = await suggestedActivityDAO.deleteSuggestedActivity(id);
+    
+            return result;  // Restituisci il risultato dell'eliminazione
         } catch (err) {
             console.error(err);
-            return err;
+            throw err;
         }
     }
+    
 
     async checkSuggestedActivity(id, user, answer) {
         try {
@@ -368,11 +378,8 @@ class SuggestedActivityController {
         }
     }
 
-    async getSuggestedActivityByDate(userid, date) {
+    async getSuggestedActivityByDate(date) {
         try {
-            if (!userid) {
-                throw new Error('User ID not specified.');
-            }
             if (!date) {
                 throw new Error('Date not specified.');
             }
@@ -380,7 +387,7 @@ class SuggestedActivityController {
                 throw new Error('Invalid date format. Expected format is YYYY-MM-DD.');
             }
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
-            const activities = await suggestedActivityDAO.getSuggestedActivityByDate(userid, date);
+            const activities = await suggestedActivityDAO.getSuggestedActivityByDate(date);
             return activities;
         } catch (err) {
             console.error(err);

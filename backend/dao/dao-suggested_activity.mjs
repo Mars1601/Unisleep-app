@@ -31,13 +31,13 @@ export default function SuggestedActivityDAO() {
 
     this.editSuggestedActivity = (suggestedActivity) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'UPDATE suggested_activities SET start_time = ?, end_time = ? WHERE id = ? AND userid = ?';
-            db.run(query, [suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id, suggestedActivity.userid], function (err) {
+            const query = 'UPDATE suggested_activities SET start_time = ?, end_time = ? WHERE id = ?';
+            db.run(query, [suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id], function (err) {
                 if (err) {
                     reject(err);
                 }
                 else if (this.changes !== 1) {
-                   reject(new Error("Suggested Activity not found or not associated to the user"));
+                   reject(new Error("Suggested Activity not found"));
                 } else {
                     resolve(suggestedActivity, {message: "Suggested activity updated"});
                 }
@@ -45,15 +45,14 @@ export default function SuggestedActivityDAO() {
         });
     };
 
-    this.deleteSuggestedActivity = (id, user) => {
+    this.deleteSuggestedActivity = (id) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'DELETE FROM suggested_activities WHERE id = ? AND userid = ?';
-            db.run(query, [id, user.id], function (err) {
+            const query = 'DELETE FROM suggested_activities WHERE id = ?';
+            db.run(query, [id], function (err) {
                 if (err) {
                     reject(err);
                 } else if (this.changes !== 1) {
-                    reject(new Error("Suggested activity not found or not associated to the user"));
-                } else {
+                    reject(new Error("Suggested activity not found"));
                     resolve(this.changes, {message: "Suggested activity deleted"});
                 }
             });
@@ -91,12 +90,12 @@ export default function SuggestedActivityDAO() {
         });
     };
 
-    this.getSuggestedActivityByDate = (userid, date) =>{
+    this.getSuggestedActivityByDate = (date) =>{
 
         return new Promise(async (resolve, reject) =>{
             try{
-                const sql = 'SELECT * FROM suggested_activities WHERE userid = ? AND date = ?';
-                db.all(sql, [userid, date], (err, rows) => {
+                const sql = 'SELECT * FROM suggested_activities WHERE date = ?';
+                db.all(sql, [date], (err, rows) => {
                     if (err){
                         reject(err);
                         return
@@ -116,19 +115,19 @@ export default function SuggestedActivityDAO() {
         })
     }
 
-    this.getSuggestedActivityById = (id, userid) => {
-        return new Promise(async (resolve, reject) => {
-            const query = 'SELECT * FROM suggested_activities WHERE id = ? AND userid = ?';
-            db.get(query, [id, userid], (err, row) => {
-                if (err) {
-                    reject(err);
-                }
-                if (row) {
-                    resolve(new SuggestedActivity(row.id, row.category, row.userid, row.date, row.start_time, row.end_time, row.check));
-                } else {
-                    reject(new Error("Suggested activity not found or not associated to the user"));
-                }
-            });
+   this.getSuggestedActivityById = (id) => {
+    return new Promise((resolve, reject) => {
+        const query = 'SELECT * FROM suggested_activities WHERE id = ?';
+        db.get(query, [id], (err, row) => {
+            if (err) {
+                reject(err);
+            } else if (row) {
+                resolve(new SuggestedActivity(row.id, row.category, row.userid, row.date, row.start_time, row.end_time, row.check));
+            } else {
+                reject(new Error("Suggested activity not found"));
+            }
         });
-    }
+    });
+};
+
 }

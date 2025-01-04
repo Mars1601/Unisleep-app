@@ -49,12 +49,12 @@ POST http://localhost:3001/api/activities
 Content-Type: application/json
 
 {
-  "category": "lecture",
-  "date": "2025-01-03",
-  "start_time": "2025-01-03T08:00:00",
-  "end_time": "2025-01-03T14:00:00",
-  "repetition": "never",
-  "description": "CI lesson"
+    "category": "lecture",
+    "date": "2025-01-04",
+    "start_time": "2025-01-04T08:00:00",
+    "end_time": "2025-01-04T14:00:00",
+    "repetition": "never",
+    "description": "lesson"
 }
 ###
 
@@ -73,11 +73,11 @@ Content-Type: application/json
 ###
 
 # Delete an activity
-DELETE http://localhost:3001/api/activities/7
+DELETE http://localhost:3001/api/activities/4
 ###
 
 # Get activities by date
-GET http://localhost:3001/api/activities/date/2025-01-04
+GET http://localhost:3001/api/activities/date/2025-01-05
 ###
 
 # Get activity by ID
@@ -90,22 +90,25 @@ POST http://localhost:3001/api/suggested-activities/routine
 ###
 
 ## Get Routine By Date
-GET http://localhost:3001/api/suggested-activities/2025-01-03
+GET http://localhost:3001/api/suggested-activities/2025-01-04
 ###
 
 # Edit suggested_activity
-PUT http://localhost:3001/api/suggested-activities/3
+PUT http://localhost:3001/api/suggested-activities/35
 Content-Type: application/json
 
 {
-    "category": "sleeping_time",
-    "userid": 1,
-    "date": "2025-01-03",
-    "start_time": "2025-01-04T00:30:00",
-    "end_time": "2025-01-04T07:30:00", 
+    "category": "coffee",
+    "date": "2025-01-04",
+    "start_time": "2025-01-04T22:00:00",
+    "end_time": "2025-01-04T22:10:00", 
     "check": null,
     "effective_start_time": null,
     "effective_end_time": null
 }
+###
+
+# Delete suggested_activity
+DELETE http://localhost:3001/api/suggested-activities/34
 ###
 
