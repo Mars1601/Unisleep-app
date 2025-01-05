@@ -64,16 +64,16 @@ class SuggestedActivityController {
             let sleepScore = 100;
             let sleepingHoursDifference = sleepingHours < 7 ? 7 - sleepingHours : 0;
 
-            if (routineToday['sport'] > 120) {
+            if (routineToday['sport'] >= 120) {
                 sleepScore -= 25;
             }
-            if (routineToday['study'] > 180) {
+            if (routineToday['study'] >= 180) {
                 sleepScore -= 25; 
             }
-            if (routineToday['lecture'] > 300) {
+            if (routineToday['lecture'] >= 300) {
                 sleepScore -= 25;
             }
-            if (routineToday['leisure'] > 120) {
+            if (routineToday['leisure'] >= 120) {
                 sleepScore -= 10;
             }
             sleepScore = Math.max(0, sleepScore);
@@ -92,8 +92,15 @@ class SuggestedActivityController {
                 const activityStartTime = dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss');
                 return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
             }, dayjs(`${tomorrow}T23:59:59`, 'YYYY-MM-DDTHH:mm:ss'));
-            
-            let endTime1 = firstActivity.subtract(90, 'minute'); 
+
+            let endTime1;
+
+            if (!firstActivity || firstActivity.isAfter(dayjs(`${tomorrow}T10:30:00`, 'YYYY-MM-DDTHH:mm:ss'))) {
+                // No first activity or starts after 10:30
+                endTime1 = dayjs(`${tomorrow}T09:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+            } else {
+                endTime1 = firstActivity.subtract(90, 'minute');
+            } 
             
             let startTime1 = endTime1.subtract(suggestedSleepHours, 'hour');
             
@@ -219,15 +226,14 @@ class SuggestedActivityController {
                 }
             }
  
-            // Step 7: Suggest a coffee break in the morning
-            
+            // Step 7: Suggest a coffee break in the morning if the user does not wake up late
             const yesterdaySleepingActivity = yesterdaySuggestedActivities.find(activity => activity.category === 'sleeping_time');
 
             let coffeeStartTime;
 
             if (yesterdaySleepingActivity) {
                 const wakeUpTime = dayjs(yesterdaySleepingActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
-                coffeeStartTime = wakeUpTime.add(4, 'hour');
+                coffeeStartTime = wakeUpTime.add(3, 'hour');
             } else {
                 
                 coffeeStartTime = dayjs(`${today}T10:00:00`, 'YYYY-MM-DDTHH:mm:ss');
@@ -242,7 +248,8 @@ class SuggestedActivityController {
                 end_time: coffeeEndTime.format('YYYY-MM-DDTHH:mm:ss'),
                 check: null
             };
-            await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity2);     
+            await suggestedActivityDAO.addSuggestedActivity(newSuggestedActivity2);
+                 
         } catch (err) {
             console.error(err);
             throw err;
