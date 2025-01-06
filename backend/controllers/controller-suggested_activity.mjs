@@ -258,26 +258,21 @@ class SuggestedActivityController {
     
     async editSuggestedActivity(suggestedActivity) {
         try {
-            if (!suggestedActivity.id) {
-                throw new Error('Suggested task ID not specified.');
-            }
 
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
             const activityDao = new ActivityDao();
             // The activity is editable only if it has not already passed
             const currentTime = dayjs();
-            const OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
+            let OldSuggestedActivity;
+            try {
+                OldSuggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(suggestedActivity.id, suggestedActivity.userid);
+            } catch (err) {
+                throw new Error('Suggested Activity not found or not associated to the user');
+            }
             const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss'); 
             const NewActivityTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
-            const timeFormat = 'YYYY-MM-DDTHH:mm:ss';
+            
 
-            if (suggestedActivity.start_time == null || suggestedActivity.end_time == null) {
-                throw new Error("Start time or end time cannot be null.");
-            }
-            if (!dayjs(suggestedActivity.start_time, timeFormat, true).isValid() || 
-                !dayjs(suggestedActivity.end_time, timeFormat, true).isValid()) {
-                throw new Error("Invalid time format. Expected format is 'YYYY-MM-DDTHH:mm:ss'.");
-            }
             if (OldActivityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to change a suggested activity for an hour that has already passed.');
             }
@@ -297,8 +292,7 @@ class SuggestedActivityController {
                     end_time: dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss')
                 };
             });
-            
-            const timeSuggestedActivities = suggestedActivities.map(activity => {
+            const timeSuggestedActivities = suggestedActivities.filter(activity => activity.id !== suggestedActivity.id).map(activity => {
                 return{
                     start_time: dayjs(activity.start_time, 'YYYY-MM-DDTHH:mm:ss'),
                     end_time: dayjs(activity.end_time, 'YYYY-MM-DDTHH:mm:ss')
@@ -316,11 +310,6 @@ class SuggestedActivityController {
                 if (isOverlapping(newStartTime, newEndTime, activity.start_time, activity.end_time)) {
                     throw new Error('The new suggested activity time overlaps with an existing activity.');
                 }
-            }
-
-            const existingPowerNap = suggestedActivities.find(activity => activity.category === 'power_nap');
-            if (existingPowerNap && suggestedActivity.category === 'power_nap') {
-                throw new Error('It is not possible to insert a new power nap activity as one already exists for the day.');
             }
 
             return await suggestedActivityDAO.editSuggestedActivity(suggestedActivity);
@@ -389,12 +378,7 @@ class SuggestedActivityController {
 
     async getSuggestedActivityByDate(date, userid) {
         try {
-            if (!date) {
-                throw new Error('Date not specified.');
-            }
-            if (!dayjs(date, 'YYYY-MM-DD', true).isValid()) {
-                throw new Error('Invalid date format. Expected format is YYYY-MM-DD.');
-            }
+            
             const suggestedActivityDAO = new SuggestedActivityDAO(); 
             const activities = await suggestedActivityDAO.getSuggestedActivityByDate(date, userid);
             return activities;

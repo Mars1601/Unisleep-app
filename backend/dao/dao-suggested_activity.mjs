@@ -37,7 +37,7 @@ export default function SuggestedActivityDAO() {
                     reject(err);
                 }
                 else if (this.changes !== 1) {
-                   reject(new Error("Suggested Activity not found"));
+                   reject(new Error("Suggested Activity not found or not associated to the user"));
                 } else {
                     resolve(suggestedActivity, {message: "Suggested activity updated"});
                 }
@@ -124,7 +124,7 @@ export default function SuggestedActivityDAO() {
             } else if (row) {
                 resolve(new SuggestedActivity(row.id, row.category, row.userid, row.date, row.start_time, row.end_time, row.check));
             } else {
-                reject(new Error("Suggested activity not found"));
+                reject(new Error("Suggested activity not found or not associated to the user"));
             }
         });
     });

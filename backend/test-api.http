@@ -77,7 +77,7 @@ DELETE http://localhost:3001/api/activities/4
 ###
 
 # Get activities by date
-GET http://localhost:3001/api/activities/date/2025-01-05
+GET http://localhost:3001/api/activities/date/2025-01-06
 ###
 
 # Get activity by ID
@@ -90,28 +90,28 @@ POST http://localhost:3001/api/suggested-activities/routine
 ###
 
 ## Get Routine By Date
-GET http://localhost:3001/api/suggested-activities/2025-01-05
+GET http://localhost:3001/api/suggested-activities/2025-01-06
 ###
 
 # Edit suggested_activity
-PUT http://localhost:3001/api/suggested-activities/76
+PUT http://localhost:3001/api/suggested-activities/92
 Content-Type: application/json
 
 {
-  "start_time": "2025-01-05T00:10:00",
-  "end_time": "2025-01-05T00:20:00"
+  "start_time": "2025-01-06T12:26:00",
+  "end_time": "2025-01-06T12:36:00"
 }
 ###
 
 # Delete suggested_activity
-DELETE http://localhost:3001/api/suggested-activities/76
+DELETE http://localhost:3001/api/suggested-activities/92
 ###
 
-# Edit suggested_activity
-POST /api/suggested-activities/63/check
+# Check suggested_activity
+POST  http://localhost:3001/api/suggested-activities//check
 Content-Type: application/json
 
 {
-    "answer": "coffee",
+  "answer": "Yes"
 }
 ###
