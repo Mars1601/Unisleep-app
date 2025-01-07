@@ -278,7 +278,7 @@ class SuggestedActivityController {
             }
 
             if (NewActivityTime.isBefore(currentTime)) {
-                throw new Error('it is not possible to insert the activity in a past hour');
+                throw new Error('It is not possible to insert the activity in a past hour');
             }
 
             // Check if the new suggested activity overlaps with another activity
@@ -306,11 +306,18 @@ class SuggestedActivityController {
                 return start1.isBefore(end2) && start2.isBefore(end1);
             };
 
+            
             for (const activity of [...timeActivities, ...timeSuggestedActivities]) {
+                //If the suggested activity is coffee it can overlap with other activities, but not with other suggested activities
+                if (OldSuggestedActivity.category === "coffee" && !timeSuggestedActivities.includes(activity)) {
+                    continue; 
+                }
                 if (isOverlapping(newStartTime, newEndTime, activity.start_time, activity.end_time)) {
                     throw new Error('The new suggested activity time overlaps with an existing activity.');
                 }
+                
             }
+            
 
             return await suggestedActivityDAO.editSuggestedActivity(suggestedActivity);
         } catch (err) {
@@ -334,7 +341,7 @@ class SuggestedActivityController {
                 throw new Error('It is not possible to delete an activity with category sleeping_time.');
             }
 
-            const activityTime = dayjs(suggestedActivity.start_time, 'HH:mm');
+            const activityTime = dayjs(suggestedActivity.end_time, 'HH:mm');
             if (activityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to delete a suggested activity for an hour that has already passed.');
             }

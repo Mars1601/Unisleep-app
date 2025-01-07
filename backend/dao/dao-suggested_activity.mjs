@@ -53,6 +53,7 @@ export default function SuggestedActivityDAO() {
                     reject(err);
                 } else if (this.changes !== 1) {
                     reject(new Error("Suggested activity not found"));
+                } else{
                     resolve(this.changes, {message: "Suggested activity deleted"});
                 }
             });
