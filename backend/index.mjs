@@ -269,6 +269,9 @@ app.put('/api/suggested-activities/:id?', isLoggedIn, [
     catch (err) {
       if (err.message === 'It is not possible to change a suggested activity for an hour that has already passed.') {
         res.status(400).json({ error: 'It is not possible to change a suggested activity for an hour that has already passed.' });
+      }
+      else if (err.message === 'Start time cannot be after end time.') {
+        res.status(400).json({ error: 'Start time cannot be after end time.' });
       } 
       else if (err.message === 'It is not possible to insert the activity in a past hour') {
         res.status(400).json({ error: 'It is not possible to insert the activity in a past hour' });
@@ -313,11 +316,11 @@ app.delete('/api/suggested-activities/:id?', [
   }
 });
 
-app.post('/api/suggested-activities/:id?/check', isLoggedIn, 
+app.post('/api/suggested-activities/check/:id?', isLoggedIn, 
 [ check('id').notEmpty().withMessage("Suggested Activity Id must not be empty").isInt().withMessage('Activity ID must be an integer'),
   check('answer').isIn(answerOptions).withMessage(`The Answer must be one of: ${answerOptions.join(', ')}`),
-  check('effective_start_time').notEmpty().withMessage('Effective Start Time is required.').isLength({ min: 19, max: 19 }).withMessage('Effective Start Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Effective Start Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
-  check('effective_end_time').notEmpty().withMessage('Effective End Time is required.').isLength({ min: 19, max: 19 }).withMessage('Effective End Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Effective End Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
+  check('effective_start_time').if((value, { req }) => req.body.answer === "Partially").notEmpty().withMessage('Effective Start Time is required.').isLength({ min: 19, max: 19 }).withMessage('Effective Start Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Effective Start Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
+  check('effective_end_time').if((value, { req }) => req.body.answer === "Partially").notEmpty().withMessage('Effective End Time is required.').isLength({ min: 19, max: 19 }).withMessage('Effective End Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Effective End Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
 ],async (req, res) => {
   const validationErrors = validationResult(req);
   if (!validationErrors.isEmpty()) {
@@ -330,14 +333,23 @@ app.post('/api/suggested-activities/:id?/check', isLoggedIn,
       effective_end_time: req.body.effective_end_time
     };
     const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user.id, answer);
+    if (result instanceof Error) {
+      if (result.message === 'Suggested Activity not found or not associated to the user') {
+        return res.status(404).json({ error: "Suggested activity not found or not associated to the user" });
+      }
+    }
     res.status(200).json(result);
   } 
   catch (err) {
-    if (err.message === "Suggested Activity not found or not associated to the user"){
-      res.status(404).json({error: "Suggested Activity not found or not associated to the user"});}
-    else {
-      res.status(503).json({ error: `Database error: ${err.message}` });
+    if (err.message === 'Start time cannot be after end time.') {
+      res.status(400).json({ error: 'Start time cannot be after end time.' });
     }
+    else if (err.message === 'Cannot check the activity because it is not yet finished.') {
+      res.status(400).json({ error: 'Cannot check the activity because it is not yet finished.' });
+    }
+    else{
+      res.status(503).json({ error: `Database error: ${err.message}` });
+    }    
   }
 });
 

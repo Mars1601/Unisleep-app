@@ -272,6 +272,9 @@ class SuggestedActivityController {
             const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss'); 
             const NewActivityTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
             
+            if (NewActivityTime.isAfter(NewActivityEndTime)) {
+                throw new Error('Start time cannot be after end time.');
+            }            
 
             if (OldActivityTime.isBefore(currentTime)) {
                 throw new Error('It is not possible to change a suggested activity for an hour that has already passed.');
@@ -371,9 +374,19 @@ class SuggestedActivityController {
             }
 
             const timeFormat = 'YYYY-MM-DDTHH:mm:ss';
-            if (answer.answer === 'Partially' && (!dayjs(answer.effective_start_time, timeFormat, true).isValid() || 
-                !dayjs(answer.effective_end_time, timeFormat, true).isValid())) {
-                throw new Error("Invalid time format. Expected format is 'YYYY-MM-DDTHH:mm:ss'.");
+            if (answer.answer === 'Partially') {
+                if (dayjs(answer.effective_start_time).isAfter(dayjs(answer.effective_end_time))) {
+                    throw new Error('Start time cannot be after end time.');
+                }
+                if (!dayjs(answer.effective_start_time, timeFormat, true).isValid() || 
+                    !dayjs(answer.effective_end_time, timeFormat, true).isValid()) {
+                    throw new Error("Invalid time format. Expected format is 'YYYY-MM-DDTHH:mm:ss'.");
+                }
+            }
+            const currentTime = dayjs();
+            const activityEndTime = dayjs(answer.end_time, timeFormat);
+            if (currentTime.isBefore(activityEndTime)) {
+                throw new Error('Cannot check the activity because it is not yet finished.');
             }
 
             return await suggestedActivityDAO.checkSuggestedActivity(id, userid, answer);
