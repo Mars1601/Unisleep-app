@@ -6,6 +6,7 @@ import { FontAwesome5 } from 'react-native-vector-icons';
 import CalendarScreen from './screens/CalendarScreen';
 import ProfileScreen from './screens/ProfileScreen';
 
+
 function HomeScreen() {
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -47,7 +48,23 @@ export default function BottomNavigation() {
         tabBarInactiveTintColor: 'gray',
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen 
+        name="Home" 
+        component={HomeScreen} 
+        options={{
+          headerTitle: 'UniSleep', 
+          headerTitleStyle: {
+            fontSize: 40,
+            fontWeight: 'bold',
+            color: '#6200ee',
+            fontFamily: 'Gotham-Bold', 
+            maxWidth: 'auto',
+          },
+          headerStyle: {
+            backgroundColor: 'white', 
+          },
+        }} 
+      />
       <Tab.Screen name="Calendar" component={CalendarScreen} />
       <Tab.Screen name="Sleep" component={SleepScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
