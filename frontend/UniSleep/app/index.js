@@ -6,11 +6,9 @@ import BottomNavigation from './BottomNavigation';
 
 export default function Index() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
-
   useEffect(() => {
     async function loadFonts() {
       await Font.loadAsync({
-        //'Gotham-Regular': require('./assets/fonts/Gotham-Regular.ttf'), // Usa il percorso corretto
         'Gotham-Bold': require('../assets/fonts/Gotham-Bold.ttf'),
       });
       setFontsLoaded(true);
