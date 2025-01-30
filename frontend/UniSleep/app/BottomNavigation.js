@@ -5,20 +5,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { FontAwesome5 } from 'react-native-vector-icons'; 
 import CalendarScreen from './screens/CalendarScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import SleepScreen from './screens/SleepScreen';
 
 
 function HomeScreen() {
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <Text>Home Screen</Text>
-    </View>
-  );
-}
-
-function SleepScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Sleep Screen</Text>
     </View>
   );
 }
