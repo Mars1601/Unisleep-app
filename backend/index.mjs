@@ -6,7 +6,6 @@ import morgan from 'morgan';
 import LocalStrategy from "passport-local";
 import FeedbackDAO from './dao/dao-feedback.mjs';
 import UserDao from './dao/dao-user.mjs';
-import SuggestedActivityDAO from './dao/dao-suggested_activity.mjs';
 import SuggestedActivityController from './controllers/controller-suggested_activity.mjs';
 import { check, validationResult } from 'express-validator';
 import ActivityController from './controllers/controller-activity.mjs';
@@ -14,7 +13,6 @@ import Activity from './components/activity.mjs';
 import dayjs from 'dayjs';
 const feedbackDAO = new FeedbackDAO();
 const userDao = new UserDao();
-const suggestedActivityDao = new SuggestedActivityDAO();
 const suggestedActivityController = new SuggestedActivityController();
 const app = new express();
 const port = 3001;
@@ -28,7 +26,6 @@ app.listen(port, () => {
 });
 
 const corsOptions = {
-  origin: 'http://localhost:5173',
   credentials: true
 };
 app.use(cors(corsOptions));
@@ -73,25 +70,6 @@ const isLoggedIn = (req, res, next) => {
   }
   return res.status(401).json({error: "Not authorized"});
 }
-
-const onValidationErrors = (validationResult, res) => {
-  const errors = validationResult.formatWith(errorFormatter);
-  return res.status(422).json({ validationErrors: errors.mapped() });
-};
-
-const errorFormatter = ({ msg }) => {
-  return msg;
-};
-
-const validateDateParam = [
-  check('date')
-    .notEmpty()
-    .withMessage('Date parameter is required.')
-    .isLength({ min: 10, max: 10 })
-    .withMessage('Date must be exactly 10 characters long (YYYY-MM-DD).')
-    .custom((value) => dayjs(value, 'YYYY-MM-DD', true).isValid())
-    .withMessage('Date must be in exact YYYY-MM-DD format.'),
-];
 
 //Users API
 app.post('/api/sessions', function(req, res, next){
@@ -205,151 +183,111 @@ app.post('/api/feedback', isLoggedIn, async (req, res) => {
 
 
 // Suggested Activities API
-
-const answerOptions = ['Yes', 'No', 'Partially'];
 app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
   try {
-    const result = await suggestedActivityController.createRoutine(req.user.id);
-    res.status(200).json(result);
+      const result = await suggestedActivityController.createRoutine(req.user.id);
+      res.status(200).json(result);
   } catch (err) {
     if (err.message === "User ID not found."){
       res.status(404).json({error: "User ID not found."});
     }
-    else if(err.message === 'A suggested activity already exists for today. Creation of new activities is not allowed.') {
-      res.status(400).json({ error: 'A suggested activity already exists for today. Creation of new activities is not allowed.' });  
-    }
     else{
-      res.status(503).json({ error: `Database error: ${err.message}` });
+        res.status(503).json({ error: `Database error: ${err.message}` });
     }
   }
 });
 
-app.get('/api/suggested-activities/:date?', isLoggedIn, validateDateParam, async (req, res) => {
-  const validationErrors = validationResult(req);
-  if (!validationErrors.isEmpty()) {
-    return onValidationErrors(validationErrors, res);
-  }
+app.get('/api/suggested-activities/:date', isLoggedIn, async (req, res) => {
   try {
-      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.params.date, req.user.id);
+      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.user.id, req.params.date);
       res.status(200).json(activities);
   } catch (err) {
-    
-    res.status(503).json({ error: `Database error: ${err.message}` });
+    if(err.message === 'Date not specified.') {
+      res.status(400).json({ error: 'Date not specified.' }); 
+    }else if(err.message === 'Invalid date format. Expected format is YYYY-MM-DD.') {
+      res.status(400).json({ error: 'Invalid date format. Expected format is YYYY-MM-DD.' }); 
+    }else{
+      res.status(503).json({ error: `Database error: ${err.message}` });
+    }
     
   }
 });
 
 
-app.put('/api/suggested-activities/:id?', isLoggedIn, [
-  check('id').notEmpty().withMessage("Suggested Activity Id must not be empty").isInt().withMessage('Activity ID must be an integer'),
-  check('start_time').notEmpty().withMessage('Start Time is required.').isLength({ min: 19, max: 19 }).withMessage('Start Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Start Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
-  check('end_time').notEmpty().withMessage('End Time is required.').isLength({ min: 19, max: 19 }).withMessage('End Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('End Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
-],
-  async (req, res) => {
-  
-    const validationErrors = validationResult(req);
-    if (!validationErrors.isEmpty()) {
-      return onValidationErrors(validationErrors, res);
-    }
-    try {
+app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
+  try {
       const suggestedActivity = {
-        id: Number(req.params.id),
-        userid: req.user.id,
-        start_time: req.body.start_time,
-        end_time: req.body.end_time,
+          id: Number(req.params.id),
+          userid: req.user.id,
+          start_time: req.body.start_time,
+          end_time: req.body.end_time,
       };
       const result = await suggestedActivityController.editSuggestedActivity(suggestedActivity);
-      if (result instanceof Error) {
-        if (result.message === 'Suggested Activity not found or not associated to the user') {
-          return res.status(404).json({ error: "Suggested activity not found or not associated to the user" });
-        }
-      }
       res.status(200).json(result);
-    } 
-    catch (err) {
+  } catch (err) {
       if (err.message === 'It is not possible to change a suggested activity for an hour that has already passed.') {
-        res.status(400).json({ error: 'It is not possible to change a suggested activity for an hour that has already passed.' });
-      }
-      else if (err.message === 'Start time cannot be after end time.') {
-        res.status(400).json({ error: 'Start time cannot be after end time.' });
-      } 
-      else if (err.message === 'It is not possible to insert the activity in a past hour') {
-        res.status(400).json({ error: 'It is not possible to insert the activity in a past hour' });
-      } 
-      else if (err.message === 'The new suggested activity time overlaps with an existing activity.') {
-        res.status(400).json({ error: 'The new suggested activity time overlaps with an existing activity.' });
+          res.status(400).json({ error: 'It is not possible to change a suggested activity for an hour that has already passed.' });
+      } else if (err.message === "Suggested Activity not found or not associated to the user"){
+        res.status(404).json({error: "Suggested Activity not found or not associated to the user"});
+      }else if (err.message === 'it is not possible to insert the activity in a past hour') {
+          res.status(400).json({ error: 'It is not possible to insert the activity in a past hour' });
+      } else if (err.message === 'The new suggested activity time overlaps with an existing activity.') {
+          res.status(400).json({ error: 'The new suggested activity time overlaps with an existing activity.' });
+      } else if (err.message === 'It is not possible to insert a new power nap activity as one already exists for the day.') {
+          res.status(400).json({ error: 'It is not possible to insert a new power nap activity as one already exists for the day.' });
+      } else if (err.message === "Invalid time format. Expected format is 'HH:mm'."){
+        res.status(400).json({error: "Invalid time format. Expected format is 'HH:mm'."});
+      }else if (err.message === "Suggested task ID not specified."){
+        res.status(400).json({error: "Suggested task ID not specified."});
+      }else if (err.message === "Suggested task ID must be an integer."){
+        res.status(400).json({error: "Suggested task ID must be an integer."});
+      }else if (err.message === "Start time or end time cannot be null."){
+        res.status(400).json({error: "Start time or end time cannot be null."});
       }else {
-        res.status(503).json({ error: `Database error: ${err.message}` });
+          res.status(503).json({ error: `Database error: ${err.message}` });
       }
-    }
-  });
-
-
-app.delete('/api/suggested-activities/:id?', [
-  check('id').notEmpty().withMessage("Suggested Activity Id must not be empty").isInt().withMessage('Activity ID must be an integer'),
-], isLoggedIn, async (req, res) => {
-  const validationErrors = validationResult(req);
-    if (!validationErrors.isEmpty()) {
-      return onValidationErrors(validationErrors, res);
-    }
-  try {
-    const id  = req.params.id;
-    const userid = req.user.id;
-    
-    const result = await suggestedActivityController.deleteSuggestedActivity(id, userid);
-    
-    if (result) {
-      res.status(200).json({ message: "Suggested activity deleted successfully" });
-    } 
-  } 
-  catch (err) {
-    console.error('Error:', err.message);
-    if (err.message === 'Suggested activity not found or not associated to the user') {
-      res.status(404).json({ error: 'Suggested activity not found or not associated to the user' });
-    } 
-    else if (err.message === 'Database error: ...') {
-      res.status(503).json({ error: `Database error: ${err.message}` });
-    } 
-    else if (err.message === 'It is not possible to delete an activity with category "sleeping_time".') {
-      res.status(400).json({ error: 'It is not possible to delete an activity with category "sleeping_time".' });
-    } 
   }
 });
 
-app.post('/api/suggested-activities/check/:id?', isLoggedIn, 
-[ check('id').notEmpty().withMessage("Suggested Activity Id must not be empty").isInt().withMessage('Activity ID must be an integer'),
-  check('answer').isIn(answerOptions).withMessage(`The Answer must be one of: ${answerOptions.join(', ')}`),
-  check('effective_start_time').if((value, { req }) => req.body.answer === "Partially").notEmpty().withMessage('Effective Start Time is required.').isLength({ min: 19, max: 19 }).withMessage('Effective Start Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Effective Start Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
-  check('effective_end_time').if((value, { req }) => req.body.answer === "Partially").notEmpty().withMessage('Effective End Time is required.').isLength({ min: 19, max: 19 }).withMessage('Effective End Time must be exactly 19 characters long (YYYY-MM-DDTHH:mm:ss).').custom((value) => dayjs(value, 'YYYY-MM-DDTHH:mm:ss', true).isValid()).withMessage('Effective End Time must be in exact YYYY-MM-DDTHH:mm:ss format.'),
-],async (req, res) => {
-  const validationErrors = validationResult(req);
-  if (!validationErrors.isEmpty()) {
-    return onValidationErrors(validationErrors, res);
-  }
+app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
-    const answer = {
-      answer: req.body.answer,
-      effective_start_time: req.body.effective_start_time,
-      effective_end_time: req.body.effective_end_time
-    };
-    const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user.id, answer);
-    if (result instanceof Error) {
-      if (result.message === 'Suggested Activity not found or not associated to the user') {
-        return res.status(404).json({ error: "Suggested activity not found or not associated to the user" });
+      const result = await suggestedActivityController.deleteSuggestedActivity(Number(req.params.id), req.user);
+      res.status(200).json(result);
+  } catch (err) {
+      if (err.message === 'It is not possible to delete a suggested activity for an hour that has already passed.') {
+          res.status(400).json({ error: 'It is not possible to delete a suggested activity for an hour that has already passed.' });
+      } else if (err.message === "Suggested Activity not found or not associated to the user"){
+        res.status(404).json({error: "Suggested Activity not found or not associated to the user"});}
+        else if (err.message === "Suggested task ID not specified."){
+          res.status(400).json({error: "Suggested task ID not specified."});
+        }else if (err.message === "Suggested task ID must be an integer."){
+          res.status(400).json({error: "Suggested task ID must be an integer."});
+        }
+        else {
+          res.status(503).json({ error: `Database error: ${err.message}` });
       }
-    }
-    res.status(200).json(result);
-  } 
-  catch (err) {
-    if (err.message === 'Start time cannot be after end time.') {
-      res.status(400).json({ error: 'Start time cannot be after end time.' });
-    }
-    else if (err.message === 'Cannot check the activity because it is not yet finished.') {
-      res.status(400).json({ error: 'Cannot check the activity because it is not yet finished.' });
-    }
-    else{
-      res.status(503).json({ error: `Database error: ${err.message}` });
-    }    
+  }
+});
+
+app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => {
+  try {
+      const answer = {
+          answer: req.body.answer,
+          effective_start_time: req.body.effective_start_time,
+          effective_end_time: req.body.effective_end_time
+      };
+      const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user, answer);
+      res.status(200).json(result);
+  } catch (err) {
+      if (err.message === 'Invalid answer value.') {
+          res.status(400).json({ error: 'Invalid answer value.' });
+      } else if (err.message === 'Invalid time format. Expected format is \'HH:mm\'.') {
+          res.status(400).json({ error: 'Invalid time format. Expected format is \'HH:mm\'.' });
+      } else if (err.message === "Suggested Activity not found or not associated to the user"){
+        res.status(404).json({error: "Suggested Activity not found or not associated to the user"});}
+        else {
+          res.status(503).json({ error: `Database error: ${err.message}` });
+      }
   }
 });
 
@@ -472,7 +410,7 @@ app.get('/api/activities/date/:date', isLoggedIn, [
 
   try {
     let { date } = req.params;
-    date= dayjs(date).format('YYYY-MM-DD')
+    date= dayjs(date).format('YYYY/MM/DD')
     const idUser = req.user.id; 
     const result = await activityController.getActivityByDate(date, idUser);
     res.status(200).json(result);
@@ -508,5 +446,28 @@ app.get('/api/activities/:id', isLoggedIn, [
     } else {
       res.status(400).json({ error: err.message });
     }
+  }
+});
+
+
+app.get('/api/activities/range/:startDate/:endDate', async (req, res) => {
+  const { startDate, endDate } = req.params;
+  const idUser = '1';
+
+  // Check if dates are valid
+  if (!dayjs(startDate).isValid() || !dayjs(endDate).isValid()) {
+    return res.status(400).json({ error: 'Invalid date format' });
+  }
+
+  // Check if startDate is before endDate
+  if (dayjs(startDate).isAfter(dayjs(endDate))) {
+    return res.status(400).json({ error: 'startDate must be before endDate' });
+  }
+
+  try {
+    const activities = await activityController.getActivitiesByDateRange(startDate, endDate, idUser);
+    res.json(activities);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });

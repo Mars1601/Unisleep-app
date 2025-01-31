@@ -81,7 +81,7 @@ export default function ActivityDao(){
                         row.date,
                         row.iduser,
                         row.start_time,
-                        row.end_time,
+                        row.end_time, 
                         row.repetition,
                         row.description
                     );
@@ -92,5 +92,29 @@ export default function ActivityDao(){
             });
         });
     };
+
+    this.getActivitiesByDateRange = (startDate, endDate, idUser) => {
+        return new Promise((resolve, reject) => {
+            const sql = "SELECT * FROM activities WHERE date BETWEEN ? AND ? AND iduser=?";
+            db.all(sql, [startDate, endDate, idUser], (err, rows) => {
+                if (err) {
+                    reject(err);
+                }
+
+                const activities = rows.map(row => new Activity(
+                    row.id,
+                    row.category,
+                    row.date,
+                    row.iduser,
+                    row.start_time,
+                    row.end_time,
+                    row.repetition,
+                    row.description
+                ));
+                resolve(activities);
+            });
+        });
+    };
+
 
 };
