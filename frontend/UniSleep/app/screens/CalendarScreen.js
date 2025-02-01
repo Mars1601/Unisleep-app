@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Alert, 
-  StyleSheet, 
-  Text, 
-  View, 
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  View,
   TouchableOpacity,
   FlatList,
   Dimensions
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { 
+import {
   ExpandableCalendar,
   CalendarProvider,
 } from 'react-native-calendars';
@@ -18,17 +18,26 @@ import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import API from '../API.mjs';
-
+import AddActivityModal from '../component/AddActivityModal';
+import ActivityDetailModal from '../component/ActivityDetailModal';
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
-const ActivityItem = React.memo(({ item, onActivityPress }) => (
+const ActivityItem = React.memo(({ item = {}, onActivityPress = () => {} }) => (
   <TouchableOpacity
     style={styles.activityItem}
     onPress={() => onActivityPress(item)}
   >
-    <Text style={styles.title}>{item.name}</Text>
-    <Text style={styles.time}>{item.time}</Text>
+    
+    <View style={styles.activityContent}>
+      <Text style={styles.title}>{item.description===null ? 'Activity' : item.description}</Text>
+      <View style={styles.timeContainer}>
+      <Text style={styles.timeRange}>{item.time}</Text>
+    </View>
+      <View style={styles.categoryContainer}>
+        <Text style={styles.categoryText}>{item.category}</Text>
+      </View>
+    </View>
   </TouchableOpacity>
 ));
 
@@ -41,7 +50,7 @@ const theme = {
   calendarBackground: '#ffffff',
 };
 
-const DateSection = ({ date }) => (
+const DateSection = ({ date = '' }) => (
   <View style={styles.dateContainer}>
     <Text style={styles.dayNumber}>{dayjs(date).format('D')}</Text>
     <Text style={styles.dayName}>{dayjs(date).format('ddd').toUpperCase()}</Text>
@@ -55,12 +64,14 @@ const AgendaScreen = () => {
   const [selectedDate, setSelectedDate] = useState(dayjs().format('YYYY-MM-DD'));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-   // Aggiungi questo effetto per gestire la scomparsa automatica degli errori
-   useEffect(() => {
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState(null);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+  useEffect(() => {
     if (error) {
       const timer = setTimeout(() => {
         setError(null);
-      }, 5000); 
+      }, 5000);
 
       return () => clearTimeout(timer);
     }
@@ -72,7 +83,7 @@ const AgendaScreen = () => {
 
     activitiesData.forEach(activity => {
       const dateStr = dayjs(activity.start_time).format('YYYY-MM-DD');
-      
+
       if (!processedItems[dateStr]) {
         processedItems[dateStr] = [];
         marks[dateStr] = { marked: true };
@@ -80,14 +91,22 @@ const AgendaScreen = () => {
 
       processedItems[dateStr].push({
         id: activity.id,
-        name: `${activity.category}: ${activity.description}`,
-        time: `${dayjs(activity.start_time).format('HH:mm')} - ${dayjs(activity.end_time).format('HH:mm')}`,
-        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60)
+        category: activity.category,
+        description: activity.description,
+        time: `${dayjs(activity.start_time).format('HH:mm')}-${dayjs(activity.end_time).format('HH:mm')}`,
+        startTime: dayjs(activity.start_time),
+        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),//todo da capire
+        repetition: activity.repetition
       });
     });
 
+    // Sort activities by start time for each date
+    Object.keys(processedItems).forEach(date => {
+      processedItems[date].sort((a, b) => a.startTime.diff(b.startTime));
+    });
+
     setMarkedDates(prev => ({ ...prev, ...marks }));
-    return processedItems;  
+    return processedItems;
   }, []);
 
   const loadMonthData = useCallback(async (month) => {
@@ -95,12 +114,11 @@ const AgendaScreen = () => {
       setLoading(true);
       const startDate = dayjs(month).startOf('month').format('YYYY-MM-DD');
       const endDate = dayjs(month).endOf('month').format('YYYY-MM-DD');
-      
+
       const activitiesData = await API.fetchMonthActivities(startDate, endDate);
       const newItems = processActivities(activitiesData);
-      
+
       setItems(newItems);
-      
     } catch (err) {
       setError(err.message);
     } finally {
@@ -126,17 +144,18 @@ const AgendaScreen = () => {
   );
 
   const handleActivityPress = useCallback((activity) => {
-    Alert.alert(
-      'Gestione Attività',
-      null,
-      [
-        { text: 'Elimina', onPress: () => deleteActivity(activity.id) },
-        { text: 'Annulla', style: 'cancel' }
-      ]
-    );
+    setSelectedActivity(activity);
+    setIsDetailModalVisible(true);
+  }, []);
+  
+  const handleEditActivity = useCallback((activity) => {
+    setIsDetailModalVisible(false);
+    // TODO: Implementare la logica di modifica
+    console.log('Edit activity:', activity);
   }, []);
 
-  const deleteActivity = useCallback(async (id) => {
+  const handleDeleteActivity = useCallback(async (id) => {
+    setIsDetailModalVisible(false);
     try {
       await API.deleteActivity(id);
       loadMonthData(currentMonth);
@@ -151,20 +170,20 @@ const AgendaScreen = () => {
 
     const selectedDateObj = dayjs(selectedDate);
     const endOfMonth = selectedDateObj.endOf('month');
-    
+
     return Object.entries(items)
       .filter(([date]) => {
         const currentDate = dayjs(date);
-        return currentDate.isValid() && 
-              currentDate.isSameOrAfter(selectedDateObj, 'day') && 
-              currentDate.isSameOrBefore(endOfMonth, 'day');
+        return currentDate.isValid() &&
+          currentDate.isSameOrAfter(selectedDateObj, 'day') &&
+          currentDate.isSameOrBefore(endOfMonth, 'day');
       })
       .sort(([dateA], [dateB]) => dayjs(dateA).diff(dayjs(dateB)))
       .map(([date, activities]) => ({
         date,
-        activities: activities.length > 0 ? 
-          activities : 
-          [{ id: 'empty', name: 'Nessuna attività', time: '', height: 50 }]
+        activities: activities.length > 0 ?
+          activities :
+          [{ id: 'empty', description: 'Nessuna attività', time: '', height: 50 }]
       }));
   }, [items, selectedDate]);
 
@@ -175,14 +194,13 @@ const AgendaScreen = () => {
   const renderItem = useCallback(({ item }) => (
     <View style={styles.rowContainer}>
       <DateSection date={item.date} />
-      
       <View style={styles.activitiesColumn}>
         {item.activities.map(activity => (
-          <ActivityItem 
-            key={activity.id} 
-            item={activity} 
+          <ActivityItem
+            key={activity.id}
+            item={activity}
             onActivityPress={handleActivityPress}
-          /> 
+          />
         ))}
       </View>
     </View>
@@ -211,7 +229,6 @@ const AgendaScreen = () => {
           theme={theme}
           pastScrollRange={20}
           futureScrollRange={30}
-
         />
 
         <FlatList
@@ -222,11 +239,31 @@ const AgendaScreen = () => {
           ListEmptyComponent={renderNoActivityMessage}
         />
       </CalendarProvider>
+      <ActivityDetailModal
+      visible={isDetailModalVisible}
+      activity={selectedActivity}
+      onClose={() => setIsDetailModalVisible(false)}
+      onEdit={handleEditActivity}
+      onDelete={handleDeleteActivity}
+    />
+      <AddActivityModal
+        visible={isModalVisible}
+        onClose={() => setIsModalVisible(false)}
+        onSubmit={async (formData) => {
+          try {
+            await API.addActivity(formData);
+            setIsModalVisible(false);
+            loadMonthData(currentMonth);
+          } catch (err) {
+            throw err;
+          }
+        }}
+      />
 
       <FAB
         style={styles.fab}
         icon="plus"
-        onPress={() => console.log('Nuova attività')}
+        onPress={() => setIsModalVisible(true)}
       />
     </View>
   );
@@ -242,12 +279,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: Dimensions.get('window').height * 0.1,
-    padding:20
+    padding: 20
   },
   noActivityText: {
     fontSize: 18,
     color: '#ccc',
-    marginTop: 1,
+    marginTop: 10,
   },
   rowContainer: {
     flexDirection: 'row',
@@ -259,7 +296,7 @@ const styles = StyleSheet.create({
     width: 60,
     padding: 12,
     alignItems: 'center',
-    marginRight: 1,
+    marginRight: 10,
   },
   dayNumber: {
     fontSize: 20,
@@ -276,10 +313,8 @@ const styles = StyleSheet.create({
   },
   activityItem: {
     backgroundColor: 'white',
-    height: 150,
-    borderRadius: 10,
-    padding: 16,
-    marginTop: 3,
+    borderRadius: 8,
+    padding: 12,
     marginBottom: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -287,10 +322,38 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  timeContainer: {
+    marginLeft:1,
+    marginBottom:4,
+    minWidth: 80,
+  },
+  timeRange: {
+    fontSize: 13,
+    color: '#2d3436',
+    fontWeight: '500',
+  },
+  activityContent: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 19,
+    color: '#2d3436',
+    marginBottom: 2,
+  },
+  categoryContainer: {
+    backgroundColor: '#f0f0f0',
+    borderRadius: 9,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    alignSelf: 'flex-start',
+  },
+  categoryText: {
+    fontSize: 12,
+    color: '#636e72',
+  },
   listContent: {
     paddingBottom: 80,
   },
-  
   errorContainer: {
     backgroundColor: '#ffebee',
     padding: 10,
@@ -314,16 +377,6 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: '#9900ee',
   },
-  title: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#212529',
-  },
-  time: {
-    fontSize: 14,
-    color: '#6c757d',
-  },
 });
-
 
 export default AgendaScreen;

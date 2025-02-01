@@ -81,7 +81,7 @@ export default function ActivityDao(){
                         row.date,
                         row.iduser,
                         row.start_time,
-                        row.end_time, 
+                        row.end_time,
                         row.repetition,
                         row.description
                     );
@@ -115,6 +115,45 @@ export default function ActivityDao(){
             });
         });
     };
+
+    this.getRelatedActivities = (userId, pattern, fromDate, toDate) => {
+        return new Promise((resolve, reject) => {
+            let sql = `
+                SELECT * FROM activities 
+                WHERE iduser = ? 
+                AND date >= ? 
+                AND date <= ?`;
+
+            const params = [userId, fromDate, toDate];
+
+            if (pattern.days.length > 0) {
+                sql += ` AND repetition LIKE ?`;
+                params.push(`${pattern.frequency}-%`);
+            } else {
+                sql += ` AND repetition = ?`;
+                params.push(pattern.frequency);
+            }
+
+            db.all(sql, params, (err, rows) => {
+                if (err) {
+                    reject(err);
+                }
+
+                const activities = rows.map(row => new Activity(
+                    row.id,
+                    row.category,
+                    row.date,
+                    row.iduser,
+                    row.start_time,
+                    row.end_time,
+                    row.repetition,
+                    row.description
+                ));
+                resolve(activities);
+            });
+        });
+    };
+
 
 
 };

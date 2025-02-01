@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://192.168.189.183:3001/api';
+const SERVER_URL = 'http://192.168.65.215:3001/api';
 
 const fetchMonthActivities = async (startDate, endDate) => {
   try {
@@ -24,9 +24,33 @@ const deleteActivity = async (id) => {
   }
 };
 
+const addActivity = async (activityData) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/activities`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(activityData),
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to add activity');
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to add activity: ${error.message}`);
+  }
+};
+
+
 const API = {
   fetchMonthActivities,
   deleteActivity,
+  addActivity,
   // Aggiungi altre chiamate API qui
 };
 

@@ -298,39 +298,65 @@ app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => 
 const activityController = new ActivityController();
 
 const categoryOptions = ['study', 'sport', 'lecture', 'meal', 'leisure', 'other'];
-const repetitionOptions = ['never', 'daily', 'weekly', 'every two week', 'monthly', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+// Aggiungi queste nuove definizioni
+const validDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const repetitionOptions = ['never', 'daily', 'monthly'];
+const weeklyOptions = ['weekly', 'every-two-week'];
+
+// Funzione di validazione per il formato della ripetizione
+const validateRepetition = (value) => {
+    // Controlla i formati base
+    if (repetitionOptions.includes(value)) return true;
+
+    // Controlla i formati settimanali
+    const parts = value.split('-');
+    const frequency = parts[0];
+    
+    // Solo weekly e every-two-week possono avere giorni specificati
+    if (!weeklyOptions.includes(frequency)) return false;
+    
+    // Se è weekly o every-two-week senza giorni specificati
+    if (parts.length === 1) return true;
+    
+    // Verifica i giorni della settimana
+    const days = parts.slice(1);
+    return days.every(day => validDays.includes(day));
+};
+
+
+
 //add activity
-app.post('/api/activities', isLoggedIn, [
+app.post('/api/activities', [
   check('category').isIn(categoryOptions).withMessage(`Category must be one of: ${categoryOptions.join(', ')}`),
   check('date').isISO8601().withMessage('Date must be in ISO8601 format'),
   check('start_time').isISO8601().withMessage('Start time must be in YYYY-MM-DDTHH:mm:ss format'),
   check('end_time').isISO8601().withMessage('End time must be in YYYY-MM-DDTHH:mm:ss format'),
-  check('repetition').isIn(repetitionOptions).withMessage(`Repetition must be one of: ${repetitionOptions.join(', ')}`),
+  check('repetition').custom(validateRepetition)
+      .withMessage('Invalid repetition format. Must be one of: never, daily, monthly, weekly, every-two-week, or weekly/every-two-week with specific days (e.g., weekly-mon-thu)'),
   check('description').optional().isString().withMessage('Description must be a string')
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(422).json({ errors: errors.array() });
+      return res.status(422).json({ errors: errors.array() });
   }
+
   const { date, start_time, end_time } = req.body;
   if (date !== start_time.split('T')[0] || date !== end_time.split('T')[0]) {
-    return res.status(400).json({ error: 'Date must match the date part of start_time and end_time' });
+      return res.status(400).json({ error: 'Date must match the date part of start_time and end_time' });
   }
 
-
   try {
-    const {category, date, start_time, end_time, repetition, description } = req.body;
-    const idUser = req.user.id; 
-    const activity = new Activity(null, category, date, idUser, start_time, end_time, repetition, description);
-    console.log(activity);
-    const result = await activityController.addActivity(activity);
-    res.status(201).json(result);
+      const { category, date, start_time, end_time, repetition, description } = req.body;
+      const idUser = '1';
+      const activity = new Activity(null, category, date, idUser, start_time, end_time, repetition, description);
+      const result = await activityController.addActivity(activity);
+      res.status(201).json(result);
   } catch (err) {
-    if (err.message === 'Database error') {
-      res.status(505).json({ error: err.message });
-    } else {
-      res.status(400).json({ error: err.message });
-    }
+      if (err.message === 'Database error') {
+          res.status(505).json({ error: err.message });
+      } else {
+          res.status(400).json({ error: err.message });
+      }
   }
 });
 
@@ -341,37 +367,89 @@ app.put('/api/activities/:id', isLoggedIn, [
   check('date').isISO8601().withMessage('Date must be in ISO8601 format'),
   check('start_time').isISO8601().withMessage('Start time must be in YYYY-MM-DDTHH:mm:ss format'),
   check('end_time').isISO8601().withMessage('End time must be in YYYY-MM-DDTHH:mm:ss format'),
-  check('repetition').isIn(repetitionOptions).withMessage(`Repetition must be one of: ${repetitionOptions.join(', ')}`),
+  check('repetition').custom(validateRepetition)
+      .withMessage('Invalid repetition format. Must be one of: never, daily, monthly, weekly, every-two-week, or include specific days (e.g., weekly-mon-thu)'),
+  check('editOption')
+      .optional()
+      .isIn(['single', 'all'])
+      .withMessage('Edit option must be either "single" or "all"'),
   check('description').optional().isString().withMessage('Description must be a string')
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(422).json({ errors: errors.array() });
-  }
-  const { date, start_time, end_time } = req.body;
-  if (date !== start_time.split('T')[0] || date !== end_time.split('T')[0]) {
-    return res.status(400).json({ error: 'Date must match the date part of start_time and end_time' });
+      return res.status(422).json({ errors: errors.array() });
   }
 
   try {
-    const { id } = req.params;
-    const { category, date, start_time, end_time, repetition, description } = req.body;
-    const idUser = req.user.id; 
-    const activity = new Activity(id, category, date, idUser, start_time, end_time, repetition, description);
-    const result = await activityController.editActivity(activity);
-    if (!result) {
-      return res.status(404).json({ error: 'Activity not found' });
-    }
-    res.status(200).json(result);
+      const { id } = req.params;
+      const { editOption = 'single' } = req.body;
+      const activity = new Activity(
+          id,
+          req.body.category,
+          req.body.date,
+          req.user.id,
+          req.body.start_time,
+          req.body.end_time,
+          req.body.repetition,
+          req.body.description
+      );
+
+      const result = await activityController.editActivity(activity, editOption);
+      res.status(200).json(result);
   } catch (err) {
-    if (err.message === 'Database error') {
-      res.status(505).json({ error: err.message });
-    }else if (err.message === 'Activity not found') {
-      res.status(404).json({ error: err.message });
-    } 
-    else {
-      res.status(400).json({ error: err.message });
-    }
+      if (err.conflicts) {
+          res.status(409).json({
+              error: err.message,
+              conflicts: err.conflicts
+          });
+      } else if (err.message === 'Database error') {
+          res.status(505).json({ error: err.message });
+      } else if (err.message === 'Activity not found') {
+          res.status(404).json({ error: err.message });
+      } else {
+          res.status(400).json({ error: err.message });
+      }
+  }
+});
+
+
+app.delete('/api/activities/:id/repeated', isLoggedIn, [
+  check('id').isInt().withMessage('Activity ID must be an integer'),
+  check('deleteOption')
+      .isIn(['all', 'week', 'month', 'from-this'])
+      .withMessage('Delete option must be one of: all, week, month, from-this'),
+  check('fromDate')
+      .optional()
+      .isISO8601()
+      .withMessage('fromDate must be in YYYY-MM-DD format')
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+      return res.status(422).json({ errors: errors.array() });
+  }
+
+  try {
+      const { id } = req.params;
+      const { deleteOption = 'all', fromDate = null } = req.query;
+      
+      // Verifica che l'attività appartenga all'utente
+      const activity = await activityController.getActivityById(id);
+      if (!activity || activity.idUser !== req.user.id) {
+          return res.status(404).json({ error: 'Activity not found or not owned by user' });
+      }
+
+      const result = await activityController.deleteRepeatedActivities(id, deleteOption, fromDate);
+      res.status(200).json(result);
+  } catch (err) {
+      if (err.message === 'Database error') {
+          res.status(505).json({ error: err.message });
+      } else if (err.message === 'Activity not found') {
+          res.status(404).json({ error: err.message });
+      } else if (err.message === 'Cannot delete activities from past dates') {
+          res.status(400).json({ error: err.message });
+      } else {
+          res.status(400).json({ error: err.message });
+      }
   }
 });
 

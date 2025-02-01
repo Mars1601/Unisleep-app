@@ -1,0 +1,204 @@
+import React from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions,
+  TouchableWithoutFeedback,
+} from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import dayjs from 'dayjs';
+
+const ActivityDetailModal = ({ 
+  visible, 
+  activity, 
+  onClose, 
+  onEdit, 
+  onDelete 
+}) => {
+  if (!activity) return null;
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.modalOverlay}>
+          <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
+            <View style={styles.modalContent}>
+              {/* Header */}
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Activity Details</Text>
+                <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                  <MaterialIcons name="close" size={24} color="#636e72" />
+                </TouchableOpacity>
+              </View>
+
+              {/* Content */}
+              <ScrollView style={styles.detailsContainer}>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Description</Text>
+                  <Text style={styles.detailValue}>
+                    {activity.description || 'No description'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Category</Text>
+                  <View style={styles.categoryBadge}>
+                    <Text style={styles.categoryText}>{activity.category}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Date</Text>
+                  <Text style={styles.detailValue}>
+                    {dayjs(activity.startTime).format('DD MMMM YYYY')}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Time</Text>
+                  <Text style={styles.detailValue}>{activity.time}</Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Repetition</Text>
+                  <Text style={styles.detailValue}>
+                    {activity.repetition || 'No repetition'}
+                  </Text>
+                </View>
+              </ScrollView>
+
+              {/* Action Buttons */}
+              <View style={styles.actionButtons}>
+                <TouchableOpacity 
+                  style={[styles.actionButton, styles.editButton]} 
+                  onPress={() => onEdit(activity)}
+                >
+                  <MaterialIcons name="edit" size={20} color="#9900ee" />
+                  <Text style={[styles.actionButtonText, styles.editButtonText]}>
+                    Edit
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[styles.actionButton, styles.deleteButton]} 
+                  onPress={() => onDelete(activity.id)}
+                >
+                  <MaterialIcons name="delete" size={20} color="#dc3545" />
+                  <Text style={[styles.actionButtonText, styles.deleteButtonText]}>
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    width: Dimensions.get('window').width * 0.9,
+    maxHeight: Dimensions.get('window').height * 0.8,
+    padding: 28,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom:10,
+    marginBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  modalTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#2d3436',
+  },
+  closeButton: {
+    padding: 5,
+  },
+  detailsContainer: {
+    marginBottom: 20,
+  },
+  detailRow: {
+    marginBottom: 16,
+  },
+  detailLabel: {
+    fontSize: 14,
+    color: '#636e72',
+    marginBottom: 4,
+  },
+  detailValue: {
+    fontSize: 16,
+    color: '#2d3436',
+  },
+  categoryBadge: {
+    backgroundColor: '#f0f0f0',
+    borderRadius: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    alignSelf: 'flex-start',
+  },
+  categoryText: {
+    fontSize: 14,
+    color: '#636e72',
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 25,
+    borderWidth: 1,
+    flex: 0.48,
+  },
+  actionButtonText: {
+    fontSize: 16,
+    marginLeft: 8,
+  },
+  editButton: {
+    borderColor: '#9900ee',
+    backgroundColor: 'white',
+  },
+  deleteButton: {
+    borderColor: '#dc3545',
+    backgroundColor: 'white',
+  },
+  editButtonText: {
+    color: '#9900ee',
+  },
+  deleteButtonText: {
+    color: '#dc3545',
+  },
+});
+
+export default ActivityDetailModal;

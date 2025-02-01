@@ -50,25 +50,30 @@ Content-Type: application/json
 
 {
     "category": "lecture",
-    "date": "2025-01-04",
-    "start_time": "2025-01-04T08:00:00",
-    "end_time": "2025-01-04T14:00:00",
-    "repetition": "never",
+    "date": "2025-02-01",
+    "start_time": "2025-02-01T15:00:00",
+    "end_time": "2025-02-01T16:00:00",
+    "repetition": "weekly",
     "description": "lesson"
 }
 ###
+DELETE  http://localhost:3001/api/activities/314/repeated?deleteOption=all
 
-# Edit an existing activity
-PUT http://localhost:3001/api/activities/9
+####
+DELETE http://localhost:3001/api/activities/465/repeated?deleteOption=from-this&fromDate=2025-02-21
+
+
+### Edit an existing activity
+PUT http://localhost:3001/api/activities/566
 Content-Type: application/json
 
 {
-  "category": "sport",
-  "date": "2025-01-25",
-  "start_time": "2025-01-25T18:00:00",
-  "end_time": "2025-01-25T19:30:00",
-  "repetition": "mon",
-  "description": "Gym session"
+    "category": "sport",
+    "date": "2025-02-15",
+    "start_time": "2025-02-15T12:00:00",
+    "end_time": "2025-02-15T14:00:00",
+    "repetition": "weekly-mon-thu",
+    "editOption": "all"
 }
 ###
 
