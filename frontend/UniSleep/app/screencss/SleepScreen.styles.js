@@ -5,8 +5,9 @@ const styles = StyleSheet.create({
   dateText: { fontSize: 22, fontWeight: "bold", textAlign: "center", marginBottom: 15},
   item: { padding: 20, marginVertical: 8, backgroundColor: "#fff", borderRadius: 15 },
   suggested: { backgroundColor: "#e0e0e0" },
-  time: { fontSize: 20, fontWeight: "bold", marginBottom: 5 },
-  name: { fontSize: 15, color: "#333" },
+  time: { fontSize: 20, fontWeight: "bold", marginBottom: 3 },
+  name: { fontSize: 15, color: "#333"},
+  description: { fontSize: 16, color: "#333", marginBottom: 3, fontWeight: "800" },
   currentTimeLine: {
     position: "absolute",
     top:150,

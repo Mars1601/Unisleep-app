@@ -28,7 +28,7 @@ const RoutineScreen = () => {
     };
 
     fetchActivities();
-  }, []);
+  }, [activities]);
 
 
   useEffect(() => {
@@ -39,15 +39,14 @@ const RoutineScreen = () => {
   }, []);
 
   const getCurrentTimePosition = () => {
-    const sortedActivities = activities.sort((a, b) => a.start_time.localeCompare(b.start_time));
     const itemHeight = 98;
     
-    for (let i = 0; i < sortedActivities.length; i++) {
-      if (currentTime < moment(sortedActivities[i].start_time, "HH:mm:ss").format("HH:mm")) {
+    for (let i = 0; i < activities.length; i++) {
+      if (currentTime < moment(activities[i].start_time, "HH:mm:ss").format("HH:mm")) {
         return i * itemHeight;
       }
     }
-    return sortedActivities.length * itemHeight;
+    return activities.length * itemHeight;
   };
 
   const renderItem = ({ item }) => {
@@ -59,7 +58,10 @@ const RoutineScreen = () => {
         <Text style={styles.time}>
           {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
         </Text>
-        <Text style={styles.name}>{item.category.replace("_", " ")}</Text>
+        <Text style={styles.name}>{item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}{item.description && (
+            <Text style={styles.description}>: {item.description}</Text>
+          )}</Text>
+          
       </View>
     );
   };
@@ -76,7 +78,11 @@ const RoutineScreen = () => {
       {loading ? (
         <ActivityIndicator size="large" color="#0000ff" />
       ) : (
-        <ScrollView style={{ flex: 1 }}>
+        <ScrollView 
+          style={{ flex: 1 }}
+          onScroll =  {handleScroll}
+          scrollEventThrottle={16}
+          >
           <FlatList
             data={activities}
             keyExtractor={(item) => item.id.toString()}
