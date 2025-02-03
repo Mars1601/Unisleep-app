@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ActivityIndicator } from 'react-native';
 import * as Font from 'expo-font';
 import { NavigationContainer } from '@react-navigation/native';
-import BottomNavigation from './BottomNavigation';
+import BottomNavigation from './App';
 
 export default function Index() {
   const [fontsLoaded, setFontsLoaded] = useState(false);

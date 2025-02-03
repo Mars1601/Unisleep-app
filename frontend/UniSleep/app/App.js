@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -6,6 +6,7 @@ import { FontAwesome5 } from 'react-native-vector-icons';
 import CalendarScreen from './screens/CalendarScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import SleepScreen from './screens/SleepScreen';
+import API from './API.mjs';
 
 
 function HomeScreen() {
@@ -19,6 +20,23 @@ function HomeScreen() {
 const Tab = createBottomTabNavigator();
 
 export default function BottomNavigation() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  useEffect(() => {
+    const autoLogin = async () => {
+      try {
+        const user = await API.login("user1", "user1");
+        setIsAuthenticated(true);
+        const sessionData = await API.getCredentials();
+      } catch (error) {
+        console.error("Il login automatico è fallito:", error);
+        setIsAuthenticated(false);
+      }
+    };
+  
+    
+    autoLogin();
+  }, []);
+  
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({

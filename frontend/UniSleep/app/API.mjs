@@ -1,11 +1,60 @@
-const SERVER_URL = 'http://192.168.65.215:3001/api';
+const SERVER_URL = 'http://192.168.1.244:3001/api';
+
+const login = async (username, password) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/sessions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ "username": username, "password": password }),
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Login failed');
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to login: ${error.json}`);
+  }
+}
+
+const logout = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/sessions/current`, {
+      method: 'DELETE',
+      credentials: 'include'
+    });
+    if (!response.ok) throw new Error('Logout failed');
+    return true;
+  } catch (error) {
+    throw new Error(`Failed to logout: ${error.message}`);
+  }
+}
+
+const getCredentials = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/sessions/current`, {
+      method: 'GET',
+      credentials: 'include'
+    });
+    if (!response.ok) throw new Error('No user logged in');
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to get credential: ${error.message}`);
+  }
+}
 
 const fetchMonthActivities = async (startDate, endDate) => {
   try {
     const response = await fetch(
       `${SERVER_URL}/activities/range/${startDate}/${endDate}`
     );
-    if (!response.ok) throw new Error('Network response was not ok ${response.status}');
+    console.log(response.body);
+    if (!response.ok) throw new Error(`Network response was not ok ${response.status}`);
     return await response.json(); 
   } catch (error) {
     throw new Error(`Failed to fetch activities: ${error.message}`);
@@ -46,11 +95,116 @@ const addActivity = async (activityData) => {
   }
 };
 
+const createRoutine = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/routine`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to create routine');
+    }
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to create routine: ${error.message}`);
+  }
+}
+
+const getSuggestedActivityByDate = async (date) => {  
+  try {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/${date}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Network error: ${response.status} - ${errorText}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Failed to fetch suggested activities:", error);
+    throw error;
+  }
+};
+
+
+const editSuggestedActivity = async (id, activityData) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(activityData),
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to edit suggested activity');
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to edit suggested activity: ${error.message}`);
+  }
+}
+
+const deleteSuggestedActivity = async (id) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/${id}`, {
+      method: 'DELETE'
+    });
+    if (!response.ok) throw new Error('Delete failed');
+    return true;
+  } catch (error) {
+    throw new Error(`Failed to delete suggested activity: ${error.message}`);
+  }
+}
+
+const checkSuggestedActivity = async (id) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/${id}/check`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to check suggested activity');
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to check suggested activity: ${error.message}`);
+  }
+}
 
 const API = {
+  login,
+  logout,
+  getCredentials,
   fetchMonthActivities,
   deleteActivity,
   addActivity,
+  createRoutine,
+  getSuggestedActivityByDate,
+  editSuggestedActivity,
+  deleteSuggestedActivity,
+  checkSuggestedActivity
   // Aggiungi altre chiamate API qui
 };
 

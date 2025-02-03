@@ -199,7 +199,7 @@ app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
 
 app.get('/api/suggested-activities/:date', isLoggedIn, async (req, res) => {
   try {
-      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.user.id, req.params.date);
+      const activities = await suggestedActivityController.getSuggestedActivityByDate(req.params.date, req.user.id, );
       res.status(200).json(activities);
   } catch (err) {
     if(err.message === 'Date not specified.') {
