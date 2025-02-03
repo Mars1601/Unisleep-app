@@ -26,9 +26,8 @@ export default function BottomNavigation() {
       try {
         const user = await API.login("user1", "user1");
         setIsAuthenticated(true);
-        const sessionData = await API.getCredentials();
       } catch (error) {
-        console.error("Il login automatico è fallito:", error);
+        console.error("Login is failed:", error);
         setIsAuthenticated(false);
       }
     };

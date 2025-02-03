@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { act, useEffect, useState } from "react";
 import { View, Text, FlatList, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import moment from "moment";
 import styles from "../screencss/SleepScreen.styles";
 import API from "../API.mjs";
 
-const RoutineScreen = ({ route }) => {
+const RoutineScreen = () => {
   const [currentTime, setCurrentTime] = useState(moment().format("HH:mm"));
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,7 +15,9 @@ const RoutineScreen = ({ route }) => {
   useEffect(() => {
     const fetchActivities = async () => {
       try {
-        const data = await API.getSuggestedActivityByDate(todayDate);
+        const suggested_activities = await API.getSuggestedActivityByDate(todayDate);
+        const activities = await API.getActivityByDate(todayDate);
+        const data = [...suggested_activities, ...activities];
         const sortedActivities = data.sort((a, b) => a.start_time.localeCompare(b.start_time));
         setActivities(sortedActivities);
       } catch (error) {
@@ -27,6 +29,7 @@ const RoutineScreen = ({ route }) => {
 
     fetchActivities();
   }, []);
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -47,14 +50,19 @@ const RoutineScreen = ({ route }) => {
     return sortedActivities.length * itemHeight;
   };
 
-  const renderItem = ({ item }) => (
-    <View style={[styles.item, item.category === "suggested" && styles.suggested]}>
-      <Text style={styles.time}>
-        {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-      </Text>
-      <Text style={styles.name}>{item.category.replace("_", " ")}</Text>
-    </View>
-  );
+  const renderItem = ({ item }) => {
+    const suggestedCategories = ['sleeping_time', 'power_nap', 'relaxing_drink', 'energy_drink', 'coffee'];
+    const isSuggested = suggestedCategories.includes(item.category);
+  
+    return (
+      <View style={[styles.item, isSuggested ? styles.suggested : null]}>
+        <Text style={styles.time}>
+          {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+        </Text>
+        <Text style={styles.name}>{item.category.replace("_", " ")}</Text>
+      </View>
+    );
+  };
 
   const handleScroll = (event) => {
     const contentOffsetY = event.nativeEvent.contentOffset.y;
@@ -68,17 +76,16 @@ const RoutineScreen = ({ route }) => {
       {loading ? (
         <ActivityIndicator size="large" color="#0000ff" />
       ) : (
-        <ScrollView
-          style={{ flex: 1 }}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-        >
+        <ScrollView style={{ flex: 1 }}>
           <FlatList
             data={activities}
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderItem}
+            scrollEnabled={false}
+            nestedScrollEnabled={true} 
           />
         </ScrollView>
+
       )}
 
       <View style={[styles.currentTimeLine, { top: getCurrentTimePosition() - scrollY }]}/>

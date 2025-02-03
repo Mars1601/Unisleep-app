@@ -95,6 +95,24 @@ const addActivity = async (activityData) => {
   }
 };
 
+const getActivityByDate = async (date) => { 
+  try { 
+    const response = await fetch(`${SERVER_URL}/activities/date/${date}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include", 
+    });
+    if (!response.ok) throw new Error('Failed to fetch activities');
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to fetch activities: ${error.message}`);
+  }
+}
+    
+
+
 const createRoutine = async () => {
   try {
     const response = await fetch(`${SERVER_URL}/suggested-activities/routine`, {
@@ -198,6 +216,7 @@ const API = {
   logout,
   getCredentials,
   fetchMonthActivities,
+  getActivityByDate,
   deleteActivity,
   addActivity,
   createRoutine,
