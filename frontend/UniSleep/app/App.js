@@ -21,6 +21,8 @@ const Tab = createBottomTabNavigator();
 
 export default function BottomNavigation() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [refresh, setRefresh] = useState(false);
+
   useEffect(() => {
     const autoLogin = async () => {
       try {
@@ -75,8 +77,12 @@ export default function BottomNavigation() {
           },
         }} 
       />
-      <Tab.Screen name="Calendar" component={CalendarScreen} />
-      <Tab.Screen name="Sleep" component={SleepScreen} />
+      <Tab.Screen name="Calendar">
+        {(props) => <CalendarScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
+      </Tab.Screen>
+      <Tab.Screen name="Sleep">
+        {(props) => <SleepScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
+      </Tab.Screen>
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

@@ -57,7 +57,7 @@ const DateSection = ({ date = '' }) => (
   </View>
 );
 
-const AgendaScreen = () => {
+const AgendaScreen = ({ refresh, setRefresh }) => {
   const [items, setItems] = useState({});
   const [markedDates, setMarkedDates] = useState({});
   const [currentMonth, setCurrentMonth] = useState(dayjs().format('YYYY-MM'));
@@ -126,6 +126,11 @@ const AgendaScreen = () => {
     }
   }, [processActivities]);
 
+  //per routine
+  useEffect(() => {
+    loadMonthData(currentMonth);
+  }, [currentMonth, refresh]);
+
   const handleMonthChange = useCallback((month) => {
     const newMonth = dayjs(month.dateString).format('YYYY-MM');
     setCurrentMonth(newMonth);
@@ -135,6 +140,11 @@ const AgendaScreen = () => {
   const handleDateChange = useCallback((date) => {
     setSelectedDate(date);
   }, []);
+
+  //per routine
+  const refreshActivities = () => {
+    setRefresh(prev => !prev); 
+  };
 
   const renderNoActivityMessage = () => (
     <View style={styles.noActivityContainer}>
@@ -252,6 +262,8 @@ const AgendaScreen = () => {
         onSubmit={async (formData) => {
           try {
             await API.addActivity(formData);
+            // !!!ricarica attività nuove in routine
+            refreshActivities();
             setIsModalVisible(false);
             loadMonthData(currentMonth);
           } catch (err) {

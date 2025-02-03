@@ -4,7 +4,7 @@ import moment from "moment";
 import styles from "../screencss/SleepScreen.styles";
 import API from "../API.mjs";
 
-const RoutineScreen = () => {
+const RoutineScreen = ({ refresh, setRefresh }) => {
   const [currentTime, setCurrentTime] = useState(moment().format("HH:mm"));
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +28,7 @@ const RoutineScreen = () => {
     };
 
     fetchActivities();
-  }, [activities]);
+  }, [refresh]);
 
 
   useEffect(() => {
@@ -39,21 +39,60 @@ const RoutineScreen = () => {
   }, []);
 
   const getCurrentTimePosition = () => {
-    const itemHeight = 98;
+    const itemHeight = 85; 
+    const padding = 20;
+
+    
+    if (activities.length === 0) return 0;
+  
+    let lastPassedActivityIndex = -1;
+    let nextActivityIndex = -1;
+    let currentActivityIndex = -1;
     
     for (let i = 0; i < activities.length; i++) {
-      if (currentTime < moment(activities[i].start_time, "HH:mm:ss").format("HH:mm")) {
-        return i * itemHeight;
+      const activityStartTime = moment(activities[i].start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
+      const activityEndTime = moment(activities[i].end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
+      const date=moment(activities[i].end_time, "YYYY-MM-DD").format("YYYY-MM-DD");
+  
+      if (currentTime >= activityStartTime && currentTime < activityEndTime && date === todayDate) {
+        currentActivityIndex = i;
+      }
+
+      if (currentTime >= activityEndTime && date === todayDate) {
+        lastPassedActivityIndex = i;
+      } 
+  
+      else if (currentTime < activityStartTime && date === todayDate) {
+        nextActivityIndex = i; 
       }
     }
-    return activities.length * itemHeight;
+    // put the line at the same height of the current item
+    if (currentActivityIndex !== -1) {
+      return (currentActivityIndex+1) * itemHeight + padding * (currentActivityIndex-1.75); 
+    }
+    //put the line after the last activity 
+    if (nextActivityIndex !== -1) {
+      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex + 0.5);
+    }
+  
+    // da sistemare, caso nessuna attività
+    if (lastPassedActivityIndex !== -1) {
+      return (lastPassedActivityIndex) * itemHeight + padding * (lastPassedActivityIndex-1); 
+    }
+  
+    return 0;
   };
+  
 
   const renderItem = ({ item }) => {
+    const isCurrent = currentTime >= moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") &&
+                    currentTime < moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
     const suggestedCategories = ['sleeping_time', 'power_nap', 'relaxing_drink', 'energy_drink', 'coffee'];
     const isSuggested = suggestedCategories.includes(item.category);
   
     return (
+      <View>
+      {isCurrent && <View style={styles.currentTimeLine} />}
       <View style={[styles.item, isSuggested ? styles.suggested : null]}>
         <Text style={styles.time}>
           {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
@@ -62,6 +101,7 @@ const RoutineScreen = () => {
             <Text style={styles.description}>: {item.description}</Text>
           )}</Text>
           
+      </View>
       </View>
     );
   };
@@ -94,7 +134,7 @@ const RoutineScreen = () => {
 
       )}
 
-      <View style={[styles.currentTimeLine, { top: getCurrentTimePosition() - scrollY }]}/>
+      <View style={[styles.currentTimeLine, { top: getCurrentTimePosition() - scrollY}]}/>
     </View>
   );
 };
