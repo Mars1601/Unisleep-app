@@ -53,7 +53,7 @@ Content-Type: application/json
     "date": "2025-02-01",
     "start_time": "2025-02-01T15:00:00",
     "end_time": "2025-02-01T16:00:00",
-    "repetition": "weekly",
+    "repetition": "every-two-week-thu",
     "description": "lesson"
 }
 ###
@@ -64,16 +64,16 @@ DELETE http://localhost:3001/api/activities/465/repeated?deleteOption=from-this&
 
 
 ### Edit an existing activity
-PUT http://localhost:3001/api/activities/566
+PUT http://localhost:3001/api/activities/671
 Content-Type: application/json
 
-{
+{   "description": "Study",
     "category": "sport",
-    "date": "2025-02-15",
-    "start_time": "2025-02-15T12:00:00",
-    "end_time": "2025-02-15T14:00:00",
-    "repetition": "weekly-mon-thu",
-    "editOption": "all"
+    "date": "2025-02-04",
+    "start_time": "2025-02-04T12:00:00",
+    "end_time": "2025-02-04T14:00:00",
+    "repetition": "daily",
+    "editOption": "single"
 }
 ###
 
@@ -82,7 +82,7 @@ DELETE http://localhost:3001/api/activities/4
 ###
 
 # Get activities by date
-GET http://localhost:3001/api/activities/date/2025-02-03
+GET http://localhost:3001/api/activities/date/2025-02-07
 ###
 
 # Get activity by ID

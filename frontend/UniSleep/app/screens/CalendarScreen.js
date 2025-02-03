@@ -20,6 +20,7 @@ import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import API from '../API.mjs';
 import AddActivityModal from '../component/AddActivityModal';
 import ActivityDetailModal from '../component/ActivityDetailModal';
+
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
@@ -28,12 +29,11 @@ const ActivityItem = React.memo(({ item = {}, onActivityPress = () => {} }) => (
     style={styles.activityItem}
     onPress={() => onActivityPress(item)}
   >
-    
     <View style={styles.activityContent}>
-      <Text style={styles.title}>{item.description===null ? 'Activity' : item.description}</Text>
+      <Text style={styles.title}>{item.description === null ? 'Activity' : item.description}</Text>
       <View style={styles.timeContainer}>
-      <Text style={styles.timeRange}>{item.time}</Text>
-    </View>
+        <Text style={styles.timeRange}>{item.time}</Text>
+      </View>
       <View style={styles.categoryContainer}>
         <Text style={styles.categoryText}>{item.category}</Text>
       </View>
@@ -67,6 +67,10 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+  
+  // Add FlatList ref
+  const flatListRef = React.useRef(null);
+
   useEffect(() => {
     if (error) {
       const timer = setTimeout(() => {
@@ -95,17 +99,20 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
         description: activity.description,
         time: `${dayjs(activity.start_time).format('HH:mm')}-${dayjs(activity.end_time).format('HH:mm')}`,
         startTime: dayjs(activity.start_time),
-        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),//todo da capire
+        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
         repetition: activity.repetition
       });
     });
 
-    // Sort activities by start time for each date
     Object.keys(processedItems).forEach(date => {
       processedItems[date].sort((a, b) => a.startTime.diff(b.startTime));
     });
 
-    setMarkedDates(prev => ({ ...prev, ...marks }));
+    setMarkedDates(marks);
+    // Scroll to top when marked dates change
+    if (flatListRef.current) {
+      flatListRef.current.scrollToOffset({ offset: 0, animated: true });
+    }
     return processedItems;
   }, []);
 
@@ -116,8 +123,14 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
       const endDate = dayjs(month).endOf('month').format('YYYY-MM-DD');
 
       const activitiesData = await API.fetchMonthActivities(startDate, endDate);
-      const newItems = processActivities(activitiesData);
+      
+      if (activitiesData.length === 0) {
+        setItems({});
+        setMarkedDates({});
+        return;
+      }
 
+      const newItems = processActivities(activitiesData);
       setItems(newItems);
     } catch (err) {
       setError(err.message);
@@ -139,6 +152,10 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
 
   const handleDateChange = useCallback((date) => {
     setSelectedDate(date);
+    // Scroll to top when date changes
+    if (flatListRef.current) {
+      flatListRef.current.scrollToOffset({ offset: 0, animated: true });
+    }
   }, []);
 
   //per routine
@@ -157,22 +174,36 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
     setSelectedActivity(activity);
     setIsDetailModalVisible(true);
   }, []);
-  
-  const handleEditActivity = useCallback((activity) => {
-    setIsDetailModalVisible(false);
-    // TODO: Implementare la logica di modifica
-    console.log('Edit activity:', activity);
-  }, []);
+
+  const handleEditActivity = useCallback(async (updatedActivity) => {
+    try {
+      await API.editActivity(updatedActivity);
+      setIsDetailModalVisible(false); // Chiudi il modal dei dettagli
+      await loadMonthData(currentMonth); // Ricarica i dati
+    } catch (err) {
+      setError(err.message);
+    }
+  }, [currentMonth, loadMonthData]);
 
   const handleDeleteActivity = useCallback(async (id) => {
     setIsDetailModalVisible(false);
     try {
       await API.deleteActivity(id);
-      loadMonthData(currentMonth);
+      
+      await loadMonthData(currentMonth);
+      
+      const selectedDateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+      if (!items[selectedDateStr] || items[selectedDateStr].length === 0) {
+        setMarkedDates(prev => {
+          const newMarkedDates = { ...prev };
+          delete newMarkedDates[selectedDateStr];
+          return newMarkedDates;
+        });
+      }
     } catch (err) {
       setError(err.message);
     }
-  }, [currentMonth, loadMonthData]);
+  }, [currentMonth, loadMonthData, selectedDate, items]);
 
   const getCurrentMonthItems = useCallback(() => {
     const hasActivities = Object.values(items).some(arr => arr.length > 0);
@@ -242,6 +273,7 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
         />
 
         <FlatList
+          ref={flatListRef}
           data={getCurrentMonthItems()}
           renderItem={renderItem}
           keyExtractor={(item) => item.date}
@@ -249,13 +281,15 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
           ListEmptyComponent={renderNoActivityMessage}
         />
       </CalendarProvider>
+
       <ActivityDetailModal
-      visible={isDetailModalVisible}
-      activity={selectedActivity}
-      onClose={() => setIsDetailModalVisible(false)}
-      onEdit={handleEditActivity}
-      onDelete={handleDeleteActivity}
-    />
+        visible={isDetailModalVisible}
+        activity={selectedActivity}
+        onClose={() => setIsDetailModalVisible(false)}
+        onEdit={handleEditActivity}
+        onDelete={handleDeleteActivity}
+      />
+
       <AddActivityModal
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
@@ -267,6 +301,7 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
             setIsModalVisible(false);
             loadMonthData(currentMonth);
           } catch (err) {
+            console.log('sto qua gay')
             throw err;
           }
         }}
@@ -335,8 +370,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   timeContainer: {
-    marginLeft:1,
-    marginBottom:4,
+    marginLeft: 1,
+    marginBottom: 4,
     minWidth: 80,
   },
   timeRange: {

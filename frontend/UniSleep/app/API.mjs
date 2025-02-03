@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://172.20.10.2:3001/api';
+const SERVER_URL = 'http://192.168.136.215:3001/api';
 
 const login = async (username, password) => {
   try {
@@ -86,6 +86,7 @@ const addActivity = async (activityData) => {
     
     if (!response.ok) {
       const errorData = await response.json();
+      console.log(errorData);
       throw new Error(errorData.error || 'Failed to add activity');
     }
     
@@ -111,7 +112,28 @@ const getActivityByDate = async (date) => {
   }
 }
     
+//edit Activity
+const editActivity= async (activity) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/activities/${activity.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(activity),
+      credentials: 'include'
+    });
 
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to update activity');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
 
 const createRoutine = async () => {
   try {
@@ -223,7 +245,8 @@ const API = {
   getSuggestedActivityByDate,
   editSuggestedActivity,
   deleteSuggestedActivity,
-  checkSuggestedActivity
+  checkSuggestedActivity,
+  editActivity,
   // Aggiungi altre chiamate API qui
 };
 

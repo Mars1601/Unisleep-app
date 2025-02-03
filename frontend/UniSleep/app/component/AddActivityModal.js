@@ -12,7 +12,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
-import CustomAlert from './CustomAlert'
+import CustomAlert from './CustomAlert';
 
 const categoryOptions = ['study', 'sport', 'lecture', 'meal', 'leisure', 'other'];
 
@@ -21,8 +21,19 @@ const repetitionOptions = {
   'Daily': 'daily',
   'Weekly': 'weekly',
   'Every Two Weeks': 'every-two-week',
-  'Monthly': 'monthly'
+  'Monthly': 'monthly',
+  'Custom': 'custom'
 };
+
+const daysOfWeek = [
+  { label: 'Monday', value: 'mon' },
+  { label: 'Tuesday', value: 'tue' },
+  { label: 'Wednesday', value: 'wed' },
+  { label: 'Thursday', value: 'thu' },
+  { label: 'Friday', value: 'fri' },
+  { label: 'Saturday', value: 'sat' },
+  { label: 'Sunday', value: 'sun' }
+];
 
 const AddActivityModal = ({ visible, onClose, onSubmit }) => {
   const [form, setForm] = useState({
@@ -32,6 +43,8 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
     start_time: new Date(),
     end_time: new Date(),
     repetition: 'Never',
+    customFrequency: 'weekly',
+    selectedDays: [],
   });
 
   const [formErrors, setFormErrors] = useState({
@@ -49,8 +62,43 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
   const [showEndTimePicker, setShowEndTimePicker] = useState(false);
   const [showRepetitionPicker, setShowRepetitionPicker] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [showCustomRepetitionPicker, setShowCustomRepetitionPicker] = useState(false);
   const [dateType, setDateType] = useState('');
   const [charCount, setCharCount] = useState(0);
+
+  useEffect(() => {
+    if (visible) {
+      setForm({
+        description: '',
+        category: 'study',
+        date: new Date(),
+        start_time: new Date(),
+        end_time: new Date(),
+        repetition: 'Never',
+        customFrequency: 'weekly',
+        selectedDays: [],
+      });
+      setCharCount(0);
+      setFormErrors({
+        category: false,
+        date: false,
+        start_time: false,
+        end_time: false
+      });
+    }
+  }, [visible]);
+
+
+
+  useEffect(() => {
+    if (form.repetition === 'Custom') {
+      const dayOfWeek = dayjs(form.date).format('ddd').toLowerCase();
+      setForm(prev => ({
+        ...prev,
+        selectedDays: [dayOfWeek]
+      }));
+    }
+  }, [form.date, form.repetition]);
 
   const showAlert = (message, type = 'error') => {
     setAlertMessage(message);
@@ -70,7 +118,11 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       end_time: !form.end_time
     };
 
-    // Check if the selected date is in the past
+    if (form.repetition === 'Custom' && form.selectedDays.length === 0) {
+      showAlert('Please select at least one day for custom repetition');
+      return;
+    }
+
     const selectedDate = dayjs(form.date).startOf('day');
     const currentDate = dayjs().startOf('day');
     
@@ -81,7 +133,6 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       return;
     }
 
-    // Check if start time and end time have at least 1 minute difference
     const startTime = dayjs(form.start_time);
     const endTime = dayjs(form.end_time);
     const minutesDiff = endTime.diff(startTime, 'minute');
@@ -94,7 +145,6 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       return;
     }
 
-    // Check if end time is after start time
     if (endTime.isBefore(startTime)) {
       newErrors.end_time = true;
       newErrors.start_time = true;
@@ -103,11 +153,11 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       return;
     }
 
-    // Check for any missing fields
-    if (Object.values(newErrors).some(error => error)) {
-      setFormErrors(newErrors);
-      showAlert('Please fill in all required fields');
-      return;
+    let finalRepetition = form.repetition;
+    if (form.repetition === 'Custom') {
+      finalRepetition = `${form.customFrequency}-${form.selectedDays.sort().join('-')}`;
+    } else {
+      finalRepetition = repetitionOptions[form.repetition];
     }
 
     const formattedData = {
@@ -116,18 +166,27 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       date: dayjs(form.date).format('YYYY-MM-DD'),
       start_time: `${dayjs(form.date).format('YYYY-MM-DD')}T${dayjs(form.start_time).format('HH:mm:ss')}`,
       end_time: `${dayjs(form.date).format('YYYY-MM-DD')}T${dayjs(form.end_time).format('HH:mm:ss')}`,
-      repetition: repetitionOptions[form.repetition]
+      repetition: finalRepetition
     };
 
     try {
       await onSubmit(formattedData);
     } catch (error) {
       if (error.message.includes('conflicts with existing activities')) {
+        newErrors.end_time = true;
+        newErrors.start_time = true;
+        setFormErrors(newErrors);
         showAlert('This time slot conflicts with an existing activity');
       } else if (error.message.includes('Cannot add activities for past dates')) {
+        newErrors.date = true;
+        setFormErrors(newErrors);
         showAlert('Cannot add activities for past dates');
-      } else {
-        showAlert('Error creating activity. Please try again.');
+      } else if (error.message.includes('Cannot add activities with start time before current')) {
+        newErrors.start_time = true;
+        setFormErrors(newErrors);
+        showAlert('Cannot add activities for past times');
+      }else {
+        showAlert(`Error creating activity. Please try again.`);
       }
     }
   };
@@ -140,7 +199,14 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
     if (selectedDate) {
       switch (dateType) {
         case 'date':
-          setForm(prev => ({ ...prev, date: selectedDate }));
+          setForm(prev => {
+            const newForm = { ...prev, date: selectedDate };
+            if (prev.repetition === 'Custom') {
+              const dayOfWeek = dayjs(selectedDate).format('ddd').toLowerCase();
+              newForm.selectedDays = [dayOfWeek];
+            }
+            return newForm;
+          });
           setFormErrors(prev => ({ ...prev, date: false }));
           break;
         case 'start_time':
@@ -177,7 +243,6 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       transparent={false}
     >
       <ScrollView style={styles.container} stickyHeaderIndices={[1]}>
-        
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <MaterialIcons name="close" size={39} color="#000" />
@@ -204,9 +269,6 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
               onChangeText={(text) => {
                 setForm(prev => ({ ...prev, description: text }));
                 setCharCount(text.length);
-                if (text.trim() !== '') {
-                  setFormErrors(prev => ({ ...prev, description: false }));
-                }
               }}
               multiline
               maxLength={225}
@@ -303,7 +365,10 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
             style={styles.inputField}
             onPress={() => setShowRepetitionPicker(true)}
           >
-            <Text>{form.repetition}</Text>
+            <Text>{form.repetition === 'Custom' 
+              ? `Custom (${form.customFrequency === 'weekly' ? 'Weekly' : 'Every Two Weeks'})` 
+              : form.repetition}
+            </Text>
             <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
           </TouchableOpacity>
 
@@ -325,8 +390,24 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
                       key={option}
                       style={styles.radioOption}
                       onPress={() => {
-                        setForm(prev => ({ ...prev, repetition: option }));
+                        if (option === 'Custom') {
+                          const dayOfWeek = dayjs(form.date).format('ddd').toLowerCase();
+                          setForm(prev => ({
+                            ...prev,
+                            repetition: option,
+                            selectedDays: [dayOfWeek]
+                          }));
+                        } else {
+                          setForm(prev => ({
+                            ...prev,
+                            repetition: option,
+                            selectedDays: []
+                          }));
+                        }
                         setShowRepetitionPicker(false);
+                        if (option === 'Custom') {
+                          setShowCustomRepetitionPicker(true);
+                        }
                       }}
                     >
                       <View style={styles.radioCircle}>
@@ -339,6 +420,115 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
               </TouchableOpacity>
             </Modal>
           )}
+
+          {form.repetition === 'Custom' && (
+            <TouchableOpacity 
+              style={styles.customRepetitionButton}
+              onPress={() => setShowCustomRepetitionPicker(true)}
+            >
+              <Text style={styles.customRepetitionButtonText}>
+                Configure Custom Repetition ({form.selectedDays.length} days selected)
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          <Modal
+            visible={showCustomRepetitionPicker}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={() => setShowCustomRepetitionPicker(false)}
+          >
+            <TouchableOpacity
+              style={styles.modalOverlay}
+              activeOpacity={1}
+              onPress={(e) => {
+                if (e.target === e.currentTarget) {
+                  setShowCustomRepetitionPicker(false);
+                }
+              }}
+            >
+              <View style={styles.customModalContent} onStartShouldSetResponder={() => true}>
+                <Text style={styles.modalTitle}>Custom Repetition</Text>
+                
+                <View style={styles.frequencySection}>
+                  <Text style={styles.sectionTitle}>Frequency</Text>
+                  <View style={styles.frequencyOptions}>
+                    <TouchableOpacity
+                      style={[
+                        styles.frequencyOption,
+                        form.customFrequency === 'weekly' && styles.frequencyOptionSelected
+                      ]}
+                      onPress={() => setForm(prev => ({ ...prev, customFrequency: 'weekly' }))}
+                    >
+                      <Text style={[
+                        styles.frequencyText,
+                        form.customFrequency === 'weekly' && styles.frequencyTextSelected
+                      ]}>Weekly</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.frequencyOption,
+                        form.customFrequency === 'every-two-week' && styles.frequencyOptionSelected
+                      ]}
+                      onPress={() => setForm(prev => ({ ...prev, customFrequency: 'every-two-week' }))}
+                    >
+                      <Text style={[
+                        styles.frequencyText,
+                        form.customFrequency === 'every-two-week' && styles.frequencyTextSelected
+                      ]}>Every Two Weeks</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                <View style={styles.daysSection}>
+                  <Text style={styles.sectionTitle}>Select Days</Text>
+                  <View style={styles.daysContainer}>
+                    {daysOfWeek.map((day) => {
+                      const isSelected = form.selectedDays.includes(day.value);
+                      const isInitialDay = dayjs(form.date).format('ddd').toLowerCase() === day.value;
+                      const isDisabled = isInitialDay;
+
+                      return (
+                        <TouchableOpacity
+                          key={day.value}
+                          style={[
+                            styles.dayCircle,
+                            isSelected && styles.dayCircleSelected,
+                            isDisabled && styles.dayCircleSelected
+                          ]}
+                          onPress={() => {
+                            if (!isDisabled && !isInitialDay) {
+                              setForm(prev => ({
+                                ...prev,
+                                selectedDays: isSelected
+                                  ? prev.selectedDays.filter(d => d !== day.value)
+                                  : [...prev.selectedDays, day.value]
+                              }));
+                            }
+                          }}
+                          disabled={isDisabled}
+                        >
+                          <Text style={[
+                            styles.dayText,
+                            (isSelected || isDisabled) && styles.dayTextSelected
+                          ]}>
+                            {day.value.toUpperCase()}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.doneButton}
+                  onPress={() => setShowCustomRepetitionPicker(false)}
+                >
+                  <Text style={styles.doneButtonText}>Done</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </Modal>
         </View>
 
         {(showDatePicker || showStartTimePicker || showEndTimePicker) && (
@@ -433,17 +623,6 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     padding: 7,
     margin: 20,
-    marginTop: 60,
-    marginBottom: 20,
-    alignItems: 'center',
-  },
-  saveButton: {
-    backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#ddd',
-    borderRadius: 25,
-    padding: 7,
-    margin: 10,
     marginBottom: 20,
     alignItems: 'center',
   },
@@ -464,6 +643,31 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     paddingHorizontal: 30,
     width: '80%',
+  },
+  customModalContent: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    paddingTop: 20,
+    paddingHorizontal: 29,
+    paddingVertical: 22,
+    width: '95%',
+    maxHeight: '80%',
+  },
+  doneButton: {
+    backgroundColor: '#007AFF',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 20,
+    marginHorizontal: -30,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 20,
+    textAlign: 'center',
   },
   radioOption: {
     flexDirection: 'row',
@@ -488,6 +692,94 @@ const styles = StyleSheet.create({
   },
   radioText: {
     fontSize: 16,
+  },
+  frequencySection: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    marginBottom: 10,
+  },
+  frequencyOptions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  frequencyOption: {
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    flex: 1,
+    marginHorizontal: 5,
+  },
+  frequencyOptionSelected: {
+    backgroundColor: '#007AFF',
+    borderColor: '#007AFF',
+  },
+  frequencyText: {
+    textAlign: 'center',
+    color: '#000',
+  },
+  frequencyTextSelected: {
+    color: '#fff',
+  },
+  daysSection: {
+    marginBottom: 20,
+  },
+  daysContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 3,
+  },
+  dayCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 2,
+    marginVertical: 5,
+  },
+  dayCircleSelected: {
+    backgroundColor: '#007AFF',
+    borderColor: '#007AFF',
+  },
+  dayText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#000',
+  },
+  dayTextSelected: {
+    color: '#fff',
+  },
+  customRepetitionButton: {
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+    marginHorizontal: 20,
+    marginTop: 10,
+    marginBottom: 15,
+  },
+  customRepetitionButtonText: {
+    color: '#007AFF',
+    textAlign: 'center',
+    fontSize: 16,
+  },
+  doneButton: {
+    backgroundColor: '#007AFF',
+    padding: 10,
+    borderRadius: 30,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  doneButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '500',
   },
 });
 

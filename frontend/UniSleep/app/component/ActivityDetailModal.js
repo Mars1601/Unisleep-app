@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   View,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
+import EditActivityModal from './EditActivityModal'
 
 const ActivityDetailModal = ({ 
   visible, 
@@ -19,9 +20,29 @@ const ActivityDetailModal = ({
   onEdit, 
   onDelete 
 }) => {
+
+  const [editModalVisible, setEditModalVisible] = useState(false);
+
+  const handleEditPress = () => {
+    setEditModalVisible(true);
+  };
+
+  const handleEditSubmit = async (updatedActivity) => {
+    try {
+      await onEdit(updatedActivity);
+      setEditModalVisible(false);
+      onClose();
+    } catch (error) {
+      console.error('Error updating activity:', error);
+    }
+  };
+
+
+  
   if (!activity) return null;
 
   return (
+    <>
     <Modal
       visible={visible}
       transparent
@@ -80,7 +101,7 @@ const ActivityDetailModal = ({
               <View style={styles.actionButtons}>
                 <TouchableOpacity 
                   style={[styles.actionButton, styles.editButton]} 
-                  onPress={() => onEdit(activity)}
+                  onPress={handleEditPress} 
                 >
                   <MaterialIcons name="edit" size={20} color="#9900ee" />
                   <Text style={[styles.actionButtonText, styles.editButtonText]}>
@@ -103,6 +124,15 @@ const ActivityDetailModal = ({
         </View>
       </TouchableWithoutFeedback>
     </Modal>
+    {activity && (
+    <EditActivityModal
+      visible={editModalVisible}
+      activity={activity}
+      onClose={() => setEditModalVisible(false)}
+      onSubmit={handleEditSubmit}  // Cambia questa riga da onEdit a handleEditSubmit
+    />
+    )}
+    </>
   );
 };
 

@@ -1,6 +1,6 @@
 import db from '../db.mjs';
 import Activity from '../components/activity.mjs';
-
+import dayjs from 'dayjs';
 
 export default function ActivityDao(){
 
@@ -116,16 +116,44 @@ export default function ActivityDao(){
         });
     };
 
-    this.getRelatedActivities = (userId, pattern, fromDate, toDate) => {
+    this.getRelatedActivities = (userId, pattern, fromDate, toDate, originalActivity) => {
         return new Promise((resolve, reject) => {
             let sql = `
                 SELECT * FROM activities 
                 WHERE iduser = ? 
                 AND date >= ? 
-                AND date <= ?`;
-
-            const params = [userId, fromDate, toDate];
-
+                AND date <= ?
+                AND description = ?
+                AND category = ?`;
+    
+            // Extract time components for comparison
+            const originalStartTime = dayjs(originalActivity.start_time);
+            const startHour = originalStartTime.hour();
+            const startMinute = originalStartTime.minute();
+            
+            const originalEndTime = dayjs(originalActivity.end_time);
+            const endHour = originalEndTime.hour();
+            const endMinute = originalEndTime.minute();
+    
+            // Add time-based filters using strftime
+            sql += ` AND strftime('%H', start_time) = ?
+                    AND strftime('%M', start_time) = ?
+                    AND strftime('%H', end_time) = ?
+                    AND strftime('%M', end_time) = ?`;
+    
+            const params = [
+                userId, 
+                fromDate, 
+                toDate,
+                originalActivity.description,
+                originalActivity.category,
+                startHour.toString().padStart(2, '0'),
+                startMinute.toString().padStart(2, '0'),
+                endHour.toString().padStart(2, '0'),
+                endMinute.toString().padStart(2, '0')
+            ];
+    
+            // Add repetition pattern check
             if (pattern.days.length > 0) {
                 sql += ` AND repetition LIKE ?`;
                 params.push(`${pattern.frequency}-%`);
@@ -133,12 +161,12 @@ export default function ActivityDao(){
                 sql += ` AND repetition = ?`;
                 params.push(pattern.frequency);
             }
-
+    
             db.all(sql, params, (err, rows) => {
                 if (err) {
                     reject(err);
                 }
-
+    
                 const activities = rows.map(row => new Activity(
                     row.id,
                     row.category,
@@ -153,7 +181,6 @@ export default function ActivityDao(){
             });
         });
     };
-
 
 
 };

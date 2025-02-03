@@ -305,24 +305,23 @@ const weeklyOptions = ['weekly', 'every-two-week'];
 
 // Funzione di validazione per il formato della ripetizione
 const validateRepetition = (value) => {
-    // Controlla i formati base
-    if (repetitionOptions.includes(value)) return true;
+  // Controlla i formati base
+  if (repetitionOptions.includes(value)) return true;
 
-    // Controlla i formati settimanali
-    const parts = value.split('-');
-    const frequency = parts[0];
-    
-    // Solo weekly e every-two-week possono avere giorni specificati
-    if (!weeklyOptions.includes(frequency)) return false;
-    
-    // Se è weekly o every-two-week senza giorni specificati
-    if (parts.length === 1) return true;
-    
-    // Verifica i giorni della settimana
-    const days = parts.slice(1);
-    return days.every(day => validDays.includes(day));
+  // Speciaal check for every-two-week as base value
+  if (weeklyOptions.includes(value)) return true;
+
+  // Handle formats with days
+  const days = value.split('-');
+  
+  // Remove potential days and check if the base frequency is valid
+  const baseFrequency = days.filter(part => !validDays.includes(part)).join('-');
+  if (!weeklyOptions.includes(baseFrequency)) return false;
+  
+  // Check if remaining parts are valid days
+  const selectedDays = days.filter(part => validDays.includes(part));
+  return selectedDays.length > 0 && selectedDays.every(day => validDays.includes(day));
 };
-
 
 
 //add activity
@@ -361,7 +360,7 @@ app.post('/api/activities', [
 });
 
 //edit activity
-app.put('/api/activities/:id', isLoggedIn, [
+app.put('/api/activities/:id', [
   check('id').isInt().withMessage('Activity ID must be an integer'),
   check('category').isIn(categoryOptions).withMessage(`Category must be one of: ${categoryOptions.join(', ')}`),
   check('date').isISO8601().withMessage('Date must be in ISO8601 format'),
@@ -371,8 +370,8 @@ app.put('/api/activities/:id', isLoggedIn, [
       .withMessage('Invalid repetition format. Must be one of: never, daily, monthly, weekly, every-two-week, or include specific days (e.g., weekly-mon-thu)'),
   check('editOption')
       .optional()
-      .isIn(['single', 'all'])
-      .withMessage('Edit option must be either "single" or "all"'),
+      .isIn(['single', 'all', 'from-this'])
+      .withMessage('Edit option must be one of: "single", "all", or "from-this"'),
   check('description').optional().isString().withMessage('Description must be a string')
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -387,7 +386,7 @@ app.put('/api/activities/:id', isLoggedIn, [
           id,
           req.body.category,
           req.body.date,
-          req.user.id,
+          '1', // idUser
           req.body.start_time,
           req.body.end_time,
           req.body.repetition,
@@ -454,7 +453,7 @@ app.delete('/api/activities/:id/repeated', isLoggedIn, [
 });
 
 //delete activity
-app.delete('/api/activities/:id', isLoggedIn, [
+app.delete('/api/activities/:id', [
   check('id').isInt().withMessage('Activity ID must be an integer')
 ], async (req, res) => {
   const errors = validationResult(req);
