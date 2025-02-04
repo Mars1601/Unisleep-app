@@ -25,16 +25,6 @@ const repetitionOptions = {
   'Custom': 'custom'
 };
 
-const daysOfWeek = [
-  { label: 'Monday', value: 'mon' },
-  { label: 'Tuesday', value: 'tue' },
-  { label: 'Wednesday', value: 'wed' },
-  { label: 'Thursday', value: 'thu' },
-  { label: 'Friday', value: 'fri' },
-  { label: 'Saturday', value: 'sat' },
-  { label: 'Sunday', value: 'sun' }
-];
-
 const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
   const [form, setForm] = useState({
     description: '',
@@ -65,15 +55,14 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
   const [dateType, setDateType] = useState('');
   const [charCount, setCharCount] = useState(0);
 
+  // Al montare del modal, se c'è un'attività, popoliamo il form
   useEffect(() => {
     if (visible && activity) {
-      console.log('Activity received:', activity); // Per debug
-  
-      // Parse the repetition pattern
       let repetitionValue = 'Never';
       let customFreq = 'weekly';
       let selectedDays = [];
-  
+
+      // Se activity.repetition non è 'never', analizziamo l'eventuale pattern
       if (activity.repetition !== 'never') {
         const parts = activity.repetition.split('-');
         if (parts.length > 1) {
@@ -81,26 +70,27 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
           customFreq = parts[0];
           selectedDays = parts.slice(1);
         } else {
+          // Trova la chiave di repetitionOptions che combacia col valore di activity.repetition
           repetitionValue = Object.keys(repetitionOptions).find(
-            key => repetitionOptions[key] === activity.repetition
+            (key) => repetitionOptions[key] === activity.repetition
           );
         }
       }
-  
-      // Parse time from the activity.time string (format: "HH:mm-HH:mm")
+
+      // Parso l'orario dal campo activity.time (HH:mm-HH:mm)
       const [startTimeStr, endTimeStr] = activity.time.split('-');
       const baseDate = dayjs(activity.startTime || new Date()).startOf('day');
-      
+
       const startTime = baseDate
         .hour(parseInt(startTimeStr.split(':')[0]))
         .minute(parseInt(startTimeStr.split(':')[1]))
         .toDate();
-      
+
       const endTime = baseDate
         .hour(parseInt(endTimeStr.split(':')[0]))
         .minute(parseInt(endTimeStr.split(':')[1]))
         .toDate();
-  
+
       setForm({
         description: activity.description || '',
         category: activity.category,
@@ -109,13 +99,15 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
         end_time: endTime,
         repetition: repetitionValue,
         customFrequency: customFreq,
-        selectedDays: selectedDays,
+        selectedDays,
         editOption: 'single'
       });
+
       setCharCount(activity.description?.length || 0);
     }
   }, [visible, activity]);
 
+  // Alert per messaggi d'errore / successo
   const showAlert = (message, type = 'error') => {
     setAlertMessage(message);
     setAlertType(type);
@@ -126,6 +118,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
     }, 3000);
   };
 
+  // Quando l'utente clicca su 'Save Changes'
   const handleSubmit = async () => {
     const newErrors = {
       category: !form.category,
@@ -133,46 +126,49 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
       start_time: !form.start_time,
       end_time: !form.end_time
     };
-  
+
+    // Se repetiton è Custom, ma non ci sono giorni selezionati
     if (form.repetition === 'Custom' && form.selectedDays.length === 0) {
       showAlert('Please select at least one day for custom repetition');
       return;
     }
-  
+
+    // Verifica che la data non sia passata
     const selectedDate = dayjs(form.date).startOf('day');
     const currentDate = dayjs().startOf('day');
-    
+
     if (selectedDate.isBefore(currentDate)) {
       newErrors.date = true;
+      setFormErrors(newErrors);
       showAlert('Cannot select a past date');
-      setFormErrors(newErrors);
-      return;
-    }
-  
-    // Modifica qui: crea date complete per il confronto
-    const startDateTime = dayjs(form.date)
-      .hour(form.start_time.getHours())
-      .minute(form.start_time.getMinutes());
-    
-    const endDateTime = dayjs(form.date)
-      .hour(form.end_time.getHours())
-      .minute(form.end_time.getMinutes());
-  
-    if (endDateTime.isBefore(startDateTime) || endDateTime.isSame(startDateTime)) {
-      newErrors.end_time = true;
-      newErrors.start_time = true;
-      showAlert('End time must be after start time');
-      setFormErrors(newErrors);
       return;
     }
 
+    // Creazione date complete per il confronto dell'ora
+    const startDateTime = dayjs(form.date)
+      .hour(form.start_time.getHours())
+      .minute(form.start_time.getMinutes());
+    const endDateTime = dayjs(form.date)
+      .hour(form.end_time.getHours())
+      .minute(form.end_time.getMinutes());
+
+    if (endDateTime.isBefore(startDateTime) || endDateTime.isSame(startDateTime)) {
+      newErrors.end_time = true;
+      newErrors.start_time = true;
+      setFormErrors(newErrors);
+      showAlert('End time must be after start time');
+      return;
+    }
+
+    // Se repetiton è Custom, costruiamo la stringa
     let finalRepetition = form.repetition;
     if (form.repetition === 'Custom') {
       finalRepetition = `${form.customFrequency}-${form.selectedDays.sort().join('-')}`;
     } else {
       finalRepetition = repetitionOptions[form.repetition];
     }
-  
+
+    // Costruiamo l'oggetto da passare in onSubmit
     const formattedData = {
       id: activity.id,
       description: form.description,
@@ -183,7 +179,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
       repetition: finalRepetition,
       editOption: form.editOption
     };
-  
+
     try {
       await onSubmit(formattedData);
       onClose();
@@ -199,31 +195,31 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
     }
   };
 
-
-
-  const onDateChange = (event, selectedDate) => {
+  // Gestione del cambio data/ora dal picker
+  const onDateChange = (event, selectedDateVal) => {
     setShowDatePicker(false);
     setShowStartTimePicker(false);
     setShowEndTimePicker(false);
 
-    if (selectedDate) {
+    if (selectedDateVal) {
       switch (dateType) {
         case 'date':
-          setForm(prev => ({ ...prev, date: selectedDate }));
-          setFormErrors(prev => ({ ...prev, date: false }));
+          setForm((prev) => ({ ...prev, date: selectedDateVal }));
+          setFormErrors((prev) => ({ ...prev, date: false }));
           break;
         case 'start_time':
-          setForm(prev => ({ ...prev, start_time: selectedDate }));
-          setFormErrors(prev => ({ ...prev, start_time: false }));
+          setForm((prev) => ({ ...prev, start_time: selectedDateVal }));
+          setFormErrors((prev) => ({ ...prev, start_time: false }));
           break;
         case 'end_time':
-          setForm(prev => ({ ...prev, end_time: selectedDate }));
-          setFormErrors(prev => ({ ...prev, end_time: false }));
+          setForm((prev) => ({ ...prev, end_time: selectedDateVal }));
+          setFormErrors((prev) => ({ ...prev, end_time: false }));
           break;
       }
     }
   };
 
+  // Decide quale picker mostrare
   const showPicker = (type) => {
     setDateType(type);
     switch (type) {
@@ -239,6 +235,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
     }
   };
 
+  // Se l'attività non prevede ripetizione, non mostriamo EditOptions
   const renderEditOptions = () => {
     if (activity?.repetition === 'never') return null;
 
@@ -246,43 +243,61 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
       <View style={styles.editOptionsContainer}>
         <Text style={styles.fieldLabel}>Edit Options</Text>
         <View style={styles.editOptionsButtons}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.editOptionButton,
               form.editOption === 'single' && styles.editOptionSelected
             ]}
-            onPress={() => setForm(prev => ({ ...prev, editOption: 'single' }))}
+            onPress={() =>
+              setForm((prev) => ({ ...prev, editOption: 'single' }))
+            }
           >
-            <Text style={[
-              styles.editOptionText,
-              form.editOption === 'single' && styles.editOptionTextSelected
-            ]}>This Activity Only</Text>
+            <Text
+              style={[
+                styles.editOptionText,
+                form.editOption === 'single' && styles.editOptionTextSelected
+              ]}
+            >
+              This Activity Only
+            </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.editOptionButton,
               form.editOption === 'from-this' && styles.editOptionSelected
             ]}
-            onPress={() => setForm(prev => ({ ...prev, editOption: 'from-this' }))}
+            onPress={() =>
+              setForm((prev) => ({ ...prev, editOption: 'from-this' }))
+            }
           >
-            <Text style={[
-              styles.editOptionText,
-              form.editOption === 'from-this' && styles.editOptionTextSelected
-            ]}>From This Onwards</Text>
+            <Text
+              style={[
+                styles.editOptionText,
+                form.editOption === 'from-this' && styles.editOptionTextSelected
+              ]}
+            >
+              From This Onwards
+            </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.editOptionButton,
               form.editOption === 'all' && styles.editOptionSelected
             ]}
-            onPress={() => setForm(prev => ({ ...prev, editOption: 'all' }))}
+            onPress={() =>
+              setForm((prev) => ({ ...prev, editOption: 'all' }))
+            }
           >
-            <Text style={[
-              styles.editOptionText,
-              form.editOption === 'all' && styles.editOptionTextSelected
-            ]}>All Activities</Text>
+            <Text
+              style={[
+                styles.editOptionText,
+                form.editOption === 'all' && styles.editOptionTextSelected
+              ]}
+            >
+              All Activities
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -290,12 +305,9 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent={false}
-    >
+    <Modal visible={visible} animationType="slide" transparent={false}>
       <ScrollView style={styles.container}>
+        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <MaterialIcons name="close" size={39} color="#000" />
@@ -304,24 +316,19 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
           <View style={styles.placeholder} />
         </View>
 
-        <CustomAlert 
-          message={alertMessage}
-          isVisible={isAlertVisible}
-          type={alertType}
-        />
+        <CustomAlert message={alertMessage} isVisible={isAlertVisible} type={alertType} />
 
         <View style={styles.contentContainer}>
-          {/* Edit Options for Repeated Activities */}
           {renderEditOptions()}
 
-          {/* Rest of the form fields */}
+          {/* Description */}
           <View style={styles.inputContainer}>
             <TextInput
               style={styles.descriptionInput}
               placeholder="Description..."
               value={form.description}
               onChangeText={(text) => {
-                setForm(prev => ({ ...prev, description: text }));
+                setForm((prev) => ({ ...prev, description: text }));
                 setCharCount(text.length);
               }}
               multiline
@@ -330,67 +337,74 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
             <Text style={styles.charCount}>{charCount} / 225</Text>
           </View>
 
-          {/* Category Picker */}
+          {/* Category */}
           <Text style={styles.fieldLabel}>Category*</Text>
-          <TouchableOpacity 
-            style={[
-              styles.inputField,
-              formErrors.category && styles.inputError
-            ]}
+          <TouchableOpacity
+            style={[styles.inputField, formErrors.category && styles.inputError]}
             onPress={() => setShowCategoryPicker(true)}
           >
             <Text>{form.category.charAt(0).toUpperCase() + form.category.slice(1)}</Text>
             <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
           </TouchableOpacity>
+          {formErrors.category && (
+            <Text style={styles.errorText}>Please select a category</Text>
+          )}
 
-          {/* Date and Time Pickers */}
+          {/* Date */}
           <Text style={styles.fieldLabel}>Date*</Text>
-          <TouchableOpacity 
-            style={[
-              styles.inputField,
-              formErrors.date && styles.inputError
-            ]}
+          <TouchableOpacity
+            style={[styles.inputField, formErrors.date && styles.inputError]}
             onPress={() => showPicker('date')}
           >
             <Text>{dayjs(form.date).format('YYYY-MM-DD')}</Text>
             <MaterialIcons name="calendar-today" size={20} color="#666" />
           </TouchableOpacity>
+          {formErrors.date && (
+            <Text style={styles.errorText}>Cannot select a past date</Text>
+          )}
 
-          {/* Time Pickers */}
+          {/* Start Time */}
           <Text style={styles.fieldLabel}>Start Time*</Text>
-          <TouchableOpacity 
-            style={[
-              styles.inputField,
-              formErrors.start_time && styles.inputError
-            ]}
+          <TouchableOpacity
+            style={[styles.inputField, formErrors.start_time && styles.inputError]}
             onPress={() => showPicker('start_time')}
           >
             <Text>{dayjs(form.start_time).format('HH:mm')}</Text>
             <MaterialIcons name="access-time" size={20} color="#666" />
           </TouchableOpacity>
+          {formErrors.start_time && (
+            <Text style={styles.errorText}>Invalid or past start time</Text>
+          )}
 
+          {/* End Time */}
           <Text style={styles.fieldLabel}>End Time*</Text>
-          <TouchableOpacity 
-            style={[
-              styles.inputField,
-              formErrors.end_time && styles.inputError
-            ]}
+          <TouchableOpacity
+            style={[styles.inputField, formErrors.end_time && styles.inputError]}
             onPress={() => showPicker('end_time')}
           >
             <Text>{dayjs(form.end_time).format('HH:mm')}</Text>
             <MaterialIcons name="access-time" size={20} color="#666" />
           </TouchableOpacity>
+          {formErrors.end_time && (
+            <Text style={styles.errorText}>End time must be after start time</Text>
+          )}
 
-          {/* Submit Button */}
+          {/* Save Button */}
           <TouchableOpacity style={styles.saveButton} onPress={handleSubmit}>
             <Text style={styles.saveButtonText}>Save Changes</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Date/Time Picker Modal */}
+        {/* DateTime Picker */}
         {(showDatePicker || showStartTimePicker || showEndTimePicker) && (
           <DateTimePicker
-            value={dateType === 'date' ? form.date : dateType === 'start_time' ? form.start_time : form.end_time}
+            value={
+              dateType === 'date'
+                ? form.date
+                : dateType === 'start_time'
+                ? form.start_time
+                : form.end_time
+            }
             mode={dateType === 'date' ? 'date' : 'time'}
             is24Hour={true}
             display="default"
@@ -398,7 +412,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
           />
         )}
 
-        {/* Category Picker Modal */}
+        {/* Category Picker */}
         {showCategoryPicker && (
           <Modal
             visible={showCategoryPicker}
@@ -412,21 +426,21 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
               onPress={() => setShowCategoryPicker(false)}
             >
               <View style={styles.radioModalContent}>
-                {categoryOptions.map((category) => (
+                {categoryOptions.map((cat) => (
                   <TouchableOpacity
-                    key={category}
+                    key={cat}
                     style={styles.radioOption}
                     onPress={() => {
-                      setForm(prev => ({ ...prev, category: category }));
-                      setFormErrors(prev => ({ ...prev, category: false }));
+                      setForm((prev) => ({ ...prev, category: cat }));
+                      setFormErrors((prev) => ({ ...prev, category: false }));
                       setShowCategoryPicker(false);
                     }}
                   >
                     <View style={styles.radioCircle}>
-                      {form.category === category && <View style={styles.radioSelected} />}
+                      {form.category === cat && <View style={styles.radioSelected} />}
                     </View>
                     <Text style={styles.radioText}>
-                      {category.charAt(0).toUpperCase() + category.slice(1)}
+                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -534,6 +548,12 @@ const styles = StyleSheet.create({
     borderColor: '#d32f2f',
     borderWidth: 1,
   },
+  errorText: {
+    color: '#d32f2f',
+    fontSize: 12,
+    marginLeft: 5,
+    marginBottom: 10,
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -587,4 +607,5 @@ const styles = StyleSheet.create({
     color: '#000',
   },
 });
+
 export default EditActivityModal;

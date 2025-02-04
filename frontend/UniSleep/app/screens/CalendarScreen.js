@@ -305,7 +305,6 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
             setIsModalVisible(false);
             loadMonthData(currentMonth);
           } catch (err) {
-            console.log('sto qua gay')
             throw err;
           }
         }}

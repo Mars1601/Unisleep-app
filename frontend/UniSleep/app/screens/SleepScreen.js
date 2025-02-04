@@ -1,15 +1,21 @@
 import React, { act, useEffect, useState } from "react";
-import { View, Text, FlatList, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
+import { View, Text, FlatList, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from "react-native";
 import moment from "moment";
 import styles from "../screencss/SleepScreen.styles";
 import API from "../API.mjs";
+import ActivityDetailModal from "../component/ActivityDetailModal";
+import dayjs from "dayjs";
 
-const RoutineScreen = ({ refresh, setRefresh }) => {
+const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   const [currentTime, setCurrentTime] = useState(moment().format("HH:mm"));
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scrollY, setScrollY] = useState(0);
   const todayDate = moment().format("YYYY-MM-DD");
+  const [selectedActivity, setSelectedActivity] = useState(null);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+
+  const suggestedCategories = ['sleeping_time', 'power_nap', 'recovery_sleep', 'relaxing_drink', 'energy_drink', 'coffee'];
   
 
   useEffect(() => {
@@ -37,6 +43,42 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
     }, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleEditActivity = (activity) => {
+    if (!suggestedCategories.includes(activity.category) && moment(activity.end_time, "YYYY-MM-DDTHH:mm:ss").isAfter(moment())) {
+      const formattedActivity = {
+        id: activity.id,
+        category: activity.category,
+        description: activity.description,
+        time: `${dayjs(activity.start_time).format("HH:mm")}-${dayjs(activity.end_time).format("HH:mm")}`,
+        startTime: dayjs(activity.start_time),
+        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
+        repetition: activity.repetition,
+      };
+      setSelectedActivity(formattedActivity);
+      setIsDetailModalVisible(true);
+    }
+  };
+
+  const handleUpdateActivity = async (updatedActivity) => {
+    try {
+      await API.editActivity(updatedActivity);
+      setIsDetailModalVisible(false);
+      setRefresh(prev => !prev);
+    } catch (err) {
+      console.error("Error updating activity:", err);
+    }
+  };
+
+  const handleDeleteActivity = async (id) => {
+    try {
+      await API.deleteActivity(id);
+      setIsDetailModalVisible(false);
+      setRefresh(prev => !prev);
+    } catch (err) {
+      console.error("Error deleting activity:", err);
+    }
+  };
 
   const getCurrentTimePosition = () => {
     const itemHeight = 85; 
@@ -93,24 +135,26 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
     const isCurrent = currentTime >= moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") &&
                     currentTime < moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
     const isPast = currentTime >= itemEndTime.format("HH:mm") && todayDate === dataEndTime;
-    const suggestedCategories = ['sleeping_time', 'power_nap', 'recovery_sleep', 'relaxing_drink', 'energy_drink', 'coffee'];
     const isSuggested = suggestedCategories.includes(item.category);
+    const isEditable = moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").isAfter(moment());
   
     return (
       <View>
       {isCurrent && <View style={styles.currentTimeLine} />}
-      <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
-        <Text style={styles.time}>
-          {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-        </Text>
-        <Text style={styles.name}>{item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}{item.description && (
-            <Text style={styles.description}>: {item.description}</Text>
-          )}</Text>
-          
-      </View>
+        <TouchableOpacity onPress={() => handleEditActivity(item)} disabled={!isEditable}>
+          <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
+            <Text style={styles.time}>
+              {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+            </Text>
+            <Text style={styles.name}>{item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}{item.description && (
+                <Text style={styles.description}>: {item.description}</Text>
+              )}</Text>   
+          </View>
+        </TouchableOpacity>
       </View>
     );
   };
+
 
   const handleScroll = (event) => {
     const contentOffsetY = event.nativeEvent.contentOffset.y;
@@ -139,7 +183,14 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
         </ScrollView>
 
       )}
-
+      
+      <ActivityDetailModal
+        visible={isDetailModalVisible}
+        activity={selectedActivity}
+        onClose={() => setIsDetailModalVisible(false)}
+        onEdit={handleUpdateActivity}
+        onDelete={handleDeleteActivity}
+      />
       <View style={[styles.currentTimeLine, { top: getCurrentTimePosition() - scrollY}]}/>
     </View>
   );
