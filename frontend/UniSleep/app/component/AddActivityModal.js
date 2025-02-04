@@ -68,12 +68,15 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
 
   useEffect(() => {
     if (visible) {
+      const currentDate = new Date();
+      const startTime = new Date(currentDate.getTime() + 5 * 60000); // 5 minutes ahead
+      const endTime = new Date(currentDate.getTime() + 6 * 60000); // 6 minutes ahead
       setForm({
         description: '',
         category: 'study',
-        date: new Date(),
-        start_time: new Date(),
-        end_time: new Date(),
+        date: currentDate,
+        start_time: startTime,
+        end_time: endTime,
         repetition: 'Never',
         customFrequency: 'weekly',
         selectedDays: [],
