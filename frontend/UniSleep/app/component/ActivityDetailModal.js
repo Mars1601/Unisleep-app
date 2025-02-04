@@ -31,12 +31,12 @@ const ActivityDetailModal = ({
     try {
       await onEdit(updatedActivity);
       setEditModalVisible(false);
-      onClose();
+      onClose(); // Chiude ActivityDetailModal solo se onEdit ha successo
     } catch (error) {
-      console.error('Error updating activity:', error);
+      // Non chiudere i modal in caso di errore
+      throw error;
     }
   };
-
 
   
   if (!activity) return null;

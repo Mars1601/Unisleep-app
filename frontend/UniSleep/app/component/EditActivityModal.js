@@ -182,7 +182,6 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
 
     try {
       await onSubmit(formattedData);
-      onClose();
     } catch (error) {
       if (error.message.includes('conflicts with existing activities')) {
         newErrors.end_time = true;

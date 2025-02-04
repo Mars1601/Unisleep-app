@@ -184,6 +184,7 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
       await loadMonthData(currentMonth); // Ricarica i dati
     } catch (err) {
       setError(err.message);
+      throw err;
     }
   }, [currentMonth, loadMonthData]);
 
@@ -300,7 +301,6 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
         onSubmit={async (formData) => {
           try {
             await API.addActivity(formData);
-            // !!!ricarica attività nuove in routine
             refreshActivities();
             setIsModalVisible(false);
             loadMonthData(currentMonth);
