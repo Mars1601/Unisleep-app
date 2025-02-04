@@ -68,16 +68,21 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
     }
     // put the line at the same height of the current item
     if (currentActivityIndex !== -1) {
-      return (currentActivityIndex+1) * itemHeight + padding * (currentActivityIndex-1.75); 
+      console.log("aaaa", currentActivityIndex);
+      //attività corrente è indice 1(la seconda), quindi 1*h + 1*padding(tra 1° e 2° attività) 
+      return (currentActivityIndex) * itemHeight + padding * (currentActivityIndex+1); 
     }
-    //put the line after the last activity 
+    //put the line before the next activity 
     if (nextActivityIndex !== -1) {
-      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex + 0.5);
+      console.log(lastPassedActivityIndex);
+      return ("bbb", lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex);
     }
   
-    // da sistemare, caso nessuna attività
+    // put the line after the last passed activity
     if (lastPassedActivityIndex !== -1) {
-      return (lastPassedActivityIndex) * itemHeight + padding * (lastPassedActivityIndex-1); 
+      console.log(lastPassedActivityIndex);
+      //attvità ultima passata è 2, indici partono da 0 quindi +1 
+      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex-0.75); 
     }
   
     return 0;
