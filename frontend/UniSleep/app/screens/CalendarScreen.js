@@ -178,6 +178,8 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
   const handleEditActivity = useCallback(async (updatedActivity) => {
     try {
       await API.editActivity(updatedActivity);
+      //per routine
+      refreshActivities();
       setIsDetailModalVisible(false); // Chiudi il modal dei dettagli
       await loadMonthData(currentMonth); // Ricarica i dati
     } catch (err) {
@@ -189,6 +191,8 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
     setIsDetailModalVisible(false);
     try {
       await API.deleteActivity(id);
+      //per routine
+      refreshActivities();
       
       await loadMonthData(currentMonth);
       

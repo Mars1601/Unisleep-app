@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2, },
   suggested: { backgroundColor: "#e0e0e0" },
+  pastActivity: { opacity: 0.5 },
   time: { fontSize: 20, fontWeight: "bold", marginBottom: 3 },
   name: { fontSize: 15, color: "#333"},
   description: { fontSize: 16, color: "#333", marginBottom: 3, fontWeight: "800" },

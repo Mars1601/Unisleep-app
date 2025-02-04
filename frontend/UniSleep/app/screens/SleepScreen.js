@@ -82,7 +82,7 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
     if (lastPassedActivityIndex !== -1) {
       console.log(lastPassedActivityIndex);
       //attvità ultima passata è 2, indici partono da 0 quindi +1 
-      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex-0.75); 
+      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex-0.5); 
     }
   
     return 0;
@@ -90,15 +90,18 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
   
 
   const renderItem = ({ item }) => {
+    const itemStartTime = moment(item.start_time, "YYYY-MM-DDTHH:mm:ss");
+    const itemEndTime = moment(item.end_time, "YYYY-MM-DDTHH:mm:ss");
     const isCurrent = currentTime >= moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") &&
                     currentTime < moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
+    const isPast = currentTime >= itemEndTime.format("HH:mm");
     const suggestedCategories = ['sleeping_time', 'power_nap', 'relaxing_drink', 'energy_drink', 'coffee'];
     const isSuggested = suggestedCategories.includes(item.category);
   
     return (
       <View>
       {isCurrent && <View style={styles.currentTimeLine} />}
-      <View style={[styles.item, isSuggested ? styles.suggested : null]}>
+      <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
         <Text style={styles.time}>
           {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
         </Text>
