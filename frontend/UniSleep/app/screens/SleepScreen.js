@@ -68,19 +68,16 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
     }
     // put the line at the same height of the current item
     if (currentActivityIndex !== -1) {
-      console.log("aaaa", currentActivityIndex);
       //attività corrente è indice 1(la seconda), quindi 1*h + 1*padding(tra 1° e 2° attività) 
       return (currentActivityIndex) * itemHeight + padding * (currentActivityIndex+1); 
     }
     //put the line before the next activity 
     if (nextActivityIndex !== -1) {
-      console.log(lastPassedActivityIndex);
       return ("bbb", lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex);
     }
   
     // put the line after the last passed activity
     if (lastPassedActivityIndex !== -1) {
-      console.log(lastPassedActivityIndex);
       //attvità ultima passata è 2, indici partono da 0 quindi +1 
       return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex-0.5); 
     }
@@ -92,10 +89,11 @@ const RoutineScreen = ({ refresh, setRefresh }) => {
   const renderItem = ({ item }) => {
     const itemStartTime = moment(item.start_time, "YYYY-MM-DDTHH:mm:ss");
     const itemEndTime = moment(item.end_time, "YYYY-MM-DDTHH:mm:ss");
+    const dataEndTime = moment(item.end_time, "YYYY-MM-DD").format("YYYY-MM-DD");
     const isCurrent = currentTime >= moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") &&
                     currentTime < moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
-    const isPast = currentTime >= itemEndTime.format("HH:mm");
-    const suggestedCategories = ['sleeping_time', 'power_nap', 'relaxing_drink', 'energy_drink', 'coffee'];
+    const isPast = currentTime >= itemEndTime.format("HH:mm") && todayDate === dataEndTime;
+    const suggestedCategories = ['sleeping_time', 'power_nap', 'recovery_sleep', 'relaxing_drink', 'energy_drink', 'coffee'];
     const isSuggested = suggestedCategories.includes(item.category);
   
     return (
