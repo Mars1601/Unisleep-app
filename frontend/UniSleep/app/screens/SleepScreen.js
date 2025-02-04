@@ -63,20 +63,21 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   const handleUpdateActivity = async (updatedActivity) => {
     try {
       await API.editActivity(updatedActivity);
-      setIsDetailModalVisible(false);
       setRefresh(prev => !prev);
+      setIsDetailModalVisible(false);
     } catch (err) {
-      console.error("Error updating activity:", err);
+      setError(err.message);
+      throw err;
     }
   };
-
+  
   const handleDeleteActivity = async (id) => {
     try {
       await API.deleteActivity(id);
       setIsDetailModalVisible(false);
       setRefresh(prev => !prev);
     } catch (err) {
-      console.error("Error deleting activity:", err);
+      setError(err.message);
     }
   };
 

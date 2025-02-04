@@ -53,7 +53,6 @@ const fetchMonthActivities = async (startDate, endDate) => {
     const response = await fetch(
       `${SERVER_URL}/activities/range/${startDate}/${endDate}`
     );
-    console.log(response.body);
     if (!response.ok) throw new Error(`Network response was not ok ${response.status}`);
     return await response.json(); 
   } catch (error) {
