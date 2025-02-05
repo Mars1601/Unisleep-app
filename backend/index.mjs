@@ -332,7 +332,9 @@ app.post('/api/activities', [
   check('end_time').isISO8601().withMessage('End time must be in YYYY-MM-DDTHH:mm:ss format'),
   check('repetition').custom(validateRepetition)
       .withMessage('Invalid repetition format. Must be one of: never, daily, monthly, weekly, every-two-week, or weekly/every-two-week with specific days (e.g., weekly-mon-thu)'),
-  check('description').optional().isString().withMessage('Description must be a string')
+  check('description').optional().isString().withMessage('Description must be a string'),
+  check('end_date').optional().isISO8601().withMessage('End date must be in ISO8601 format'),
+  check('series_id').optional().isInt().withMessage('Series ID must be an integer')
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -345,9 +347,9 @@ app.post('/api/activities', [
   }
 
   try {
-      const { category, date, start_time, end_time, repetition, description } = req.body;
+      const { category, date, start_time, end_time, repetition, description,end_date,series_id } = req.body;
       const idUser = '1';
-      const activity = new Activity(null, category, date, idUser, start_time, end_time, repetition, description);
+      const activity = new Activity(null, category, date, idUser, start_time, end_time, repetition, description, end_date,series_id);
       const result = await activityController.addActivity(activity);
       res.status(201).json(result);
   } catch (err) {
@@ -372,7 +374,9 @@ app.put('/api/activities/:id', [
       .optional()
       .isIn(['single', 'all', 'from-this'])
       .withMessage('Edit option must be one of: "single", "all", or "from-this"'),
-  check('description').optional().isString().withMessage('Description must be a string')
+  check('description').optional().isString().withMessage('Description must be a string'),
+  check('end_date').optional().isISO8601().withMessage('End date must be in ISO8601 format'),
+  check('series_id').optional().isInt().withMessage('Series ID must be an integer')
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -390,7 +394,9 @@ app.put('/api/activities/:id', [
           req.body.start_time,
           req.body.end_time,
           req.body.repetition,
-          req.body.description
+          req.body.description,
+          req.body.end_date,
+          req.body.series_id
       );
 
       const result = await activityController.editActivity(activity, editOption);

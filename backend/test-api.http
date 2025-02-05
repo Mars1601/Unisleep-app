@@ -50,11 +50,12 @@ Content-Type: application/json
 
 {
     "category": "lecture",
-    "date": "2025-02-01",
-    "start_time": "2025-02-01T15:00:00",
-    "end_time": "2025-02-01T16:00:00",
+    "date": "2025-02-06",
+    "start_time": "2025-02-06T15:00:00",
+    "end_time": "2025-02-06T16:00:00",
     "repetition": "every-two-week-thu",
-    "description": "lesson"
+    "description": "Lezione HCI"
+    
 }
 ###
 DELETE  http://localhost:3001/api/activities/314/repeated?deleteOption=all
@@ -64,16 +65,16 @@ DELETE http://localhost:3001/api/activities/465/repeated?deleteOption=from-this&
 
 
 ### Edit an existing activity
-PUT http://localhost:3001/api/activities/671
+PUT http://localhost:3001/api/activities/36
 Content-Type: application/json
 
 {   "description": "Study",
     "category": "sport",
-    "date": "2025-02-04",
-    "start_time": "2025-02-04T12:00:00",
-    "end_time": "2025-02-04T14:00:00",
+    "date": "2025-02-09",
+    "start_time": "2025-02-09T13:00:00",
+    "end_time": "2025-02-09T15:00:00",
     "repetition": "daily",
-    "editOption": "single"
+    "editOption": "all"
 }
 ###
 
