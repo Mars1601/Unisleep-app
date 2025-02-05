@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     right: 10,
     backgroundColor: "rgba(255, 0, 0, 0.5)",
     height: 2,
-    marginTop: 80,
+    marginTop: 68,
   }
 });
 
