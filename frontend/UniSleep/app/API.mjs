@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://192.168.136.215:3001/api';
+const SERVER_URL = 'http://172.20.10.2:3001/api';
 
 const login = async (username, password) => {
   try {
@@ -110,6 +110,48 @@ const getActivityByDate = async (date) => {
     throw new Error(`Failed to fetch activities: ${error.message}`);
   }
 }
+
+const getCurrentActivity = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/activities/current/current`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      }, 
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch current activity: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error(`Failed to fetch current activity: ${error}`);
+    throw error;
+  }
+};
+
+const getNextActivity = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/activities/next/next`, {
+      method: "GET", 
+      headers: {
+        "Content-Type": "application/json",
+      }, 
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch next activity: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error(`Failed to fetch next activity: ${error}`);
+    throw error;
+  }
+};
+
+
     
 //edit Activity
 const editActivity= async (activity) => {
@@ -240,6 +282,8 @@ const API = {
   getActivityByDate,
   deleteActivity,
   addActivity,
+  getCurrentActivity,
+  getNextActivity,
   createRoutine,
   getSuggestedActivityByDate,
   editSuggestedActivity,

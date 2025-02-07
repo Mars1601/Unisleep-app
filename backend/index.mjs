@@ -348,7 +348,7 @@ app.post('/api/activities', [
 
   try {
       const { category, date, start_time, end_time, repetition, description,end_date,series_id } = req.body;
-      const idUser = '1';
+      const idUser = req.user.id;
       const activity = new Activity(null, category, date, idUser, start_time, end_time, repetition, description, end_date,series_id);
       const result = await activityController.addActivity(activity);
       res.status(201).json(result);
@@ -554,3 +554,30 @@ app.get('/api/activities/range/:startDate/:endDate', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+app.get('/api/activities/current/current', async (req, res) => {
+  console.log(req)
+  const iduser = '1';
+  try{
+    const currentActivity = await activityController.getCurrentActivity(iduser);
+    if(currentActivity){
+      res.status(200).json(currentActivity);
+    }
+  }catch(err){
+    res.status(503).json({ error: `Database error: ${err.message}` });
+  }
+});
+
+app.get('/api/activities/next/next',  async(req, res) => {
+  const iduser = '1'
+  try{
+    const nextActivity = await activityController.getNextActivity(iduser);
+    if(nextActivity){
+      res.status(200).json(nextActivity);
+    }else{
+      res.status(404).json({ error: "No upcoming activity found" });
+    }
+  }catch(err){
+    res.status(503).json({ error: `Database error: ${err.message}` });
+  }
+})

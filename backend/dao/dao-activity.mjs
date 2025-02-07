@@ -68,6 +68,97 @@ export default function ActivityDao(){
         });
     };
 
+    this.getCurrentActivity = (iduser) => {
+        return new Promise((resolve, reject) => {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            const localNow = new Date(now.getTime() - offset).toISOString().slice(0, 19).replace('T', ' '); // Assicura che sia definito
+    
+            console.log("Checking current activity at:", localNow); // Debug
+    
+            const sql = `
+                SELECT * FROM activities 
+                WHERE iduser = ? 
+                AND datetime(start_time) <= datetime(?) 
+                AND datetime(end_time) >= datetime(?) 
+                ORDER BY start_time DESC 
+                LIMIT 1
+            `;
+    
+            db.get(sql, [iduser, localNow, localNow], (err, row) => {
+                if (err) {
+                    reject(err);
+                    return;
+                }
+                if (row) {
+                    console.log("Current activity found:", row);
+                    resolve(new Activity(
+                        row.id,
+                        row.category,
+                        row.date,
+                        row.iduser,
+                        row.start_time,
+                        row.end_time,
+                        row.repetition,
+                        row.description,
+                        row.end_date,
+                        row.series_id
+                    ));
+                } else {
+                    resolve([]); // Usa `null` invece di `[]` per evitare problemi nel frontend
+                }
+            });
+        });
+    };
+    
+    
+    this.getNextActivity = (iduser) => {
+        return new Promise((resolve, reject) => {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            const localNow = new Date(now.getTime() - offset).toISOString().slice(0, 19).replace('T', ' '); // Assicura che sia definito
+            const today = new Date(now.getTime() - offset).toISOString().slice(0, 10); // YYYY-MM-DD
+    
+            console.log("Checking next activity at:", localNow); // Debug
+    
+            const sqlNext = `
+                SELECT * FROM activities 
+                WHERE iduser = ? 
+                AND date = ? 
+                AND datetime(start_time) > datetime(?) 
+                ORDER BY datetime(start_time) ASC 
+                LIMIT 1
+            `;
+    
+            db.get(sqlNext, [iduser, today, localNow], (err, row) => {
+                if (err) {
+                    reject(err);
+                    return;
+                }
+    
+                if (row) {
+                    console.log("Next Activity Found Today:", row);
+                    resolve(new Activity(
+                        row.id,
+                        row.category,
+                        row.date,
+                        row.iduser,
+                        row.start_time,
+                        row.end_time,
+                        row.repetition,
+                        row.description,
+                        row.end_date,
+                        row.series_id
+                    ));
+                } else {
+                    console.log("No more activities for today.");
+                    resolve([]); // Usa `null` invece di `[]`
+                }
+            });
+        });
+    };
+    
+
     this.getActivityById = (id) => {
         return new Promise((resolve, reject) => {
             const sql = "SELECT * FROM activities WHERE id=?";

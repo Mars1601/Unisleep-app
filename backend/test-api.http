@@ -90,6 +90,10 @@ GET http://localhost:3001/api/activities/date/2025-02-07
 GET http://localhost:3001/api/activities/1
 ###
 
+## Get current activity
+GET http://localhost:3001/api/activities/current/current
+###
+
 #API Suggested Activity
 ## Create Routine
 POST http://localhost:3001/api/suggested-activities/routine

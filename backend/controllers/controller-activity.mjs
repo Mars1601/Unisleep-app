@@ -567,6 +567,27 @@ class ActivityController {
         }
     }
 
+    async getCurrentActivity(iduser){
+        try{
+            const now = dayjs().format('YYYY-MM-DD HH:mm:ss')
+            const activity = await this.activityDao.getCurrentActivity(iduser);
+            return activity ? activity : null;
+        }catch(error){
+            console.error('Error fetching current activity:', error);
+            throw error;
+        }
+    }
+
+    async getNextActivity(iduser){
+        try{
+            const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+            const activity = await this.activityDao.getNextActivity(iduser, now);
+            return activity ? activity : null;
+        }catch(error){
+            console.error('Error fetching next activity:', error);
+            throw error;
+        }
+    }
 
 }
 

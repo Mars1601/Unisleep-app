@@ -1,21 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { FontAwesome5 } from 'react-native-vector-icons'; 
 import CalendarScreen from './screens/CalendarScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import SleepScreen from './screens/SleepScreen';
+import HomeScreen from "./screens/HomeScreen";  // ✅ Importa il vero HomeScreen
 import API from './API.mjs';
-
-
-function HomeScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Home Screen</Text>
-    </View>
-  );
-}
 
 const Tab = createBottomTabNavigator();
 
@@ -27,14 +17,14 @@ export default function BottomNavigation() {
     const autoLogin = async () => {
       try {
         const user = await API.login("user1", "user1");
+        console.log(user)
         setIsAuthenticated(true);
       } catch (error) {
-        console.error("Login is failed:", error);
+        console.error("Login failed:", error);
         setIsAuthenticated(false);
       }
     };
   
-    
     autoLogin();
   }, []);
   
@@ -62,7 +52,6 @@ export default function BottomNavigation() {
     >
       <Tab.Screen 
         name="Home" 
-        component={HomeScreen} 
         options={{
           headerTitle: 'UniSleep', 
           headerTitleStyle: {
@@ -70,13 +59,15 @@ export default function BottomNavigation() {
             fontWeight: 'bold',
             color: '#6200ee',
             fontFamily: 'Gotham-Bold', 
-            maxWidth: 'auto',
           },
           headerStyle: {
             backgroundColor: 'white', 
           },
         }} 
-      />
+        >
+          {props => <HomeScreen {...props} isAuthenticated={isAuthenticated} />}
+        </Tab.Screen>
+      
       <Tab.Screen name="Calendar">
         {(props) => <CalendarScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
       </Tab.Screen>
