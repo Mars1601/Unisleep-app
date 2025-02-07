@@ -295,176 +295,226 @@ class ActivityController {
                 throw new Error('Activity not found');
             }
     
+            // Time validations and initial setup
             const currentDateTime = dayjs();
             const activityDate = dayjs(activity.date);
             const startTime = dayjs(activity.start_time);
             const endTime = dayjs(activity.end_time);
     
-            // Validazioni temporali
             if (activityDate.isSame(currentDateTime, 'day') && startTime.isBefore(currentDateTime)) {
                 throw new Error('Cannot edit activities to start before current time.');
-            } else if (activityDate.isBefore(currentDateTime, 'day')) {
+            } 
+            if (activityDate.isBefore(currentDateTime, 'day')) {
                 throw new Error('Cannot edit activities for past dates.');
             }
-    
             if (startTime.isAfter(endTime)) {
                 throw new Error('Start time must be before end time.');
             }
     
-            // Single activity edit
-            if (editOption === 'single') {
-                if (originalActivity.repetition !== 'never') {
-                    activity.repetition = 'never';
-                    activity.series_id = null;
-                    activity.end_date = null;
-                }
-                await this.activityDao.editActivity(activity);
-                return {
-                    message: 'Activity updated successfully and detached from series',
-                    updatedActivity: activity
-                };
-            }
+            // Calculate day offset between original and new date
+            const originalStartDate = dayjs(originalActivity.date);
+            const newStartDate = dayjs(activity.date);
+            const dayOffset = newStartDate.startOf('day').diff(originalStartDate.startOf('day'), 'day');
     
-            // Check if activity is part of a series
-            if (!originalActivity.series_id) {
-                throw new Error('Activity is not part of a series');
-            }
-    
-            // Get all activities in the original series
-            const seriesActivities = await this.activityDao.getRelatedActivities(
-                originalActivity.idUser,
-                currentDateTime.format('YYYY-MM-DD'),
-                originalActivity
-            );
-    
-            // Get time differences for the update
-            const startHour = startTime.hour();
-            const startMinute = startTime.minute();
-            const endHour = endTime.hour();
-            const endMinute = endTime.minute();
+            const parsedOriginal = this.repetitionValidator.parseRepetition(originalActivity.repetition);
+            const parsedNew = this.repetitionValidator.parseRepetition(activity.repetition);
             
-            if (editOption === 'from-this') {
-                const fromDate = activityDate.format('YYYY-MM-DD');
-                const isPatternChanged = originalActivity.repetition !== activity.repetition;
-    
-                if (isPatternChanged) {
-                    // Create new series with new pattern
-                    const newSeriesId = Date.now();
-                    activity.series_id = newSeriesId;
-                    activity.end_date = activity.end_date || dayjs(activity.date).add(1, 'year').format('YYYY-MM-DD');
-    
-                    // Delete future activities from original series
-                    const activitiesToDelete = seriesActivities.filter(a => {
-                        const activityDate = dayjs(a.date);
-                        const compareDate = dayjs(fromDate);
-                        return activityDate.isAfter(compareDate) || activityDate.isSame(compareDate, 'day');
-                    });
-                    for (const act of activitiesToDelete) {
-                        await this.activityDao.deleteActivity(act.id);
-                    }
-    
-                    // Generate new dates with new pattern
-                    const newDates = this.generateDates(activity);
-                    const addedActivities = [];
-    
-                    for (const date of newDates) {
-                        const newAct = { ...activity };
-                        newAct.date = date.format('YYYY-MM-DD');
-                        newAct.start_time = date.hour(startHour).minute(startMinute).format('YYYY-MM-DDTHH:mm:ss');
-                        newAct.end_time = date.hour(endHour).minute(endMinute).format('YYYY-MM-DDTHH:mm:ss');
-                        const newId = await this.activityDao.addActivity(newAct);
-                        newAct.id = newId;
-                        addedActivities.push(newAct);
-                    }
-    
-                    return {
-                        message: `Created new series starting from ${fromDate}`,
-                        addedActivities
-                    };
-                } else {
-                    // Update future activities in existing series
-                    const activitiesToUpdate = seriesActivities.filter(a => {
-                        const activityDate = dayjs(a.date);
-                        const compareDate = dayjs(fromDate);
-                        return activityDate.isAfter(compareDate) || activityDate.isSame(compareDate, 'day');
-                    });
-                    for (const act of activitiesToUpdate) {
-                        const actDate = dayjs(act.date);
-                        const updatedAct = {
-                            ...activity,
-                            id: act.id,
-                            date: act.date,
-                            start_time: actDate.hour(startHour).minute(startMinute).format('YYYY-MM-DDTHH:mm:ss'),
-                            end_time: actDate.hour(endHour).minute(endMinute).format('YYYY-MM-DDTHH:mm:ss'),
-                            series_id: originalActivity.series_id
-                        };
-                        await this.activityDao.editActivity(updatedAct);
-                    }
-                    return {
-                        message: `Updated future activities in existing series from ${fromDate}`
-                    };
-                }
+            // If pattern changed, handle differently
+            if (originalActivity.repetition !== activity.repetition) {
+                return this.handlePatternChange(activity, originalActivity, editOption, currentDateTime);
+            }
+            
+            // Handle based on repetition type and edit option
+            switch (parsedNew.frequency) {
+                case 'daily':
+                    return this.handleDailyEdit(activity, originalActivity, editOption, dayOffset, currentDateTime);
+                case 'weekly':
+                case 'every-two-week':
+                case 'monthly':
+                    return this.handleNonCustomEdit(activity, originalActivity, editOption, dayOffset, currentDateTime);
+                default:
+                    // Handle single activity edit
+                    return this.handleSingleEdit(activity);
             }
     
-            // Edit all activities in series
-            if (editOption === 'all') {
-                const isPatternChanged = originalActivity.repetition !== activity.repetition;
-    
-                if (isPatternChanged) {
-                    // Create new series with new pattern
-                    const newSeriesId = Date.now();
-                    activity.series_id = newSeriesId;
-                    activity.end_date = activity.end_date || dayjs(activity.date).add(1, 'year').format('YYYY-MM-DD');
-    
-                    // Delete all activities in original series
-                    for (const act of seriesActivities) {
-                        await this.activityDao.deleteActivity(act.id);
-                    }
-    
-                    // Generate new dates with new pattern
-                    const newDates = this.generateDates(activity);
-                    const addedActivities = [];
-    
-                    for (const date of newDates) {
-                        const newAct = { ...activity };
-                        newAct.date = date.format('YYYY-MM-DD');
-                        newAct.start_time = date.hour(startHour).minute(startMinute).format('YYYY-MM-DDTHH:mm:ss');
-                        newAct.end_time = date.hour(endHour).minute(endMinute).format('YYYY-MM-DDTHH:mm:ss');
-                        const newId = await this.activityDao.addActivity(newAct);
-                        newAct.id = newId;
-                        addedActivities.push(newAct);
-                    }
-    
-                    return {
-                        message: 'Replaced all activities with new series',
-                        addedActivities
-                    };
-                } else {
-                    // Update all activities in existing series
-                    for (const act of seriesActivities) {
-                        const actDate = dayjs(act.date);
-                        const updatedAct = {
-                            ...activity,
-                            id: act.id,
-                            date: act.date,
-                            start_time: actDate.hour(startHour).minute(startMinute).format('YYYY-MM-DDTHH:mm:ss'),
-                            end_time: actDate.hour(endHour).minute(endMinute).format('YYYY-MM-DDTHH:mm:ss'),
-                            series_id: originalActivity.series_id
-                        };
-                        await this.activityDao.editActivity(updatedAct);
-                    }
-                    return {
-                        message: 'Updated all activities in the existing series'
-                    };
-                }
-            }
-    
-            throw new Error('Invalid edit option');
         } catch (err) {
             console.error(err);
+            if (err.message.includes('SQLITE_ERROR')) {
+                throw new Error('Database error');
+            }
             throw err;
         }
     }
+    
+    async handlePatternChange(activity, originalActivity, editOption, currentDateTime) {
+        // Delete affected activities based on edit option
+        const activitiesToDelete = await this.getActivitiesToDelete(originalActivity, editOption, currentDateTime);
+        await Promise.all(activitiesToDelete.map(a => this.activityDao.deleteActivity(a.id)));
+    
+        // Generate new activities with new pattern
+        const newActivities = [];
+        if (editOption !== 'single') {
+            const dates = this.generateDates({
+                ...activity,
+                date: activity.date,
+                end_date: originalActivity.end_date
+            });
+    
+            for (const date of dates) {
+                if (date.isBefore(currentDateTime, 'day')) continue;
+                
+                const newAct = {
+                    ...activity,
+                    date: date.format('YYYY-MM-DD'),
+                    start_time: date.format('YYYY-MM-DD') + activity.start_time.substring(10),
+                    end_time: date.format('YYYY-MM-DD') + activity.end_time.substring(10)
+                };
+                const newId = await this.activityDao.addActivity(newAct);
+                newActivities.push({ ...newAct, id: newId });
+            }
+        } else {
+            // For single edit, just update the selected activity
+            activity.series_id = null; // Detach from series
+            await this.activityDao.editActivity(activity);
+            newActivities.push(activity);
+        }
+    
+        return {
+            message: `Pattern changed and ${newActivities.length} activities created`,
+            updatedActivities: newActivities
+        };
+    }
+    
+    async handleDailyEdit(activity, originalActivity, editOption, dayOffset, currentDateTime) {
+        const activitiesToUpdate = await this.getActivitiesToDelete(originalActivity, editOption, currentDateTime);
+        await Promise.all(activitiesToUpdate.map(a => this.activityDao.deleteActivity(a.id)));
+    
+        // Generate new daily activities
+        const newActivities = [];
+        
+        // Get all related activities to find the earliest date after current
+        const relatedActivities = await this.activityDao.getRelatedActivities(
+            originalActivity.idUser,
+            currentDateTime.format('YYYY-MM-DD'),
+            originalActivity
+        );
+    
+        // Determine start date based on editOption and dayOffset
+        let startDate;
+        if (editOption === 'all' && relatedActivities.length > 0) {
+            // Use earliest future date and apply offset
+            startDate = dayjs(relatedActivities[0].date).add(dayOffset, 'day');
+            // If new start date is in the past, find next valid date
+            if (startDate.isBefore(currentDateTime, 'day')) {
+                startDate = currentDateTime;
+            }
+        } else {
+            startDate = dayjs(activity.date);
+        }
+        
+        // Adjust end date if start date has shifted
+        let endDate;
+        if (originalActivity.end_date) {
+            endDate = dayjs(originalActivity.end_date).add(dayOffset, 'day');
+            // Ensure end date is not before start date
+            if (endDate.isBefore(startDate, 'day')) {
+                endDate = startDate.add(1, 'year');
+            }
+        } else {
+            endDate = startDate.add(1, 'year');
+        }
+    
+        let currentDate = startDate;
+        while (currentDate.isSame(endDate, 'day') || currentDate.isBefore(endDate, 'day') ) {
+            if (currentDate.isBefore(currentDateTime, 'day')) {
+                currentDate = currentDate.add(1, 'day');
+                continue;
+            }
+    
+            const newAct = {
+                ...activity,
+                series_id: editOption=='all' ? originalActivity.series_id : Date.now(),
+                date: currentDate.format('YYYY-MM-DD'),
+                start_time: currentDate.format('YYYY-MM-DD') + activity.start_time.substring(10),
+                end_time: currentDate.format('YYYY-MM-DD') + activity.end_time.substring(10)
+            };
+            const newId = await this.activityDao.addActivity(newAct);
+            newActivities.push({ ...newAct, id: newId });
+            
+            currentDate = currentDate.add(1, 'day');
+        }
+    
+        return {
+            message: `Updated ${newActivities.length} daily activities`,
+            updatedActivities: newActivities
+        };
+    }
+    
+    async handleNonCustomEdit(activity, originalActivity, editOption, dayOffset, currentDateTime) {
+        const activitiesToUpdate = await this.getActivitiesToDelete(originalActivity, editOption, currentDateTime);
+        const updatedActivities = [];
+        for (const act of activitiesToUpdate) {
+            const actDate = dayjs(act.date);
+            const newDate = actDate.add(dayOffset, 'day');
+            console.log(dayOffset);
+            if (newDate.isBefore(currentDateTime, 'day')) continue;
+    
+            const updatedAct = {
+                ...activity,
+                series_id: editOption=='all' ? originalActivity.series_id : Date.now(),
+                id: act.id,
+                date: newDate.format('YYYY-MM-DD'),
+                start_time: `${newDate.format('YYYY-MM-DD')}T${dayjs(activity.start_time).format('HH:mm:ss')}`,
+                end_time: `${newDate.format('YYYY-MM-DD')}T${dayjs(activity.end_time).format('HH:mm:ss')}`
+            };
+            
+            await this.activityDao.editActivity(updatedAct);
+            updatedActivities.push(updatedAct);
+        }
+    
+        return {
+            message: `Shifted ${updatedActivities.length} activities by ${dayOffset} days`,
+            updatedActivities
+        };
+    }
+    
+    async handleSingleEdit(activity, originalActivity) {
+        // If repetition hasn't changed, detach from series and remove end_date
+        if (activity.repetition === originalActivity.repetition) {
+            activity.repetition='never'
+            activity.series_id = null;
+            activity.end_date = null;
+        }
+        await this.activityDao.editActivity(activity);
+        return {
+            message: 'Single activity updated',
+            updatedActivity: activity
+        };
+    }
+    
+    async getActivitiesToDelete(originalActivity, editOption, currentDateTime) {
+        const activities = await this.activityDao.getRelatedActivities(
+            originalActivity.idUser,
+            currentDateTime.format('YYYY-MM-DD'),
+            originalActivity
+        );
+        if (editOption === 'single') {
+            return activities.filter(a => a.id === originalActivity.id);
+        }
+    
+        if (editOption === 'from-this') {
+            return activities.filter(a => {
+                const actDate = dayjs(a.date);
+                return actDate.isSame(originalActivity.date, 'day') || actDate.isAfter(originalActivity.date, 'day');
+            });
+        }
+    
+        return activities; // For 'all' option
+    }
+
+
+
+
     async deleteActivity(id) {
         try {
             const result = await this.activityDao.deleteActivity(id);

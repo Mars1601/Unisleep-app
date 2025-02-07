@@ -7,7 +7,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Platform,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -45,13 +44,15 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
     repetition: 'Never',
     customFrequency: 'weekly',
     selectedDays: [],
+    endDate: null
   });
 
   const [formErrors, setFormErrors] = useState({
     category: false,
     date: false,
     start_time: false,
-    end_time: false
+    end_time: false,
+    endDate: false
   });
 
   const [alertMessage, setAlertMessage] = useState('');
@@ -80,13 +81,15 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
         repetition: 'Never',
         customFrequency: 'weekly',
         selectedDays: [],
+        endDate: null
       });
       setCharCount(0);
       setFormErrors({
         category: false,
         date: false,
         start_time: false,
-        end_time: false
+        end_time: false,
+        endDate: false
       });
     }
   }, [visible]);
@@ -118,7 +121,8 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       category: !form.category,
       date: !form.date,
       start_time: !form.start_time,
-      end_time: !form.end_time
+      end_time: !form.end_time,
+      endDate: form.repetition !== 'Never' && form.endDate && dayjs(form.endDate).isBefore(dayjs(form.date))
     };
 
     if (form.repetition === 'Custom' && form.selectedDays.length === 0) {
@@ -128,7 +132,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
 
     const selectedDate = dayjs(form.date).startOf('day');
     const currentDate = dayjs().startOf('day');
-    
+
     if (selectedDate.isBefore(currentDate)) {
       newErrors.date = true;
       showAlert('Cannot select a past date');
@@ -155,7 +159,17 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       setFormErrors(newErrors);
       return;
     }
+    if (form.repetition !== 'Never' && form.endDate) {
+      const endDateDay = dayjs(form.endDate);
+      const activityDate = dayjs(form.date);
 
+      if (endDateDay.isBefore(activityDate)) {
+        newErrors.endDate = true;
+        showAlert('End date must be after activity date');
+        setFormErrors(newErrors);
+        return;
+      }
+    }
     let finalRepetition = form.repetition;
     if (form.repetition === 'Custom') {
       finalRepetition = `${form.customFrequency}-${form.selectedDays.sort().join('-')}`;
@@ -169,8 +183,11 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       date: dayjs(form.date).format('YYYY-MM-DD'),
       start_time: `${dayjs(form.date).format('YYYY-MM-DD')}T${dayjs(form.start_time).format('HH:mm:ss')}`,
       end_time: `${dayjs(form.date).format('YYYY-MM-DD')}T${dayjs(form.end_time).format('HH:mm:ss')}`,
-      repetition: finalRepetition
+      repetition: finalRepetition,
     };
+    if (form.repetition !== 'Never') {
+      formattedData.end_date = form.endDate ? dayjs(form.endDate).format('YYYY-MM-DD') : dayjs(form.date).add(1, 'year').format('YYYY-MM-DD');
+    }
 
     try {
       await onSubmit(formattedData);
@@ -188,7 +205,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
         newErrors.start_time = true;
         setFormErrors(newErrors);
         showAlert('Cannot add activities for past times');
-      }else {
+      } else {
         showAlert(`Error creating activity. Please try again.`);
       }
     }
@@ -208,6 +225,10 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
               const dayOfWeek = dayjs(selectedDate).format('ddd').toLowerCase();
               newForm.selectedDays = [dayOfWeek];
             }
+            // Se endDate esiste e ora è prima della nuova data, aggiorna endDate
+            if (prev.endDate && dayjs(prev.endDate).isBefore(dayjs(selectedDate))) {
+              newForm.endDate = dayjs(selectedDate).add(1, 'year').toDate();
+            }
             return newForm;
           });
           setFormErrors(prev => ({ ...prev, date: false }));
@@ -219,6 +240,14 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
         case 'end_time':
           setForm(prev => ({ ...prev, end_time: selectedDate }));
           setFormErrors(prev => ({ ...prev, end_time: false }));
+          break;
+        case 'endDate':
+          if (dayjs(selectedDate).isBefore(dayjs(form.date))) {
+            showAlert('End date must be after activity date');
+            return;
+          }
+          setForm(prev => ({ ...prev, endDate: selectedDate }));
+          setFormErrors(prev => ({ ...prev, endDate: false }));
           break;
       }
     }
@@ -236,6 +265,10 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       case 'end_time':
         setShowEndTimePicker(true);
         break;
+      case 'endDate':
+        setShowDatePicker(true);
+        break;
+
     }
   };
 
@@ -253,8 +286,8 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           <Text style={styles.headerText}>Add Activity</Text>
           <View style={styles.placeholder} />
         </View>
-        
-        <CustomAlert 
+
+        <CustomAlert
           message={alertMessage}
           isVisible={isAlertVisible}
           type={alertType}
@@ -280,7 +313,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           </View>
 
           <Text style={styles.fieldLabel}>Category*</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.inputField,
               formErrors.category && styles.inputError
@@ -328,7 +361,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           )}
 
           <Text style={styles.fieldLabel}>Date*</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.inputField,
               formErrors.date && styles.inputError
@@ -340,7 +373,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           </TouchableOpacity>
 
           <Text style={styles.fieldLabel}>Start Time*</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.inputField,
               formErrors.start_time && styles.inputError
@@ -352,7 +385,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           </TouchableOpacity>
 
           <Text style={styles.fieldLabel}>End Time*</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[
               styles.inputField,
               formErrors.end_time && styles.inputError
@@ -364,12 +397,12 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           </TouchableOpacity>
 
           <Text style={styles.fieldLabel}>Repetition</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.inputField}
             onPress={() => setShowRepetitionPicker(true)}
           >
-            <Text>{form.repetition === 'Custom' 
-              ? `Custom (${form.customFrequency === 'weekly' ? 'Weekly' : 'Every Two Weeks'})` 
+            <Text>{form.repetition === 'Custom'
+              ? `Custom (${form.customFrequency === 'weekly' ? 'Weekly' : 'Every Two Weeks'})`
               : form.repetition}
             </Text>
             <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
@@ -424,8 +457,29 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
             </Modal>
           )}
 
+          {form.repetition !== 'Never' && (
+            <>
+              <Text style={styles.fieldLabel}>End Date</Text>
+              <TouchableOpacity
+                style={[
+                  styles.inputField,
+                  formErrors.endDate && styles.inputError
+                ]}
+                onPress={() => showPicker('endDate')}
+              >
+                <Text>
+                  {form.endDate
+                    ? dayjs(form.endDate).format('YYYY-MM-DD')
+                    : dayjs(form.date).add(1, 'year').format('YYYY-MM-DD')}
+                </Text>
+                <MaterialIcons name="calendar-today" size={20} color="#666" />
+              </TouchableOpacity>
+            </>
+          )}
+
+
           {form.repetition === 'Custom' && (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.customRepetitionButton}
               onPress={() => setShowCustomRepetitionPicker(true)}
             >
@@ -452,7 +506,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
             >
               <View style={styles.customModalContent} onStartShouldSetResponder={() => true}>
                 <Text style={styles.modalTitle}>Custom Repetition</Text>
-                
+
                 <View style={styles.frequencySection}>
                   <Text style={styles.sectionTitle}>Frequency</Text>
                   <View style={styles.frequencyOptions}>
@@ -536,11 +590,24 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
 
         {(showDatePicker || showStartTimePicker || showEndTimePicker) && (
           <DateTimePicker
-            value={dateType === 'date' ? form.date : dateType === 'start_time' ? form.start_time : form.end_time}
-            mode={dateType === 'date' ? 'date' : 'time'}
+            value={
+              dateType === 'date'
+                ? form.date
+                : dateType === 'start_time'
+                  ? form.start_time
+                  : dateType === 'endDate'
+                    ? (form.endDate || dayjs(form.date).add(1, 'year').toDate())
+                    : form.end_time
+            }
+            mode={dateType === 'date' || dateType === 'endDate' ? 'date' : 'time'}
             is24Hour={true}
             display="default"
             onChange={onDateChange}
+            minimumDate={
+              dateType === 'endDate'
+                ? dayjs(form.date).toDate() // Per endDate, la data minima è la data dell'attività
+                : new Date() // Per le altre date, la data minima è oggi
+            }
           />
         )}
 

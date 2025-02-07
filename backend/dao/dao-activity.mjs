@@ -45,7 +45,7 @@ export default function ActivityDao(){
 
     this.getActivityByDate = (date, iduser) => {
         return new Promise((resolve, reject) => {
-            const sql = "SELECT * FROM activities WHERE date=? AND iduser=?";
+            const sql = "SELECT * FROM activities WHERE date=? AND iduser=? ORDER BY date";
             db.all(sql, [date, iduser], (err, rows) => {
                 if (err) {
                     reject(err);
@@ -98,7 +98,7 @@ export default function ActivityDao(){
 
     this.getActivitiesByDateRange = (startDate, endDate, idUser) => {
         return new Promise((resolve, reject) => {
-            const sql = "SELECT * FROM activities WHERE date BETWEEN ? AND ? AND iduser=?";
+            const sql = "SELECT * FROM activities WHERE date BETWEEN ? AND ? AND iduser=? ORDER BY date ";
             db.all(sql, [startDate, endDate, idUser], (err, rows) => {
                 if (err) {
                     reject(err);
@@ -128,7 +128,8 @@ export default function ActivityDao(){
                 WHERE iduser = ? 
                 AND date >= ? 
                 AND date <= COALESCE(?, date)  -- Usa end_date se presente, altrimenti usa la data dell'attività
-                AND series_id = ?`;
+                AND series_id = ?
+                ORDER BY date `;
     
             const params = [
                 userId, 

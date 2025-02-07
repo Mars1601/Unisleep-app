@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Alert,
   StyleSheet,
   Text,
   View,
@@ -99,8 +98,10 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
         description: activity.description,
         time: `${dayjs(activity.start_time).format('HH:mm')}-${dayjs(activity.end_time).format('HH:mm')}`,
         startTime: dayjs(activity.start_time),
+        endTime: dayjs(activity.end_time),
         height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
-        repetition: activity.repetition
+        repetition: activity.repetition,
+        series_id: activity.series_id ? activity.series_id : null
       });
     });
 

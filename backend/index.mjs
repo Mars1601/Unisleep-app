@@ -398,7 +398,6 @@ app.put('/api/activities/:id', [
           req.body.end_date,
           req.body.series_id
       );
-
       const result = await activityController.editActivity(activity, editOption);
       res.status(200).json(result);
   } catch (err) {
@@ -412,6 +411,7 @@ app.put('/api/activities/:id', [
       } else if (err.message === 'Activity not found') {
           res.status(404).json({ error: err.message });
       } else {
+        console.log(err)
           res.status(400).json({ error: err.message });
       }
   }
