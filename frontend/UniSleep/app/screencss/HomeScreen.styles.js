@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
-
+import { Dimensions } from 'react-native';
 const styles = StyleSheet.create({
   container: {
     flex: 1, 
     backgroundColor: '#f8f9fa', 
     padding: 20,
     justifyContent: 'center',
+    alignItems: 'center'
   },
   title: {
     fontSize: 24, 
@@ -47,6 +48,48 @@ const styles = StyleSheet.create({
   loadingIndicator: {
     marginVertical: 20,
   },
+  sleepCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 5,
+    borderColor: '#6200ee',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginBottom: 20,
+  },
+  sleepQuality: {
+    position: 'absolute',
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#000',
+    textAlign: 'center',
+  },
+  circleContainer: {
+    alignItems: 'center', // Centra il cerchio e il numero
+    justifyContent: 'center',
+    width: 120,
+    height: 120,
+    position: 'relative',
+  },
+  tutorialBox: {
+    width: Dimensions.get('window').width * 0.8,
+    padding: 20,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  tutorialText: {
+      fontSize: 18,
+      textAlign: 'center',
+  },
+  buttonContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      width: '80%',
+  }
 });
 
 export default styles;
