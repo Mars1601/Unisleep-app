@@ -72,6 +72,26 @@ const deleteActivity = async (id) => {
   }
 };
 
+const deleteRepeatedActivities = async (id, deleteOption, fromDate = null) => {
+  try{
+    const response = await fetch(`${SERVER_URL}/activities/${id}/repeated`, {
+      method: "DELETE",
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ deleteOption, fromDate }),
+      credentials: 'include'
+    });
+    if(!response.ok){
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to delete repeated activities');
+    }
+    return true;
+  }catch(error){
+    throw new Error("Failed to delete repeated activities: ", error.message)
+  }
+}
+
 const addActivity = async (activityData) => {
   try {
     const response = await fetch(`${SERVER_URL}/activities`, {
@@ -290,6 +310,7 @@ const API = {
   deleteSuggestedActivity,
   checkSuggestedActivity,
   editActivity,
+  deleteRepeatedActivities
   // Aggiungi altre chiamate API qui
 };
 
