@@ -7,6 +7,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -66,7 +67,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
   const [showCustomRepetitionPicker, setShowCustomRepetitionPicker] = useState(false);
   const [dateType, setDateType] = useState('');
   const [charCount, setCharCount] = useState(0);
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   useEffect(() => {
     if (visible) {
       const currentDate = new Date();
@@ -190,6 +191,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
     }
 
     try {
+      setIsSubmitting(true);
       await onSubmit(formattedData);
     } catch (error) {
       if (error.message.includes('conflicts with existing activities')) {
@@ -208,6 +210,8 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
       } else {
         showAlert(`Error creating activity. Please try again.`);
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -611,8 +615,22 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
           />
         )}
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSubmit}>
-          <Text style={styles.saveButtonText}>Save</Text>
+<TouchableOpacity 
+          style={[
+            styles.saveButton,
+            isSubmitting && styles.saveButtonDisabled
+          ]} 
+          onPress={handleSubmit}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color="#000" />
+              <Text style={[styles.saveButtonText, styles.loadingText]}>Saving...</Text>
+            </View>
+          ) : (
+            <Text style={styles.saveButtonText}>Save</Text>
+          )}
         </TouchableOpacity>
       </ScrollView>
     </Modal>
@@ -695,11 +713,20 @@ const styles = StyleSheet.create({
     margin: 20,
     marginBottom: 20,
     alignItems: 'center',
+  },saveButtonDisabled: {
+    opacity: 0.7,
   },
   saveButtonText: {
     fontSize: 17,
     fontWeight: '500',
     color: '#000',
+  },loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    marginLeft: 8,
   },
   modalOverlay: {
     flex: 1,
@@ -850,7 +877,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '500',
-  },
+  }
 });
 
 export default AddActivityModal;

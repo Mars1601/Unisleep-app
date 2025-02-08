@@ -5,7 +5,8 @@ import {
   View,
   TouchableOpacity,
   FlatList,
-  Dimensions
+  Dimensions,
+  ActivityIndicator
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
@@ -66,8 +67,6 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
-  
-  // Add FlatList ref
   const flatListRef = React.useRef(null);
 
   useEffect(() => {
@@ -75,7 +74,6 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
       const timer = setTimeout(() => {
         setError(null);
       }, 5000);
-
       return () => clearTimeout(timer);
     }
   }, [error]);
@@ -86,12 +84,10 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
 
     activitiesData.forEach(activity => {
       const dateStr = dayjs(activity.start_time).format('YYYY-MM-DD');
-
       if (!processedItems[dateStr]) {
         processedItems[dateStr] = [];
         marks[dateStr] = { marked: true };
       }
-
       processedItems[dateStr].push({
         id: activity.id,
         category: activity.category,
@@ -110,7 +106,6 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
     });
 
     setMarkedDates(marks);
-    // Scroll to top when marked dates change
     if (flatListRef.current) {
       flatListRef.current.scrollToOffset({ offset: 0, animated: true });
     }
@@ -140,7 +135,6 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
     }
   }, [processActivities]);
 
-  //per routine
   useEffect(() => {
     loadMonthData(currentMonth);
   }, [currentMonth, refresh]);
@@ -153,21 +147,19 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
 
   const handleDateChange = useCallback((date) => {
     setSelectedDate(date);
-    // Scroll to top when date changes
     if (flatListRef.current) {
       flatListRef.current.scrollToOffset({ offset: 0, animated: true });
     }
   }, []);
 
-  //per routine
   const refreshActivities = () => {
-    setRefresh(prev => !prev); 
+    setRefresh(prev => !prev);
   };
 
   const renderNoActivityMessage = () => (
     <View style={styles.noActivityContainer}>
       <MaterialIcons name="event-busy" size={48} color="#ccc" />
-      <Text style={styles.noActivityText}>No additional activities for this month</Text>
+      <Text style={styles.noActivityText}>No activities for this day</Text>
     </View>
   );
 
@@ -179,10 +171,9 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
   const handleEditActivity = useCallback(async (updatedActivity) => {
     try {
       await API.editActivity(updatedActivity);
-      //per routine
       refreshActivities();
-      setIsDetailModalVisible(false); // Chiudi il modal dei dettagli
-      await loadMonthData(currentMonth); // Ricarica i dati
+      setIsDetailModalVisible(false);
+      await loadMonthData(currentMonth);
     } catch (err) {
       setError(err.message);
       throw err;
@@ -193,9 +184,7 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
     setIsDetailModalVisible(false);
     try {
       await API.deleteActivity(id);
-      //per routine
       refreshActivities();
-      
       await loadMonthData(currentMonth);
       
       const selectedDateStr = dayjs(selectedDate).format('YYYY-MM-DD');
@@ -211,32 +200,19 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
     }
   }, [currentMonth, loadMonthData, selectedDate, items]);
 
-  const getCurrentMonthItems = useCallback(() => {
-    const hasActivities = Object.values(items).some(arr => arr.length > 0);
-    if (!hasActivities) return [];
+  const getCurrentDateActivities = useCallback(() => {
+    const selectedDateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+    const activities = items[selectedDateStr] || [];
+    
+    if (activities.length === 0) {
+      return [];
+    }
 
-    const selectedDateObj = dayjs(selectedDate);
-    const endOfMonth = selectedDateObj.endOf('month');
-
-    return Object.entries(items)
-      .filter(([date]) => {
-        const currentDate = dayjs(date);
-        return currentDate.isValid() &&
-          currentDate.isSameOrAfter(selectedDateObj, 'day') &&
-          currentDate.isSameOrBefore(endOfMonth, 'day');
-      })
-      .sort(([dateA], [dateB]) => dayjs(dateA).diff(dayjs(dateB)))
-      .map(([date, activities]) => ({
-        date,
-        activities: activities.length > 0 ?
-          activities :
-          [{ id: 'empty', description: 'Nessuna attività', time: '', height: 50 }]
-      }));
+    return [{
+      date: selectedDateStr,
+      activities: activities
+    }];
   }, [items, selectedDate]);
-
-  useEffect(() => {
-    loadMonthData(currentMonth);
-  }, [currentMonth, loadMonthData]);
 
   const renderItem = useCallback(({ item }) => (
     <View style={styles.rowContainer}>
@@ -278,14 +254,20 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
           futureScrollRange={30}
         />
 
-        <FlatList
-          ref={flatListRef}
-          data={getCurrentMonthItems()}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.date}
-          contentContainerStyle={styles.listContent}
-          ListEmptyComponent={renderNoActivityMessage}
-        />
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#9900ee" />
+          </View>
+        ) : (
+          <FlatList
+            ref={flatListRef}
+            data={getCurrentDateActivities()}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.date}
+            contentContainerStyle={styles.listContent}
+            ListEmptyComponent={renderNoActivityMessage}
+          />
+        )}
       </CalendarProvider>
 
       <ActivityDetailModal
@@ -324,6 +306,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 50
   },
   noActivityContainer: {
     flex: 1,

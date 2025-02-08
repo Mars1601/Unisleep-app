@@ -7,6 +7,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -35,6 +36,7 @@ const daysOfWeek = [
 ];
 
 const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
     description: '',
     category: 'study',
@@ -148,7 +150,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
 
     let finalRepetition = 'never';
     if (form.editOption !== 'single') {
-      finalRepetition = form.repetition === 'Custom' 
+      finalRepetition = form.repetition === 'Custom'
         ? `${form.customFrequency}-${form.selectedDays.join('-')}`
         : repetitionOptions[form.repetition];
     }
@@ -165,10 +167,13 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
     };
 
     try {
+      setIsSubmitting(true);
       await onSubmit(formattedData);
       onClose();
     } catch (error) {
       showAlert(error.message || 'Error saving activity');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -222,7 +227,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
   const renderRepetitionSection = () => (
     <>
       <Text style={styles.fieldLabel}>Repetition</Text>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={[
           styles.inputField,
           form.editOption === 'single' && styles.inputFieldDisabled
@@ -231,8 +236,8 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
         disabled={form.editOption === 'single'}
       >
         <Text>
-          {form.repetition === 'Custom' 
-            ? `Custom (${form.customFrequency === 'weekly' ? 'Weekly' : 'Every Two Weeks'})` 
+          {form.repetition === 'Custom'
+            ? `Custom (${form.customFrequency === 'weekly' ? 'Weekly' : 'Every Two Weeks'})`
             : form.repetition}
         </Text>
         {form.editOption !== 'single' && (
@@ -247,7 +252,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
       )}
 
       {form.repetition === 'Custom' && form.editOption !== 'single' && (
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.customRepetitionButton}
           onPress={() => setShowCustomRepetitionPicker(true)}
         >
@@ -258,7 +263,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
       )}
     </>
   );
-  
+
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <ScrollView style={styles.container}>
@@ -378,8 +383,22 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
 
           {form.editOption !== 'single' && renderRepetitionSection()}
 
-          <TouchableOpacity style={styles.saveButton} onPress={handleSubmit}>
-            <Text style={styles.saveButtonText}>Save Changes</Text>
+          <TouchableOpacity
+            style={[
+              styles.saveButton,
+              isSubmitting && styles.saveButtonDisabled
+            ]}
+            onPress={handleSubmit}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color="#000" />
+                <Text style={[styles.saveButtonText, styles.loadingText]}>Saving Changes...</Text>
+              </View>
+            ) : (
+              <Text style={styles.saveButtonText}>Save Changes</Text>
+            )}
           </TouchableOpacity>
         </View>
 
@@ -389,13 +408,18 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
               dateType === 'date'
                 ? form.date
                 : dateType === 'start_time'
-                ? form.start_time
-                : form.end_time
+                  ? form.start_time
+                  : form.end_time
             }
             mode={dateType === 'date' ? 'date' : 'time'}
             is24Hour={true}
             display="default"
             onChange={onDateChange}
+            minimumDate={
+              dateType === 'endDate'
+                ? dayjs(form.date).toDate() // Per endDate, la data minima è la data dell'attività
+                : new Date() // Per le altre date, la data minima è oggi
+            }
           />
         )}
 
@@ -501,7 +525,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
           >
             <View style={styles.customModalContent} onStartShouldSetResponder={() => true}>
               <Text style={styles.modalTitle}>Custom Repetition</Text>
-              
+
               <View style={styles.frequencySection}>
                 <Text style={styles.sectionTitle}>Frequency</Text>
                 <View style={styles.frequencyOptions}>
@@ -842,11 +866,22 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     alignItems: 'center',
   },
+  saveButtonDisabled: {
+    opacity: 0.7,
+  },
   saveButtonText: {
     fontSize: 17,
     fontWeight: '500',
     color: '#000',
   },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    marginLeft: 8,
+  }
 });
 
 export default EditActivityModal;
