@@ -35,7 +35,7 @@ const daysOfWeek = [
   { label: 'Sunday', value: 'sun' }
 ];
 
-const AddActivityModal = ({ visible, onClose, onSubmit }) => {
+const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
   const [form, setForm] = useState({
     description: '',
     category: 'study',
@@ -193,6 +193,8 @@ const AddActivityModal = ({ visible, onClose, onSubmit }) => {
     try {
       setIsSubmitting(true);
       await onSubmit(formattedData);
+      setRefresh(true);
+      onClose();
     } catch (error) {
       if (error.message.includes('conflicts with existing activities')) {
         newErrors.end_time = true;

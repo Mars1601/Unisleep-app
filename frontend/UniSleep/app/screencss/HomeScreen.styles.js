@@ -73,23 +73,64 @@ const styles = StyleSheet.create({
     height: 120,
     position: 'relative',
   },
-  tutorialBox: {
-    width: Dimensions.get('window').width * 0.8,
-    padding: 20,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 10,
+  header: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: 'white',
+},
+
+  infoButton: {
+      marginRight: 15,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: '#6200ee',
+      justifyContent: 'center',
+      alignItems: 'center',
   },
+
+  infoButtonText: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      color: '#fff',
+  },
+
+  tutorialContainer: {
+      alignItems: 'center',
+      padding: 20,
+  },
+
+  tutorialBox: {
+      width: '90%',
+      padding: 20,
+      backgroundColor: '#f0f0f0',
+      borderRadius: 10,
+      alignItems: 'center',
+      marginBottom: 20,
+  },
+
   tutorialText: {
       fontSize: 18,
       textAlign: 'center',
   },
+
   buttonContainer: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       width: '80%',
-  }
+  },
+
+  navButton: {
+      fontSize: 20,
+      fontWeight: 'bold',
+      color: '#6200ee',
+  },
+
+
 });
 
 export default styles;

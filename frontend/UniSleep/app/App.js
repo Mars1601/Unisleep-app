@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { TouchableOpacity, Text } from "react-native";
+import styles from "./screencss/HomeScreen.styles";
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CalendarScreen from './screens/CalendarScreen';
 import ProfileScreen from './screens/ProfileScreen';
@@ -12,6 +14,7 @@ const Tab = createBottomTabNavigator();
 export default function BottomNavigation() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [refresh, setRefresh] = useState(false);
+  const [info, setInfo] = useState(false)
 
   useEffect(() => {
     const autoLogin = async () => {
@@ -63,9 +66,14 @@ export default function BottomNavigation() {
           headerStyle: {
             backgroundColor: 'white', 
           },
+          headerRight: () => (
+            <TouchableOpacity style={styles.infoButton} onPress={() => setInfo(!info)}>
+              <Text style={styles.infoButtonText}>{info ? 'X' : '?'}</Text>
+            </TouchableOpacity>
+          )          
         }} 
         >
-          {props => <HomeScreen {...props} isAuthenticated={isAuthenticated} />}
+          {props => <HomeScreen {...props} refresh={refresh} setRefresh={setRefresh} isAuthenticated={isAuthenticated} info={info} setInfo={setInfo}/>}
         </Tab.Screen>
       
       <Tab.Screen name="Calendar">

@@ -281,6 +281,7 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
       <AddActivityModal
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
+        setRefresh={setRefresh}
         onSubmit={async (formData) => {
           try {
             await API.addActivity(formData);
