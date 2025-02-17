@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://192.168.178.83:3001/api';
+const SERVER_URL = 'http://172.20.10.2:3001/api';
 
 const login = async (username, password) => {
   try {

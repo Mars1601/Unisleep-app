@@ -5,6 +5,7 @@ import styles from "../screencss/SleepScreen.styles";
 import API from "../API.mjs";
 import ActivityDetailModal from "../component/ActivityDetailModal";
 import dayjs from "dayjs";
+import { scheduleNotification } from "../component/NotificationModel";
 
 const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   const [currentTime, setCurrentTime] = useState(moment().format("HH:mm"));
@@ -26,6 +27,20 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         const data = [...suggested_activities, ...activities];
         const sortedActivities = data.sort((a, b) => a.start_time.localeCompare(b.start_time));
         setActivities(sortedActivities);
+        sortedActivities.forEach((activity) => {
+          if(activity.category === "power_nap"){
+            const startTime = moment(activity.start_time, "YYYY-MM-DDTHH:mm:ss").toDate();
+            const notificationTime = new Date(startTime.getTime() - 8 * 60 * 1000);
+            console.log(notificationTime)
+            if (moment().isBefore(notificationTime)){
+              scheduleNotification(
+                "Il tuo Power Nap inizierà fra 10 minuti!",
+                "Prepara un ambiente tranquillo per il tuo riposo.",
+                notificationTime
+              );              
+            }
+          }
+        })
       } catch (error) {
         console.error("Error fetching activities:", error);
       } finally {
