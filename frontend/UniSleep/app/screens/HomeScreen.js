@@ -10,7 +10,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
     const [stepIndex, setStepIndex] = useState(0);
-
+    const today = moment().format("YYYY-MM-DD")
     const tutorialSteps = [
         'Benvenuto in UniSleep! Questa app ti aiuta a monitorare il tuo sonno e le tue attività giornaliere.',
         'Nella schermata principale puoi vedere la tua qualità del sonno e le attività in corso.',
@@ -22,8 +22,18 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
 
     const fetchActivities = async () => {
         try {
-            const current = await API.getCurrentActivity();
-            const next = await API.getNextActivity();
+            const now = moment();
+            const activities = await API.getActivityByDate(today);
+            const suggestedActivities = await API.getSuggestedActivityByDate(today);
+            const allActivities = [...activities, ...suggestedActivities];
+            const current = allActivities.find(activity =>
+                moment(activity.start_time, "YYYY-MM-DDTHH:mm:ss").isSameOrBefore(now) &&
+                moment(activity.end_time, "YYYY-MM-DDTHH:mm:ss").isAfter(now)
+            );
+            const next = allActivities
+                .filter(activity => moment(activity.start_time, "YYYY-MM-DDTHH:mm:ss").isAfter(now))
+                .sort((a, b) => moment(a.start_time).diff(moment(b.start_time)))[0]; 
+
             setCurrentActivity(current);
             setNextActivity(next);
         } catch (error) {
