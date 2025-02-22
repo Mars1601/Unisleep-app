@@ -1,4 +1,4 @@
-import React, { act, useEffect, useState } from "react";
+import React, { act, useEffect, useState,useCallback } from "react";
 import { View, Text, FlatList, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from "react-native";
 import moment from "moment";
 import styles from "../screencss/SleepScreen.styles";
@@ -44,21 +44,42 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     return () => clearInterval(interval);
   }, []);
 
+  /*
   const handleEditActivity = (activity) => {
+    const selectedDate = dayjs(activity.date).startOf('day');
+    const startDateTime = dayjs(activity.start_time);
+        const endDateTime = dayjs(activity.end_time);
     if (!suggestedCategories.includes(activity.category) && moment(activity.end_time, "YYYY-MM-DDTHH:mm:ss").isAfter(moment())) {
       const formattedActivity = {
         id: activity.id,
         category: activity.category,
         description: activity.description,
-        time: `${dayjs(activity.start_time).format("HH:mm")}-${dayjs(activity.end_time).format("HH:mm")}`,
-        startTime: dayjs(activity.start_time),
-        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
+        date: selectedDate.format('YYYY-MM-DD'),
+        start_time: `${selectedDate.format('YYYY-MM-DD')}T${startDateTime.format('HH:mm:ss')}`,
+        end_time: `${selectedDate.format('YYYY-MM-DD')}T${endDateTime.format('HH:mm:ss')}`,
         repetition: activity.repetition,
       };
+      console.log(formattedActivity);
       setSelectedActivity(formattedActivity);
       setIsDetailModalVisible(true);
     }
-  };
+  };*/
+
+    const handleActivityPress = useCallback((activity) => {
+      const formattedActivity={
+              id: activity.id,
+              category: activity.category,
+              description: activity.description,
+              time: `${dayjs(activity.start_time).format('HH:mm')}-${dayjs(activity.end_time).format('HH:mm')}`,
+              startTime: dayjs(activity.start_time),
+              endTime: dayjs(activity.end_time),
+              height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
+              repetition: activity.repetition,
+              series_id: activity.series_id ? activity.series_id : null
+            }
+      setSelectedActivity(formattedActivity);
+      setIsDetailModalVisible(true);
+    }, []);
 
   const handleUpdateActivity = async (updatedActivity) => {
     try {
@@ -116,7 +137,6 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     }
     //put the line before the next activity 
     if (nextActivityIndex !== -1) {
-      console.log("nextActivityIndex", nextActivityIndex);
       return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex+0.5);
     }
   
@@ -144,7 +164,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     return (
       <View>
       {isCurrent && <View style={styles.currentTimeLine} />}
-        <TouchableOpacity onPress={() => handleEditActivity(item)} disabled={!isEditable}>
+        <TouchableOpacity onPress={() => handleActivityPress(item)} disabled={!isEditable}>
           <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
             <Text style={styles.time}>
               {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
@@ -193,6 +213,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         onClose={() => setIsDetailModalVisible(false)}
         onEdit={handleUpdateActivity}
         onDelete={handleDeleteActivity}
+        isSuggested={suggestedCategories.includes(selectedActivity?.category)}
       />
       <View style={[styles.currentTimeLine, { top: getCurrentTimePosition() - scrollY}]}/>
     </View>

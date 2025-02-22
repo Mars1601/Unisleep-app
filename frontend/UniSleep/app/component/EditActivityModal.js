@@ -35,7 +35,7 @@ const daysOfWeek = [
   { label: 'Sunday', value: 'sun' }
 ];
 
-const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
+const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
     description: '',
@@ -278,7 +278,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
         <CustomAlert message={alertMessage} isVisible={isAlertVisible} type={alertType} />
 
         <View style={styles.contentContainer}>
-          {activity?.repetition !== 'never' && (
+          {!isSuggested && activity?.repetition !== 'never' && (
             <View style={styles.editOptionsContainer}>
               <Text style={styles.fieldLabel}>Edit Options</Text>
               <View style={styles.editOptionsButtons}>
@@ -354,6 +354,8 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
             <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
           </TouchableOpacity>
 
+              {!isSuggested && (
+                <>
           <Text style={styles.fieldLabel}>Date*</Text>
           <TouchableOpacity
             style={[styles.inputField, formErrors.date && styles.inputError]}
@@ -362,6 +364,8 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
             <Text>{dayjs(form.date).format('YYYY-MM-DD')}</Text>
             <MaterialIcons name="calendar-today" size={20} color="#666" />
           </TouchableOpacity>
+          </>
+              )}
 
           <Text style={styles.fieldLabel}>Start Time*</Text>
           <TouchableOpacity
@@ -381,7 +385,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit }) => {
             <MaterialIcons name="access-time" size={20} color="#666" />
           </TouchableOpacity>
 
-          {form.editOption !== 'single' && renderRepetitionSection()}
+          {!isSuggested && form.editOption !== 'single' && renderRepetitionSection()}
 
           <TouchableOpacity
             style={[

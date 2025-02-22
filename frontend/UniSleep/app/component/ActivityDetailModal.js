@@ -18,7 +18,8 @@ const ActivityDetailModal = ({
   activity, 
   onClose, 
   onEdit, 
-  onDelete 
+  onDelete, 
+  isSuggested
 }) => {
 
   const [editModalVisible, setEditModalVisible] = useState(false);
@@ -130,6 +131,7 @@ const ActivityDetailModal = ({
       activity={activity}
       onClose={() => setEditModalVisible(false)}
       onSubmit={handleEditSubmit}  // Cambia questa riga da onEdit a handleEditSubmit
+      isSuggested={isSuggested}
     />
     )}
     </>
