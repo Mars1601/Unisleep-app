@@ -45,10 +45,10 @@ export default function SuggestedActivityDAO() {
         });
     };
 
-    this.deleteSuggestedActivity = (id, userid) => {
+    this.deleteSuggestedActivity = (id) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'DELETE FROM suggested_activities WHERE id = ? AND userid = ?';
-            db.run(query, [id, userid], function (err) {
+            const query = 'DELETE FROM suggested_activities WHERE id = ?';
+            db.run(query, [id], function (err) {
                 if (err) {
                     reject(err);
                 } else if (this.changes !== 1) {
@@ -116,10 +116,10 @@ export default function SuggestedActivityDAO() {
         })
     }
 
-   this.getSuggestedActivityById = (id, userid) => {
+   this.getSuggestedActivityById = (id) => {
     return new Promise((resolve, reject) => {
-        const query = 'SELECT * FROM suggested_activities WHERE id = ? AND userid = ?';
-        db.get(query, [id, userid], (err, row) => {
+        const query = 'SELECT * FROM suggested_activities WHERE id = ?';
+        db.get(query, [id], (err, row) => {
             if (err) {
                 reject(err);
             } else if (row) {

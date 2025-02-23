@@ -98,8 +98,8 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     }, []);
 
   const handleUpdateActivity = async (updatedActivity) => {
+    const isSuggested = suggestedCategories.includes(updatedActivity.category);
     try {
-      const isSuggested = suggestedCategories.includes(updatedActivity.category);
       if (isSuggested) {
         await API.editSuggestedActivity(updatedActivity);
       } else {
@@ -115,8 +115,14 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   };
   
   const handleDeleteActivity = async (id) => {
+    const activity = activities.find((activity) => activity.id === id);
+    const isSuggested = suggestedCategories.includes(activity.category);
     try {
-      await API.deleteActivity(id);
+      if (isSuggested) {
+        await API.deleteSuggestedActivity(id);
+      } else {
+        await API.deleteActivity(id);
+      }
       setIsDetailModalVisible(false);
       setRefresh(prev => !prev);
     } catch (err) {

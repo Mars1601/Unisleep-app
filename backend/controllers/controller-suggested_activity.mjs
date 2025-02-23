@@ -330,7 +330,7 @@ class SuggestedActivityController {
         }
     }
 
-    async deleteSuggestedActivity(id, userid) {
+    async deleteSuggestedActivity(id) {
         try {
             if (!id) {
                 throw new Error('Suggested task ID not specified.');
@@ -339,7 +339,7 @@ class SuggestedActivityController {
             const suggestedActivityDAO = new SuggestedActivityDAO();
             const currentTime = dayjs();
     
-            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id, userid);
+            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id);
     
             if (suggestedActivity.category === 'sleeping_time') {
                 throw new Error('It is not possible to delete an activity with category sleeping_time.');
@@ -350,7 +350,7 @@ class SuggestedActivityController {
                 throw new Error('It is not possible to delete a suggested activity for an hour that has already passed.');
             }
     
-            const result = await suggestedActivityDAO.deleteSuggestedActivity(id, userid);
+            const result = await suggestedActivityDAO.deleteSuggestedActivity(id);
     
             return result;  
         } catch (err) {

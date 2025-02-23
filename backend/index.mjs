@@ -251,7 +251,7 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
 
 app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
-      const result = await suggestedActivityController.deleteSuggestedActivity(Number(req.params.id), req.user);
+      const result = await suggestedActivityController.deleteSuggestedActivity(Number(req.params.id));
       res.status(200).json(result);
   } catch (err) {
       if (err.message === 'It is not possible to delete a suggested activity for an hour that has already passed.') {
