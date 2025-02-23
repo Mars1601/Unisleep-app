@@ -93,7 +93,6 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
               repetition: 'never',
               series_id: activity.series_id ? activity.series_id : null
             }
-            console.log(formattedActivity);
       setSelectedActivity(formattedActivity);
       setIsDetailModalVisible(true);
     }, []);
@@ -110,7 +109,6 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
       setIsDetailModalVisible(false);
       setError(null);
     } catch (err) {
-      console.log("errore", err);
       setError(err.message);
       throw err;
     }
