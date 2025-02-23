@@ -218,7 +218,7 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
       const suggestedActivity = {
           id: Number(req.params.id),
-          userid: req.user.id,
+          userid: 1,
           start_time: req.body.start_time,
           end_time: req.body.end_time,
       };

@@ -31,8 +31,8 @@ export default function SuggestedActivityDAO() {
 
     this.editSuggestedActivity = (suggestedActivity) => {
         return new Promise(async (resolve, reject) => {
-            const query = 'UPDATE suggested_activities SET start_time = ?, end_time = ? WHERE id = ? AND userid = ?';
-            db.run(query, [suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id, suggestedActivity.userid], function (err) {
+            const query = 'UPDATE suggested_activities SET start_time = ?, end_time = ? WHERE id = ?';
+            db.run(query, [suggestedActivity.start_time, suggestedActivity.end_time, suggestedActivity.id], function (err) {
                 if (err) {
                     reject(err);
                 }

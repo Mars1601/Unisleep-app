@@ -12,6 +12,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scrollY, setScrollY] = useState(0);
+   const [error, setError] = useState(null);
   const todayDate = moment().format("YYYY-MM-DD");
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
@@ -89,19 +90,28 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
               startTime: dayjs(activity.start_time),
               endTime: dayjs(activity.end_time),
               height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
-              repetition: activity.repetition,
+              repetition: 'never',
               series_id: activity.series_id ? activity.series_id : null
             }
+            console.log(formattedActivity);
       setSelectedActivity(formattedActivity);
       setIsDetailModalVisible(true);
     }, []);
 
   const handleUpdateActivity = async (updatedActivity) => {
+    console.log("dati inviati", updatedActivity);
     try {
-      await API.editActivity(updatedActivity);
+      const isSuggested = suggestedCategories.includes(updatedActivity.category);
+      if (isSuggested) {
+        await API.editSuggestedActivity(updatedActivity);
+      } else {
+        await API.editActivity(updatedActivity);
+      }
       setRefresh(prev => !prev);
       setIsDetailModalVisible(false);
+      setError(null);
     } catch (err) {
+      console.log("errore", err);
       setError(err.message);
       throw err;
     }

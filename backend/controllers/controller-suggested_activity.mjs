@@ -271,6 +271,7 @@ class SuggestedActivityController {
             }
             const OldActivityTime = dayjs(OldSuggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss'); 
             const NewActivityTime = dayjs(suggestedActivity.start_time, 'YYYY-MM-DDTHH:mm:ss');   
+            const NewActivityEndTime = dayjs(suggestedActivity.end_time, 'YYYY-MM-DDTHH:mm:ss');
             
             if (NewActivityTime.isAfter(NewActivityEndTime)) {
                 throw new Error('Start time cannot be after end time.');

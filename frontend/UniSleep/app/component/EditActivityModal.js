@@ -77,7 +77,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
       let customFreq = 'weekly';
       let selectedDays = [];
 
-      if (activity) {
+      if (activity && !isSuggested) {
         if (activity.repetition !== 'never') {
           const parts = activity.repetition.split('-');
           if (parts.length > 1) {
@@ -121,7 +121,6 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
       start_time: !form.start_time,
       end_time: !form.end_time
     };
-
     if (form.repetition === 'Custom' && form.editOption !== 'single' && form.selectedDays.length === 0) {
       showAlert('Please select at least one day for custom repetition');
       return;
@@ -155,7 +154,13 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
         : repetitionOptions[form.repetition];
     }
 
-    const formattedData = {
+    const formattedData = isSuggested ? {
+      id: activity?.id,
+      category: form.category,
+      date: selectedDate.format('YYYY-MM-DD'),
+      start_time: `${selectedDate.format('YYYY-MM-DD')}T${startDateTime.format('HH:mm:ss')}`,
+      end_time: `${selectedDate.format('YYYY-MM-DD')}T${endDateTime.format('HH:mm:ss')}`
+    } : {
       id: activity?.id,
       description: form.description,
       category: form.category,
@@ -165,7 +170,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
       repetition: finalRepetition,
       editOption: form.editOption
     };
-
+    
     try {
       setIsSubmitting(true);
       await onSubmit(formattedData);
@@ -332,26 +337,35 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
 
           <View style={styles.inputContainer}>
             <TextInput
-              style={styles.descriptionInput}
+              style={[
+                styles.descriptionInput,
+                isSuggested && styles.inputFieldDisabled
+              ]}
               placeholder="Description..."
               value={form.description}
               onChangeText={(text) => {
+                if (!isSuggested) {
                 setForm(prev => ({ ...prev, description: text }));
                 setCharCount(text.length);
+                }
               }}
               multiline
               maxLength={225}
+              editable={!isSuggested}
             />
             <Text style={styles.charCount}>{charCount} / 225</Text>
           </View>
 
           <Text style={styles.fieldLabel}>Category*</Text>
           <TouchableOpacity
-            style={[styles.inputField, formErrors.category && styles.inputError]}
+            style={[styles.inputField, formErrors.category && styles.inputError, isSuggested && styles.inputFieldDisabled]}
             onPress={() => setShowCategoryPicker(true)}
+            disabled={isSuggested}
           >
             <Text>{form.category.charAt(0).toUpperCase() + form.category.slice(1)}</Text>
+            {!isSuggested && (
             <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
+            )}
           </TouchableOpacity>
 
               {!isSuggested && (
@@ -615,6 +629,11 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
 };
 
 const styles = StyleSheet.create({
+  inputFieldDisabled: {
+    backgroundColor: '#f5f5f5',
+    borderColor: '#ddd',
+  },
+
   container: {
     flex: 1,
     backgroundColor: 'white',
