@@ -99,7 +99,6 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     }, []);
 
   const handleUpdateActivity = async (updatedActivity) => {
-    console.log("dati inviati", updatedActivity);
     try {
       const isSuggested = suggestedCategories.includes(updatedActivity.category);
       if (isSuggested) {

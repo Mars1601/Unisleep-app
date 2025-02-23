@@ -63,13 +63,15 @@ const ActivityDetailModal = ({
               </View>
 
               {/* Content */}
-              <ScrollView style={styles.detailsContainer}>
+              <ScrollView style={styles.detailsContainer}>ù
+              {!isSuggested && (
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Description</Text>
                   <Text style={styles.detailValue}>
                     {activity.description || 'No description'}
                   </Text>
                 </View>
+              )}
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Category</Text>
@@ -77,6 +79,7 @@ const ActivityDetailModal = ({
                     <Text style={styles.categoryText}>{activity.category}</Text>
                   </View>
                 </View>
+                
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Date</Text>
@@ -90,12 +93,14 @@ const ActivityDetailModal = ({
                   <Text style={styles.detailValue}>{activity.time}</Text>
                 </View>
 
+              {!isSuggested && (
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Repetition</Text>
                   <Text style={styles.detailValue}>
                     {activity.repetition || 'No repetition'}
                   </Text>
                 </View>
+              )}
               </ScrollView>
 
               {/* Action Buttons */}

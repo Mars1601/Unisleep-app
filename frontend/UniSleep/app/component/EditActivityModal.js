@@ -276,7 +276,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <MaterialIcons name="close" size={39} color="#000" />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Edit Activity</Text>
+          <Text style={styles.headerText}> {isSuggested ? "Edit Time" : "Edit Activity"}</Text>
           <View style={styles.placeholder} />
         </View>
 
@@ -335,6 +335,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
             </View>
           )}
 
+        {!isSuggested && (
           <View style={styles.inputContainer}>
             <TextInput
               style={[
@@ -355,6 +356,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
             />
             <Text style={styles.charCount}>{charCount} / 225</Text>
           </View>
+        )}
 
           <Text style={styles.fieldLabel}>Category*</Text>
           <TouchableOpacity
@@ -367,19 +369,6 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
             <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
             )}
           </TouchableOpacity>
-
-              {!isSuggested && (
-                <>
-          <Text style={styles.fieldLabel}>Date*</Text>
-          <TouchableOpacity
-            style={[styles.inputField, formErrors.date && styles.inputError]}
-            onPress={() => showPicker('date')}
-          >
-            <Text>{dayjs(form.date).format('YYYY-MM-DD')}</Text>
-            <MaterialIcons name="calendar-today" size={20} color="#666" />
-          </TouchableOpacity>
-          </>
-              )}
 
           <Text style={styles.fieldLabel}>Start Time*</Text>
           <TouchableOpacity
