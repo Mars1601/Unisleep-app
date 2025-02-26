@@ -1,7 +1,7 @@
-const SERVER_URL = 'http://172.20.10.2:3001/api';
+const SERVER_URL = 'http://192.168.116.215:3001/api';
 
 const login = async (username, password) => {
-  try {
+  try { 
     const response = await fetch(`${SERVER_URL}/sessions`, {
       method: 'POST',
       headers: {

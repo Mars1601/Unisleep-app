@@ -1,18 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
   FlatList,
+  ScrollView,
   Dimensions,
-  ActivityIndicator
+  ActivityIndicator,
+  Animated,
+  PanResponder
 } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
-import {
-  ExpandableCalendar,
-  CalendarProvider,
-} from 'react-native-calendars';
+import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 import { FAB } from 'react-native-paper';
 import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
@@ -24,211 +23,629 @@ import ActivityDetailModal from '../component/ActivityDetailModal';
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
-const ActivityItem = React.memo(({ item = {}, onActivityPress = () => {} }) => (
-  <TouchableOpacity
-    style={styles.activityItem}
-    onPress={() => onActivityPress(item)}
-  >
-    <View style={styles.activityContent}>
-      <Text style={styles.title}>{item.description === null ? 'Activity' : item.description}</Text>
-      <View style={styles.timeContainer}>
-        <Text style={styles.timeRange}>{item.time}</Text>
-      </View>
-      <View style={styles.categoryContainer}>
-        <Text style={styles.categoryText}>{item.category}</Text>
-      </View>
-    </View>
-  </TouchableOpacity>
-));
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const theme = {
-  todayButtonTextColor: '#9900ee',
-  selectedDayBackgroundColor: '#9900ee',
-  selectedDayTextColor: '#ffffff',
-  dotColor: '#9900ee',
-  agendaTodayColor: '#9900ee',
-  calendarBackground: '#ffffff',
-};
-
-const DateSection = ({ date = '' }) => (
-  <View style={styles.dateContainer}>
-    <Text style={styles.dayNumber}>{dayjs(date).format('D')}</Text>
-    <Text style={styles.dayName}>{dayjs(date).format('ddd').toUpperCase()}</Text>
-  </View>
-);
-
-const AgendaScreen = ({ refresh, setRefresh }) => {
-  const [items, setItems] = useState({});
-  const [markedDates, setMarkedDates] = useState({});
-  const [currentMonth, setCurrentMonth] = useState(dayjs().format('YYYY-MM'));
+const CalendarScreen = ({ refresh, setRefresh }) => {
+  // State for calendar views
+  const [viewMode, setViewMode] = useState('year'); // 'year', 'week'
   const [selectedDate, setSelectedDate] = useState(dayjs().format('YYYY-MM-DD'));
-  const [loading, setLoading] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(dayjs().format('YYYY'));
+  const [selectedMonth, setSelectedMonth] = useState(dayjs().format('MM'));
+  
+  // State for data
+  const [activities, setActivities] = useState({});
+  const [markedDates, setMarkedDates] = useState({});
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isModalVisible, setIsModalVisible] = useState(false);
+  
+  // State for modals
+  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
-  const flatListRef = React.useRef(null);
+  
+  // Refs for animations & swipe
+  const scrollX = useRef(new Animated.Value(0)).current;
+  const weekViewRef = useRef();
+  const yearPickerRef = useRef();
+  const yearScrollRef = useRef();
+  const currentMonthRef = useRef(null);
+  
+  // Performance optimization - prevent unnecessary renders
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
-  useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => {
-        setError(null);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [error]);
-
-  const processActivities = useCallback((activitiesData) => {
+  // Process activities data
+  const processActivities = (activitiesData) => {
     const processedItems = {};
     const marks = {};
 
     activitiesData.forEach(activity => {
-      const dateStr = dayjs(activity.start_time).format('YYYY-MM-DD');
+      const dateStr = dayjs(activity.date || activity.start_time).format('YYYY-MM-DD');
+      
       if (!processedItems[dateStr]) {
         processedItems[dateStr] = [];
         marks[dateStr] = { marked: true };
       }
+      
       processedItems[dateStr].push({
         id: activity.id,
         category: activity.category,
-        description: activity.description,
+        description: activity.description || activity.category,
         time: `${dayjs(activity.start_time).format('HH:mm')}-${dayjs(activity.end_time).format('HH:mm')}`,
         startTime: dayjs(activity.start_time),
         endTime: dayjs(activity.end_time),
-        height: Math.max(50, dayjs(activity.end_time).diff(dayjs(activity.start_time), 'minute') / 60 * 60),
-        repetition: activity.repetition,
-        series_id: activity.series_id ? activity.series_id : null
+        repetition: activity.repetition || 'never',
+        series_id: activity.series_id
       });
     });
 
+    // Sort activities by start time
     Object.keys(processedItems).forEach(date => {
       processedItems[date].sort((a, b) => a.startTime.diff(b.startTime));
     });
 
     setMarkedDates(marks);
-    if (flatListRef.current) {
-      flatListRef.current.scrollToOffset({ offset: 0, animated: true });
-    }
     return processedItems;
-  }, []);
+  };
 
-  const loadMonthData = useCallback(async (month) => {
+  // Load activities for the year
+  const loadYearActivities = async (year) => {
     try {
       setLoading(true);
-      const startDate = dayjs(month).startOf('month').format('YYYY-MM-DD');
-      const endDate = dayjs(month).endOf('month').format('YYYY-MM-DD');
-
-      const activitiesData = await API.fetchMonthActivities(startDate, endDate);
+      const startDate = `${year}-01-01`;
+      const endDate = `${year}-12-31`;
       
-      if (activitiesData.length === 0) {
-        setItems({});
-        setMarkedDates({});
-        return;
-      }
-
-      const newItems = processActivities(activitiesData);
-      setItems(newItems);
+      const activitiesData = await API.fetchMonthActivities(startDate, endDate);
+      const processedData = processActivities(activitiesData);
+      
+      setActivities(processedData);
     } catch (err) {
-      setError(err.message);
+      setError(`Error loading activities: ${err.message}`);
     } finally {
       setLoading(false);
     }
-  }, [processActivities]);
-
-  useEffect(() => {
-    loadMonthData(currentMonth);
-  }, [currentMonth, refresh]);
-
-  const handleMonthChange = useCallback((month) => {
-    const newMonth = dayjs(month.dateString).format('YYYY-MM');
-    setCurrentMonth(newMonth);
-    loadMonthData(newMonth);
-  }, [loadMonthData]);
-
-  const handleDateChange = useCallback((date) => {
-    setSelectedDate(date);
-    if (flatListRef.current) {
-      flatListRef.current.scrollToOffset({ offset: 0, animated: true });
-    }
-  }, []);
-
-  const refreshActivities = () => {
-    setRefresh(prev => !prev);
   };
 
-  const renderNoActivityMessage = () => (
-    <View style={styles.noActivityContainer}>
-      <MaterialIcons name="event-busy" size={48} color="#ccc" />
-      <Text style={styles.noActivityText}>No activities for this day</Text>
+  // Component initialization effect
+  useEffect(() => {
+    // When component mounts, set the initial year and month to the current date
+    const now = dayjs();
+    setSelectedYear(now.format('YYYY'));
+    setSelectedMonth(now.format('MM'));
+    
+    // Also make sure to set the selected date to today
+    setSelectedDate(now.format('YYYY-MM-DD'));
+    
+    // Load initial data
+    loadYearActivities(now.format('YYYY'));
+  }, []);
+  
+  // Load data when selected year changes or on refresh, but debounce it
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadYearActivities(selectedYear);
+    }, 300); // Debounce for 300ms to prevent excessive API calls
+    
+    return () => clearTimeout(timer);
+  }, [selectedYear, refresh]);
+
+  // Pan responder for week view swipe
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (evt, gestureState) => {
+        // Require a more deliberate gesture to trigger
+        return Math.abs(gestureState.dx) > 30;
+      },
+      onPanResponderMove: (evt, gestureState) => {
+        // Optional: You could add visual feedback here
+      },
+      onPanResponderRelease: (evt, gestureState) => {
+        // Determine direction based on gesture delta x
+        if (gestureState.dx < -100) { // Swipe LEFT = forward in time
+          const newDate = dayjs(selectedDate).add(1, 'day').format('YYYY-MM-DD');
+          setSelectedDate(newDate);
+        } else if (gestureState.dx > 100) { // Swipe RIGHT = back in time
+          const newDate = dayjs(selectedDate).subtract(1, 'day').format('YYYY-MM-DD');
+          setSelectedDate(newDate);
+        }
+      },
+    })
+  ).current;
+
+  // Handle smooth transition between year/month and week views
+  const animatedOpacity = useRef(new Animated.Value(1)).current;
+  const animatedTranslate = useRef(new Animated.Value(0)).current;
+  
+  // Effect to handle transition animations
+  useEffect(() => {
+    if (isTransitioning) {
+      // Start transition animations
+      Animated.parallel([
+        Animated.timing(animatedOpacity, {
+          toValue: 0.4,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(animatedTranslate, {
+          toValue: 20,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        // Reset animations
+        Animated.parallel([
+          Animated.timing(animatedOpacity, {
+            toValue: 1,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+          Animated.timing(animatedTranslate, {
+            toValue: 0,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      });
+    }
+  }, [isTransitioning, viewMode, animatedOpacity, animatedTranslate]);
+
+  // Effect to scroll to the currently selected month
+  useEffect(() => {
+    if (viewMode === 'year' && currentMonthRef.current && yearScrollRef.current) {
+      const timer = setTimeout(() => {
+        try {
+          currentMonthRef.current.measure((x, y, width, height, pageX, pageY) => {
+            yearScrollRef.current.scrollTo({
+              y: pageY - 100, // Subtract to show a bit of context
+              animated: true
+            });
+          });
+        } catch (error) {
+          console.log('Error measuring month position', error);
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [viewMode, selectedMonth]);
+
+  // Add a global effect to handle scrolling the week view to the selected date
+  useEffect(() => {
+    if (viewMode === 'week' && weekViewRef.current) {
+      // Wait for render to complete
+      const timer = setTimeout(() => {
+        // Scroll to the middle day (index 7 in our 15 days array)
+        weekViewRef.current.scrollTo({
+          x: 7 * (SCREEN_WIDTH / 7),
+          animated: false
+        });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedDate, viewMode]);
+
+  // Calendar navigation handlers
+  const goToToday = () => {
+    const today = dayjs().format('YYYY-MM-DD');
+    setSelectedDate(today);
+    setSelectedYear(dayjs().format('YYYY'));
+    setSelectedMonth(dayjs().format('MM'));
+    
+    // Always go to week view when Today is pressed
+    setViewMode('week');
+  };
+
+  const handleDateSelection = (date) => {
+    setSelectedDate(date);
+    setSelectedMonth(dayjs(date).format('MM'));
+    
+    // Set transition flag to optimize performance
+    setIsTransitioning(true);
+    setViewMode('week');
+    
+    // Clear transition flag after animation completes
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 300);
+  };
+  
+  const handleBackToYear = () => {
+    // Set transition flag to optimize performance
+    setIsTransitioning(true);
+    
+    // Make sure the year view shows the month of the selected date
+    setSelectedYear(dayjs(selectedDate).format('YYYY'));
+    setSelectedMonth(dayjs(selectedDate).format('MM'));
+    
+    // Switch to year view
+    setViewMode('year');
+    
+    // Clear transition flag after animation completes
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 300);
+  };
+
+  // Handle activity actions
+  const handleAddActivity = async (activityData) => {
+    try {
+      await API.addActivity(activityData);
+      await loadYearActivities(selectedYear);
+      setIsAddModalVisible(false);
+    } catch (err) {
+      setError(`Failed to add activity: ${err.message}`);
+    }
+  };
+
+  const handleEditActivity = async (updatedActivity) => {
+    try {
+      await API.editActivity(updatedActivity);
+      await loadYearActivities(selectedYear);
+      setIsDetailModalVisible(false);
+    } catch (err) {
+      setError(`Failed to update activity: ${err.message}`);
+    }
+  };
+
+  const handleDeleteActivity = async (id) => {
+    try {
+      await API.deleteActivity(id);
+      await loadYearActivities(selectedYear);
+      setIsDetailModalVisible(false);
+    } catch (err) {
+      setError(`Failed to delete activity: ${err.message}`);
+    }
+  };
+
+  const handleActivityPress = (activity) => {
+    setSelectedActivity(activity);
+    setIsDetailModalVisible(true);
+  };
+
+  // Calendar UI Components
+  
+  // Year view header (year picker + Today button)
+  const renderYearHeader = () => (
+    <View style={styles.yearHeader}>
+      <View style={styles.yearPickerContainer}>
+        <TouchableOpacity 
+          onPress={() => {
+            // Prevent rapid tapping by using isTransitioning flag
+            if (!isTransitioning) {
+              setIsTransitioning(true);
+              setSelectedYear((parseInt(selectedYear) - 1).toString());
+              
+              // Clear transition flag after a short delay
+              setTimeout(() => {
+                setIsTransitioning(false);
+              }, 300);
+            }
+          }}
+          disabled={isTransitioning}
+        >
+          <Ionicons name="chevron-back" size={24} color="#6200ee" />
+        </TouchableOpacity>
+        
+        <Text style={styles.yearText}>{selectedYear}</Text>
+        
+        <TouchableOpacity 
+          onPress={() => {
+            // Prevent rapid tapping by using isTransitioning flag
+            if (!isTransitioning) {
+              setIsTransitioning(true);
+              setSelectedYear((parseInt(selectedYear) + 1).toString());
+              
+              // Clear transition flag after a short delay
+              setTimeout(() => {
+                setIsTransitioning(false);
+              }, 300);
+            }
+          }}
+          disabled={isTransitioning}
+        >
+          <Ionicons name="chevron-forward" size={24} color="#6200ee" />
+        </TouchableOpacity>
+      </View>
+      
+      <TouchableOpacity 
+        style={styles.todayButton} 
+        onPress={goToToday}
+        disabled={isTransitioning}
+      >
+        <Text style={styles.todayButtonText}>Today</Text>
+      </TouchableOpacity>
     </View>
   );
 
-  const handleActivityPress = useCallback((activity) => {
-    setSelectedActivity(activity);
-    setIsDetailModalVisible(true);
-  }, []);
-
-  const handleEditActivity = useCallback(async (updatedActivity) => {
-    try {
-      await API.editActivity(updatedActivity);
-      refreshActivities();
-      setIsDetailModalVisible(false);
-      await loadMonthData(currentMonth);
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, [currentMonth, loadMonthData]);
-
-  const handleDeleteActivity = useCallback(async (id) => {
-    setIsDetailModalVisible(false);
-    try {
-      await API.deleteActivity(id);
-      refreshActivities();
-      await loadMonthData(currentMonth);
-      
-      const selectedDateStr = dayjs(selectedDate).format('YYYY-MM-DD');
-      if (!items[selectedDateStr] || items[selectedDateStr].length === 0) {
-        setMarkedDates(prev => {
-          const newMarkedDates = { ...prev };
-          delete newMarkedDates[selectedDateStr];
-          return newMarkedDates;
-        });
-      }
-    } catch (err) {
-      setError(err.message);
-    }
-  }, [currentMonth, loadMonthData, selectedDate, items]);
-
-  const getCurrentDateActivities = useCallback(() => {
-    const selectedDateStr = dayjs(selectedDate).format('YYYY-MM-DD');
-    const activities = items[selectedDateStr] || [];
+  // Render month in year view
+  const renderMonth = (monthNumber) => {
+    const month = parseInt(monthNumber);
+    const monthName = dayjs(`${selectedYear}-${String(month).padStart(2, '0')}-01`).format('MMMM');
+    const daysInMonth = dayjs(`${selectedYear}-${String(month).padStart(2, '0')}-01`).daysInMonth();
     
-    if (activities.length === 0) {
-      return [];
+    // Get first day of month (0 = Sunday, 1 = Monday, etc.)
+    const firstDayOfMonth = dayjs(`${selectedYear}-${String(month).padStart(2, '0')}-01`).day();
+    // Adjust to make Monday index 0
+    const firstDayIndex = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
+    
+    // Generate days
+    const days = [];
+    for (let i = 0; i < firstDayIndex; i++) {
+      days.push({ day: '', isEmpty: true });
     }
-
-    return [{
-      date: selectedDateStr,
-      activities: activities
-    }];
-  }, [items, selectedDate]);
-
-  const renderItem = useCallback(({ item }) => (
-    <View style={styles.rowContainer}>
-      <DateSection date={item.date} />
-      <View style={styles.activitiesColumn}>
-        {item.activities.map(activity => (
-          <ActivityItem
-            key={activity.id}
-            item={activity}
-            onActivityPress={handleActivityPress}
-          />
-        ))}
+    
+    for (let i = 1; i <= daysInMonth; i++) {
+      const date = `${selectedYear}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+      const isToday = date === dayjs().format('YYYY-MM-DD');
+      const isSelected = date === selectedDate;
+      const hasActivity = markedDates[date];
+      
+      days.push({
+        day: i,
+        date,
+        isToday,
+        isSelected,
+        hasActivity
+      });
+    }
+    
+    // Check if this month is the currently selected month
+    const isCurrentMonth = monthNumber === selectedMonth;
+    
+    return (
+      <View style={[
+        styles.monthContainer,
+      ]} key={month}>
+        <Text style={[
+          styles.monthName,
+        ]}>{monthName}</Text>
+        <View style={styles.daysOfWeekRow}>
+          <Text style={styles.dayOfWeekLabel}>Mon</Text>
+          <Text style={styles.dayOfWeekLabel}>Tue</Text>
+          <Text style={styles.dayOfWeekLabel}>Wed</Text>
+          <Text style={styles.dayOfWeekLabel}>Thu</Text>
+          <Text style={styles.dayOfWeekLabel}>Fri</Text>
+          <Text style={styles.dayOfWeekLabel}>Sat</Text>
+          <Text style={styles.dayOfWeekLabel}>Sun</Text>
+        </View>
+        <View style={styles.daysGrid}>
+          {days.map((day, index) => (
+            <TouchableOpacity
+              key={index}
+              style={[
+                styles.dayCell,
+                day.isEmpty && styles.emptyDayCell,
+                day.isToday && styles.todayCell,
+                day.isSelected && styles.selectedDayCell
+              ]}
+              onPress={() => day.date && handleDateSelection(day.date)}
+              disabled={day.isEmpty}
+            >
+              <Text style={[
+                styles.dayText,
+                day.isToday && styles.todayText,
+                day.isSelected && styles.selectedDayText
+              ]}>
+                {day.day}
+              </Text>
+              {day.hasActivity && (
+                <View style={[
+                  styles.activityDot,
+                  day.isToday && styles.todayDot,
+                  day.isSelected && styles.selectedDayDot
+                ]} />
+              )}
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
-    </View>
-  ), [handleActivityPress]);
+    );
+  };
 
+  // Render year view (all months)
+  const renderYearView = () => {
+    const months = [];
+    for (let i = 1; i <= 12; i++) {
+      months.push(String(i).padStart(2, '0'));
+    }
+    
+    return (
+      <View style={styles.yearView}>
+        {renderYearHeader()}
+        
+        <ScrollView 
+          ref={yearScrollRef}
+          contentContainerStyle={styles.monthsScrollContent}
+        >
+          {months.map(month => {
+            const isCurrentMonth = month === selectedMonth;
+            return (
+              <View 
+                key={month} 
+                ref={isCurrentMonth ? currentMonthRef : null}
+              >
+                {renderMonth(month)}
+              </View>
+            );
+          })}
+        </ScrollView>
+      </View>
+    );
+  };
+
+  // Week view header
+  const renderWeekHeader = () => {
+    const currentDayFormat = dayjs(selectedDate).format('MMMM YYYY');
+    
+    return (
+      <View style={styles.weekViewHeader}>
+        <TouchableOpacity onPress={handleBackToYear} style={styles.backButton}>
+          <Ionicons name="chevron-back" size={24} color="#6200ee" />
+        </TouchableOpacity>
+        
+        <Text style={styles.currentMonthText}>{currentDayFormat}</Text>
+        
+        <TouchableOpacity style={styles.todayButton} onPress={goToToday}>
+          <Text style={styles.todayButtonText}>Today</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  // Week view days row
+  const renderWeekDays = () => {
+    // Get the current date
+    const today = dayjs().format('YYYY-MM-DD');
+    
+    // Calculate start date (for 15 days view centered on selected date)
+    const startDay = dayjs(selectedDate).subtract(7, 'day');
+    
+    // Generate 15 days: 7 before selected, selected, and 7 after
+    const daysArray = [];
+    for (let i = 0; i < 22; i++) {
+      const currentDay = startDay.add(i, 'day');
+      const dayDate = currentDay.format('YYYY-MM-DD');
+      const isSelected = dayDate === selectedDate;
+      const isToday = dayDate === today;
+      const hasActivity = markedDates[dayDate];
+      
+      daysArray.push({
+        date: dayDate,
+        dayName: currentDay.format('ddd').toUpperCase(),
+        dayNumber: currentDay.date(),
+        isSelected,
+        isToday, 
+        hasActivity
+      });
+    }
+    
+    // Custom handler for manual date selection
+    const handleDayPress = (date) => {
+      setSelectedDate(date);
+    };
+    
+    return (
+      <View style={styles.weekDaysContainer}>
+        <ScrollView
+          ref={weekViewRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          decelerationRate="fast"
+          snapToAlignment="center"
+          contentContainerStyle={styles.weekDaysScroll}
+          onScrollEndDrag={(e) => {
+            // Get the current scroll position
+            const x = e.nativeEvent.contentOffset.x;
+            // Calculate which day is centered
+            const dayIndex = Math.round(x / (SCREEN_WIDTH / 7));
+            // If we moved to a new day, update selected date
+            if (dayIndex >= 0 && dayIndex < daysArray.length && dayIndex !== 7) {
+              setSelectedDate(daysArray[dayIndex].date);
+            }
+          }}
+        >
+          {daysArray.map((day, index) => (
+            <TouchableOpacity
+              key={index}
+              style={[
+                styles.weekDayCell,
+                day.isSelected && styles.selectedWeekDay,
+                day.isToday && styles.todayWeekDay
+              ]}
+              onPress={() => handleDayPress(day.date)}
+            >
+              <Text style={[
+                styles.weekDayName,
+                day.isSelected && styles.selectedWeekDayText
+              ]}>
+                {day.dayName}
+              </Text>
+              <View style={[
+                styles.weekDayNumber,
+                day.isSelected && styles.selectedWeekDayNumber,
+                day.isToday && styles.todayWeekDayNumber
+              ]}>
+                <Text style={[
+                  styles.weekDayNumberText,
+                  day.isSelected && styles.selectedWeekDayNumberText,
+                  day.isToday && styles.todayWeekDayNumberText,
+                  day.isSelected && day.isToday && styles.selectedWeekDayNumberText
+                ]}>
+                  {day.dayNumber}
+                </Text>
+              </View>
+              {day.hasActivity && (
+                <View style={[
+                  styles.weekDayDot,
+                  day.isSelected && styles.selectedWeekDayDot
+                ]} />
+              )}
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    );
+  };
+
+  // Activities list for selected day in week view
+  const renderDayActivities = () => {
+    const selectedDateActivities = activities[selectedDate] || [];
+    
+    if (loading) {
+      return (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#6200ee" />
+        </View>
+      );
+    }
+    
+    const selectedDay = dayjs(selectedDate);
+    
+    return (
+      <View 
+        style={styles.activitiesContainer}
+        {...panResponder.panHandlers}
+      >
+        <View style={styles.selectedDayInfo}>
+          <Text style={styles.selectedDayNumber}>{selectedDay.date()}</Text>
+          <Text style={styles.selectedDayName}>{selectedDay.format('ddd').toUpperCase()}</Text>
+        </View>
+        
+        {selectedDateActivities.length === 0 ? (
+          <View style={styles.emptyActivitiesContainer}>
+            <Text style={styles.emptyActivitiesText}>No activities for this day</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={selectedDateActivities}
+            keyExtractor={item => item.id.toString()}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.activityCard}
+                onPress={() => handleActivityPress(item)}
+              >
+                <Text style={styles.activityTitle}>{item.description}</Text>
+                <Text style={styles.activityTime}>{item.time}</Text>
+                <View style={styles.categoryLabel}>
+                  <Text style={styles.categoryText}>{item.category}</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+            contentContainerStyle={styles.activitiesList}
+          />
+        )}
+      </View>
+    );
+  };
+
+  // Render week view
+  const renderWeekView = () => (
+    <View style={styles.weekView}>
+      {renderWeekHeader()}
+      {renderWeekDays()}
+      {renderDayActivities()}
+    </View>
+  );
+
+  // Main render
   return (
     <View style={styles.container}>
       {error && (
@@ -236,40 +653,26 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
-
-      <CalendarProvider
-        date={selectedDate}
-        theme={theme}
-        onMonthChange={handleMonthChange}
-        onDateChanged={handleDateChange}
-        showTodayButton
-        scrollEnabled={true}
+      
+      <Animated.View 
+        style={[
+          styles.mainContent, 
+          {
+            opacity: animatedOpacity,
+            transform: [{ translateY: animatedTranslate }]
+          }
+        ]}
       >
-        <ExpandableCalendar
-          closeOnDayPress={true}
-          firstDay={1}
-          markedDates={markedDates}
-          theme={theme}
-          pastScrollRange={20}
-          futureScrollRange={30}
-        />
-
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#9900ee" />
-          </View>
-        ) : (
-          <FlatList
-            ref={flatListRef}
-            data={getCurrentDateActivities()}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.date}
-            contentContainerStyle={styles.listContent}
-            ListEmptyComponent={renderNoActivityMessage}
-          />
-        )}
-      </CalendarProvider>
-
+        {viewMode === 'year' ? renderYearView() : renderWeekView()}
+      </Animated.View>
+      
+      <FAB
+        style={styles.fab}
+        icon="plus"
+        color="#ffffff"
+        onPress={() => setIsAddModalVisible(true)}
+      />
+      
       <ActivityDetailModal
         visible={isDetailModalVisible}
         activity={selectedActivity}
@@ -277,27 +680,13 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
         onEdit={handleEditActivity}
         onDelete={handleDeleteActivity}
       />
-
+      
       <AddActivityModal
-        visible={isModalVisible}
-        onClose={() => setIsModalVisible(false)}
+        visible={isAddModalVisible}
+        onClose={() => setIsAddModalVisible(false)}
+        selectedDate={selectedDate}
+        onSubmit={handleAddActivity}
         setRefresh={setRefresh}
-        onSubmit={async (formData) => {
-          try {
-            await API.addActivity(formData);
-            refreshActivities();
-            setIsModalVisible(false);
-            loadMonthData(currentMonth);
-          } catch (err) {
-            throw err;
-          }
-        }}
-      />
-
-      <FAB
-        style={styles.fab}
-        icon="plus"
-        onPress={() => setIsModalVisible(true)}
       />
     </View>
   );
@@ -306,93 +695,10 @@ const AgendaScreen = ({ refresh, setRefresh }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#ffffff',
   },
-  loadingContainer: {
+  mainContent: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 50
-  },
-  noActivityContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: Dimensions.get('window').height * 0.1,
-    padding: 20
-  },
-  noActivityText: {
-    fontSize: 18,
-    color: '#ccc',
-    marginTop: 10,
-  },
-  rowContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginVertical: 8,
-    marginHorizontal: 16,
-  },
-  dateContainer: {
-    width: 60,
-    padding: 12,
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  dayNumber: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2d3436',
-  },
-  dayName: {
-    fontSize: 12,
-    color: '#636e72',
-    marginTop: 4,
-  },
-  activitiesColumn: {
-    flex: 1,
-  },
-  activityItem: {
-    backgroundColor: 'white',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  timeContainer: {
-    marginLeft: 1,
-    marginBottom: 4,
-    minWidth: 80,
-  },
-  timeRange: {
-    fontSize: 13,
-    color: '#2d3436',
-    fontWeight: '500',
-  },
-  activityContent: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 19,
-    color: '#2d3436',
-    marginBottom: 2,
-  },
-  categoryContainer: {
-    backgroundColor: '#f0f0f0',
-    borderRadius: 9,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    alignSelf: 'flex-start',
-  },
-  categoryText: {
-    fontSize: 12,
-    color: '#636e72',
-  },
-  listContent: {
-    paddingBottom: 80,
   },
   errorContainer: {
     backgroundColor: '#ffebee',
@@ -403,20 +709,291 @@ const styles = StyleSheet.create({
     top: 10,
     left: 10,
     right: 10,
-    zIndex: 1,
+    zIndex: 10,
   },
   errorText: {
-    color: '#dc3545',
+    color: '#d32f2f',
     textAlign: 'center',
   },
-  fab: {
-    position: 'absolute',
-    margin: 10,
-    right: 7,
-    bottom: 7,
-    borderRadius: 50,
-    backgroundColor: '#9900ee',
+  
+  // Year view styles
+  yearView: {
+    flex: 1,
   },
+  yearHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  yearPickerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  yearText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    paddingHorizontal: 10,
+  },
+  todayButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 15,
+  },
+  todayButtonText: {
+    color: '#6200ee',
+    fontWeight: '500',
+  },
+  monthsScrollContent: {
+    padding: 16,
+  },
+  monthContainer: {
+    marginBottom: 24,
+  },
+  monthName: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 10,
+    color: '#333',
+  },
+  daysOfWeekRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 8,
+  },
+  dayOfWeekLabel: {
+    fontSize: 12,
+    color: '#757575',
+    width: (SCREEN_WIDTH - 32) / 7,
+    textAlign: 'center',
+  },
+  daysGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  dayCell: {
+    width: (SCREEN_WIDTH - 32) / 7,
+    height: 40,
+    border: 3,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyDayCell: {
+    backgroundColor: 'transparent',
+  },
+  todayCell: {
+    width: 36,
+    height: 36,
+    backgroundColor: '#6200ee',
+    borderRadius: 20,
+  },
+  selectedDayCell: {
+    width: 36,
+    height: 36,
+    backgroundColor: '#6200ee',
+    borderRadius: 20,
+  },
+  dayText: {
+    fontSize: 14,
+    color: '#212121',
+  },
+  todayText: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  selectedDayText: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  activityDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#6200ee',
+    position: 'absolute',
+    bottom: 5,
+  },
+  todayDot: {
+    backgroundColor: '#ffffff',
+  },
+  selectedDayDot: {
+    backgroundColor: '#ffffff',
+  },
+  
+  // Week view styles
+  weekView: {
+    flex: 1,
+  },
+  weekViewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  backButton: {
+    padding: 4,
+  },
+  currentMonthText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#212121',
+  },
+  weekDaysContainer: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    paddingVertical: 8,
+  },
+  weekDaysScroll: {
+    paddingHorizontal: 8,
+  },
+  weekDayCell: {
+    width: SCREEN_WIDTH / 7,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  weekDayName: {
+    fontSize: 11,
+    color: '#757575',
+    marginBottom: 6,
+  },
+  weekDayNumber: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  weekDayNumberText: {
+    fontSize: 17,
+    fontWeight: '500',
+    color: '#212121',
+  },
+  selectedWeekDay: {
+    backgroundColor: 'transparent',
+  },
+  selectedWeekDayText: {
+    color: '#6200ee',
+  },
+  selectedWeekDayNumber: {
+    backgroundColor: '#6200ee',
+  },
+  selectedWeekDayNumberText: {
+    color: '#ffffff',
+  },
+  todayWeekDay: {
+    backgroundColor: 'transparent',
+  },
+  todayWeekDayNumber: {
+    borderWidth: 1,
+    borderColor: '#6200ee',
+  },
+  todayWeekDayNumberText: {
+    color: '#6200ff',
+  },
+  weekDayDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#6200ee',
+    marginTop: 3,
+  },
+  selectedWeekDayDot: {
+    backgroundColor: '#6200ee',
+  },
+  
+  // Activities display
+  activitiesContainer: {
+    flex: 1,
+    backgroundColor: '#fafafa',
+  },
+  selectedDayInfo: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#ffffff',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  selectedDayNumber: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#212121',
+    marginRight: 8,
+  },
+  selectedDayName: {
+    fontSize: 14,
+    color: '#757575',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyActivitiesContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  emptyActivitiesText: {
+    fontSize: 16,
+    color: '#9e9e9e',
+  },
+  activitiesList: {
+    padding: 16,
+    paddingBottom: 80,
+  },
+  activityCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  activityTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#212121',
+    marginBottom: 6,
+  },
+  activityTime: {
+    fontSize: 14,
+    color: '#757575',
+    marginBottom: 8,
+  },
+  categoryLabel: {
+    backgroundColor: '#f5f5f5',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  categoryText: {
+    fontSize: 12,
+    color: '#616161',
+  },
+  
+  // FAB
+  fab: {
+    borderRadius: 28,
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    backgroundColor: '#6200ee',
+  }
 });
 
-export default AgendaScreen;
+export default CalendarScreen;

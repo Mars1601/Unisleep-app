@@ -63,7 +63,7 @@ const ActivityDetailModal = ({
               </View>
 
               {/* Content */}
-              <ScrollView style={styles.detailsContainer}>ù
+              <ScrollView style={styles.detailsContainer}>
               {!isSuggested && (
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Description</Text>

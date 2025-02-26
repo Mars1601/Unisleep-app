@@ -77,7 +77,7 @@ export default function BottomNavigation() {
           {props => <HomeScreen {...props} refresh={refresh} setRefresh={setRefresh} isAuthenticated={isAuthenticated} info={info} setInfo={setInfo}/>}
         </Tab.Screen>
       
-      <Tab.Screen name="Calendar">
+      <Tab.Screen name="Calendar" options={{headerShown: false}}>
         {(props) => <CalendarScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
       </Tab.Screen>
       <Tab.Screen name="Sleep">
