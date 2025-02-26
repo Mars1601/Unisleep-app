@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://172.20.10.2:3001/api';
+const SERVER_URL = 'http://192.168.1.44:3001/api';
 
 const login = async (username, password) => {
   try {
@@ -175,6 +175,7 @@ const getNextActivity = async () => {
     
 //edit Activity
 const editActivity= async (activity) => {
+  console.log(activity);
   try {
     const response = await fetch(`${SERVER_URL}/activities/${activity.id}`, {
       method: 'PUT',
@@ -239,14 +240,14 @@ const getSuggestedActivityByDate = async (date) => {
 };
 
 
-const editSuggestedActivity = async (id, activityData) => {
+const editSuggestedActivity = async (suggested_activity) => {
   try {
-    const response = await fetch(`${SERVER_URL}/suggested-activities/${id}`, {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/${suggested_activity.id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(activityData),
+      body: JSON.stringify(suggested_activity),
       credentials: 'include'
     });
     
