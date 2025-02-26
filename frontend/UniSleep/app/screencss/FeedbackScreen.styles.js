@@ -18,8 +18,8 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     starsContainer: {
-        flexDirection: "row", // Allinea le stelle orizzontalmente
-        gap: 10, // Aggiunge spazio tra le stelle
+        flexDirection: "row", 
+        gap: 10, 
     },
     star: {
         fontSize: 24,
@@ -36,6 +36,20 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: "bold",
     },
+    closeButton: {
+        position: "absolute",
+        top: 20,
+        right: 20,
+        backgroundColor: "#ddd",
+        borderRadius: 20,
+        padding: 8,
+        zIndex: 10, 
+    },
+    closeButtonText: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#333",
+    }
 });
 
 export default styles;

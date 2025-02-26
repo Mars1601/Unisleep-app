@@ -26,23 +26,28 @@ const FeedbackPage = () => {
 
     return(
         <ScrollView style={styles.container}>
-            {questions.map((question, index) => (
-                <View key={index} style={styles.questionContainer}>
-                    <Text style={styles.questionText}>{question}</Text>
-                    <View style={styles.starsContainer}>
-                        {[1,2,3,4,5].map((star)=> (
-                            <TouchableOpacity key={star} onPress={() => handleRating(index,star)}>
-                                <Text style={styles.star}>
-                                    {ratings[index] >= star ? "★" : "☆"}
-                                </Text>
-                            </TouchableOpacity>
-                        ))}
-                    </View>
-                </View>
-            ))}
-            <TouchableOpacity onPress={handleSubmit} style={styles.button}>
-                <Text style={styles.buttonText}>Send</Text>
+            <TouchableOpacity style={styles.closeButton}>
+                <Text style={styles.closeButtonText}>X</Text>
             </TouchableOpacity>
+            <ScrollView>
+                {questions.map((question, index) => (
+                    <View key={index} style={styles.questionContainer}>
+                        <Text style={styles.questionText}>{question}</Text>
+                        <View style={styles.starsContainer}>
+                            {[1,2,3,4,5].map((star)=> (
+                                <TouchableOpacity key={star} onPress={() => handleRating(index,star)}>
+                                    <Text style={styles.star}>
+                                        {ratings[index] >= star ? "★" : "☆"}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    </View>
+                ))}
+                <TouchableOpacity onPress={handleSubmit} style={styles.button}>
+                    <Text style={styles.buttonText}>Send</Text>
+                </TouchableOpacity>
+            </ScrollView>
         </ScrollView>
     )
 }
