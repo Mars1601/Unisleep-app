@@ -6,7 +6,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import CalendarScreen from './screens/CalendarScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import SleepScreen from './screens/SleepScreen';
-import HomeScreen from "./screens/HomeScreen";  // ✅ Importa il vero HomeScreen
+import HomeScreen from "./screens/HomeScreen";  
+import FeedbackScreen from "./screens/FeedbackScreen";
 import API from './API.mjs';
 
 const Tab = createBottomTabNavigator();
@@ -83,6 +84,7 @@ export default function BottomNavigation() {
         {(props) => <SleepScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
       </Tab.Screen>
       <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Feedback" component={FeedbackScreen}></Tab.Screen>
     </Tab.Navigator>
   );
 }

@@ -30,7 +30,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         sortedActivities.forEach((activity) => {
           if(activity.category === "power_nap"){
             const startTime = moment(activity.start_time, "YYYY-MM-DDTHH:mm:ss").toDate();
-            const notificationTime = new Date(startTime.getTime() - 8 * 60 * 1000);
+            const notificationTime = new Date(startTime.getTime() - 10 * 60 * 1000);
             console.log(notificationTime)
             if (moment().isBefore(notificationTime)){
               scheduleNotification(
