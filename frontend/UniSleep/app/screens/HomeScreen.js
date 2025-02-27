@@ -6,7 +6,7 @@ import moment from 'moment';
 import Svg, { Circle } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
 
-const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
+const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => {
     const [currentActivity, setCurrentActivity] = useState(null);
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -23,6 +23,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
     ];
 
     const fetchActivities = async () => {
+        if (!isAuthenticated) return;
         try {
             const now = moment();
             const activities = await API.getActivityByDate(today);
@@ -46,17 +47,19 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
     };
 
     useEffect(() => {
-        fetchActivities();
-        const interval = setInterval(fetchActivities, 60000);
-        return () => clearInterval(interval);
-    }, []);
+        if (isAuthenticated) {
+            fetchActivities();
+            const interval = setInterval(fetchActivities, 60000);
+            return () => clearInterval(interval);
+        }
+    }, [refresh, isAuthenticated]);
 
     useEffect(() => {
-        if (refresh) {
+        if (refresh && isAuthenticated) {
             fetchActivities();
             setRefresh(false);
         }
-    }, [refresh]);
+    }, [refresh, isAuthenticated]);
 
     const radius = 50;
     const strokeWidth = 8;
