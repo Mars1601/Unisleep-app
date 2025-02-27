@@ -11,14 +11,15 @@ import {
   Animated,
   PanResponder
 } from 'react-native';
-import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-import { FAB } from 'react-native-paper';
+import {Ionicons } from '@expo/vector-icons';
+import {FAB } from 'react-native-paper';
 import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import API from '../API.mjs';
 import AddActivityModal from '../component/AddActivityModal';
 import ActivityDetailModal from '../component/ActivityDetailModal';
+import YearPicker from '../component/YearPicker'; // Import our new YearPicker component
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -300,50 +301,31 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     setIsDetailModalVisible(true);
   };
 
+  // Handle year change from our new YearPicker
+  const handleYearChange = (year) => {
+    if (!isTransitioning) {
+      setIsTransitioning(true);
+      setSelectedYear(year);
+      
+      // Clear transition flag after animation completes
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 300);
+    }
+  };
+
   // Calendar UI Components
   
-  // Year view header (year picker + Today button)
+  // Year view header (year picker + Today button) - MODIFIED to use our new YearPicker
   const renderYearHeader = () => (
     <View style={styles.yearHeader}>
-      <View style={styles.yearPickerContainer}>
-        <TouchableOpacity 
-          onPress={() => {
-            // Prevent rapid tapping by using isTransitioning flag
-            if (!isTransitioning) {
-              setIsTransitioning(true);
-              setSelectedYear((parseInt(selectedYear) - 1).toString());
-              
-              // Clear transition flag after a short delay
-              setTimeout(() => {
-                setIsTransitioning(false);
-              }, 300);
-            }
-          }}
-          disabled={isTransitioning}
-        >
-          <Ionicons name="chevron-back" size={24} color="#6200ee" />
-        </TouchableOpacity>
-        
-        <Text style={styles.yearText}>{selectedYear}</Text>
-        
-        <TouchableOpacity 
-          onPress={() => {
-            // Prevent rapid tapping by using isTransitioning flag
-            if (!isTransitioning) {
-              setIsTransitioning(true);
-              setSelectedYear((parseInt(selectedYear) + 1).toString());
-              
-              // Clear transition flag after a short delay
-              setTimeout(() => {
-                setIsTransitioning(false);
-              }, 300);
-            }
-          }}
-          disabled={isTransitioning}
-        >
-          <Ionicons name="chevron-forward" size={24} color="#6200ee" />
-        </TouchableOpacity>
-      </View>
+      {/* Replace the old year picker with our new component */}
+      <YearPicker
+        selectedYear={selectedYear}
+        onYearChange={handleYearChange}
+        minYear={2000}
+        maxYear={parseInt(dayjs().format('YYYY')) + 10}
+      />
       
       <TouchableOpacity 
         style={styles.todayButton} 
@@ -355,7 +337,6 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     </View>
   );
 
-  // Render month in year view
   const renderMonth = (monthNumber) => {
     const month = parseInt(monthNumber);
     const monthName = dayjs(`${selectedYear}-${String(month).padStart(2, '0')}-01`).format('MMMM');
@@ -394,9 +375,14 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
       <View style={[
         styles.monthContainer,
       ]} key={month}>
-        <Text style={[
-          styles.monthName,
-        ]}>{monthName}</Text>
+        <View style={styles.monthHeaderContainer}>
+          <Text style={[
+            styles.monthName,
+          ]}>{monthName}</Text>
+          {loading && (
+            <ActivityIndicator size="small" color="#6200ee" style={styles.monthLoadingIndicator} />
+          )}
+        </View>
         <View style={styles.daysOfWeekRow}>
           <Text style={styles.dayOfWeekLabel}>Mon</Text>
           <Text style={styles.dayOfWeekLabel}>Tue</Text>
@@ -495,10 +481,10 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     // Get the current date
     const today = dayjs().format('YYYY-MM-DD');
     
-    // Calculate start date (for 15 days view centered on selected date)
+    // Calculate start date (for 22 days view centered on selected date)
     const startDay = dayjs(selectedDate).subtract(7, 'day');
     
-    // Generate 15 days: 7 before selected, selected, and 7 after
+    // Generate 22 days: 7 before selected, selected, and 14 after
     const daysArray = [];
     for (let i = 0; i < 22; i++) {
       const currentDay = startDay.add(i, 'day');
@@ -692,6 +678,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   );
 };
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -748,8 +735,18 @@ const styles = StyleSheet.create({
     color: '#6200ee',
     fontWeight: '500',
   },
+    monthHeaderContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  monthLoadingIndicator: {
+    marginLeft: 10,
+  },
   monthsScrollContent: {
     padding: 16,
+    paddingBottom: 45,
+
   },
   monthContainer: {
     marginBottom: 24,
