@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://192.168.116.215:3001/api';
+const SERVER_URL = 'http://172.20.10.2:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -295,6 +295,33 @@ const checkSuggestedActivity = async (id) => {
   }
 }
 
+const addFeedback = async (ratings) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/feedback`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        "q1": ratings[0],
+        "q2": ratings[1],
+        "q3": ratings[2],
+        "q4": ratings[3],
+        "q5": ratings[4],
+      }),
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to create routine');
+    }
+    return await response.json();
+  }catch (error) {
+    throw new Error(`Failed to create feedbacl: ${error.message}`);
+  }
+}
+
 const API = {
   login,
   logout,
@@ -311,7 +338,8 @@ const API = {
   deleteSuggestedActivity,
   checkSuggestedActivity,
   editActivity,
-  deleteRepeatedActivities
+  deleteRepeatedActivities,
+  addFeedback,
   // Aggiungi altre chiamate API qui
 };
 

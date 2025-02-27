@@ -135,7 +135,7 @@ const ActivityDetailModal = ({
       visible={editModalVisible}
       activity={activity}
       onClose={() => setEditModalVisible(false)}
-      onSubmit={handleEditSubmit}  // Cambia questa riga da onEdit a handleEditSubmit
+      onSubmit={handleEditSubmit}  
       isSuggested={isSuggested}
     />
     )}

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import styles from "../screencss/FeedbackScreen.styles";
-const FeedbackPage = () => {
+import API from "../API.mjs";
+const FeedbackPage = ({setFeedback}) => {
     const questions = [
         "Do you wake up feeling rested and refreshed?",
         "How many hours of sleep do you usually get per night?",
@@ -13,6 +14,7 @@ const FeedbackPage = () => {
         
     ];
     const [ratings, setRatings] = useState(Array(questions.length).fill(0));
+    const [showMessage, setShowMessage] = useState(false);
 
     const handleRating = (index, value) => {
         const newRatings = [...ratings];
@@ -20,13 +22,24 @@ const FeedbackPage = () => {
         setRatings(newRatings);
     };
 
-    const handleSubmit = () => {
-        console.log("Thank you for your feedback!");
+    const handleSubmit = async () => {
+        await API.addFeedback(ratings);
+        setShowMessage(true);
+        setTimeout(() => {
+            setShowMessage(false);
+            setFeedback(false);
+        }, 1000);
     };
 
     return(
-        <ScrollView style={styles.container}>
-            <TouchableOpacity style={styles.closeButton}>
+        <View style={styles.container}>
+            {showMessage ? (
+                    <View style={styles.messageContainer}>
+                        <Text style={styles.messageText}>Thank you for your feedback!</Text>
+                    </View>
+                ) : (
+                    <ScrollView style={styles.container}>
+            <TouchableOpacity style={styles.closeButton} onPress={() => setFeedback(false)}>
                 <Text style={styles.closeButtonText}>X</Text>
             </TouchableOpacity>
             <ScrollView>
@@ -47,8 +60,11 @@ const FeedbackPage = () => {
                 <TouchableOpacity onPress={handleSubmit} style={styles.button}>
                     <Text style={styles.buttonText}>Send</Text>
                 </TouchableOpacity>
+                
             </ScrollView>
         </ScrollView>
+                )}
+        </View>
     )
 }
 

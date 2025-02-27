@@ -49,7 +49,25 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: "bold",
         color: "#333",
-    }
+    },
+    messageContainer: {
+        position: "absolute",
+        top: "70%",  
+        left: "10%", 
+        right: "10%",
+        backgroundColor: "rgba(0, 0, 0, 0.8)", 
+        padding: 20,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 10, 
+    },
+    messageText: {
+        fontSize: 20,
+        fontWeight: "bold",
+        color: "white",
+        textAlign: "center",
+    },
 });
 
 export default styles;

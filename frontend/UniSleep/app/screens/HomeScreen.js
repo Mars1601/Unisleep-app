@@ -4,12 +4,14 @@ import styles from '../screencss/HomeScreen.styles';
 import API from '../API.mjs';
 import moment from 'moment';
 import Svg, { Circle } from 'react-native-svg';
+import FeedbackPage from './FeedbackScreen';
 
 const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
     const [currentActivity, setCurrentActivity] = useState(null);
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
     const [stepIndex, setStepIndex] = useState(0);
+    const [feedback, setFeedback] = useState(false);
     const today = moment().format("YYYY-MM-DD")
     const tutorialSteps = [
         'Benvenuto in UniSleep! Questa app ti aiuta a monitorare il tuo sonno e le tue attività giornaliere.',
@@ -99,65 +101,82 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
             </View>
         );
     }
-
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Today Sleep Quality</Text>
-            <View style={styles.circleContainer}>
-                <Svg width="120" height="120" viewBox="0 0 120 120">
-                    <Circle cx="60" cy="60" r={radius} stroke="#E0E0E0" strokeWidth={strokeWidth} fill="none" />
-                    <Circle cx="60" cy="60" r={radius} stroke="#6200ee" strokeWidth={strokeWidth} fill="none"
-                        strokeDasharray={circumference} strokeDashoffset={circumference - progress} strokeLinecap="round"
-                        rotation="-90" origin="60,60" />
-                </Svg>
-                <Text style={styles.sleepQuality}>70</Text>
+        if (feedback) {
+            return <FeedbackPage  setFeedback={setFeedback}/>;
+        }
+    
+        return (
+            <View style={styles.container}>
+                <Text style={styles.title}>Today Sleep Quality</Text>
+                <View style={styles.circleContainer}>
+                    <Svg width="120" height="120" viewBox="0 0 120 120">
+                        <Circle cx="60" cy="60" r={radius} stroke="#E0E0E0" strokeWidth={strokeWidth} fill="none" />
+                        <Circle 
+                            cx="60" 
+                            cy="60" 
+                            r={radius} 
+                            stroke="#6200ee" 
+                            strokeWidth={strokeWidth} 
+                            fill="none"
+                            strokeDasharray={circumference} 
+                            strokeDashoffset={circumference - progress} 
+                            strokeLinecap="round"
+                            rotation="-90" 
+                            origin="60,60" 
+                        />
+                    </Svg>
+                    <Text style={styles.sleepQuality}>70</Text>
+                </View>
+    
+                <Text style={styles.title}>Current Activity</Text>
+                <View style={styles.item}>
+                    {loading ? (
+                        <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
+                    ) : currentActivity?.category ? (
+                        <>
+                            <Text style={styles.time}>
+                                {moment(currentActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - 
+                                {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+                            </Text>
+                            <Text style={styles.name}>
+                                {currentActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                                {currentActivity.description && (
+                                    <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
+                                )}
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={styles.noActivityText}>No current activity</Text>
+                    )}
+                </View>
+    
+                <Text style={styles.title}>Next Activity</Text>
+                <View style={styles.item}>
+                    {loading ? (
+                        <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
+                    ) : nextActivity?.category ? (
+                        <>
+                            <Text style={styles.time}>
+                                {moment(nextActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - 
+                                {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+                            </Text>
+                            <Text style={styles.name}>
+                                {nextActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                                {nextActivity.description && (
+                                    <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
+                                )}
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={styles.noActivityText}>No next activity</Text>
+                    )}
+                </View>
+    
+                <TouchableOpacity onPress={() => setFeedback(true)}>
+                    <Text>Feedback</Text>
+                </TouchableOpacity>
             </View>
-
-            <Text style={styles.title}>Current Activity</Text>
-            <View style={styles.item}>
-                {loading ? (
-                    <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
-                ) : currentActivity && currentActivity.category ? (
-                    <>
-                        <Text style={styles.time}>
-                            {moment(currentActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - 
-                            {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-                        </Text>
-                        <Text style={styles.name}>
-                            {currentActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
-                            {currentActivity.description && (
-                                <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
-                            )}
-                        </Text>
-                    </>
-                ) : (
-                    <Text style={styles.noActivityText}>No current activity</Text>
-                )}
-            </View>
-
-            <Text style={styles.title}>Next Activity</Text>
-            <View style={styles.item}>
-                {loading ? (
-                    <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
-                ) : nextActivity && nextActivity.category ? (
-                    <>
-                        <Text style={styles.time}>
-                            {moment(nextActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - 
-                            {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-                        </Text>
-                        <Text style={styles.name}>
-                            {nextActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
-                            {nextActivity.description && (
-                                <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
-                            )}
-                        </Text>
-                    </>
-                ) : (
-                    <Text style={styles.noActivityText}>No next activity</Text>
-                )}
-            </View>
-        </View>
-    );
-};
+        );
+    };
 
 export default HomeScreen;

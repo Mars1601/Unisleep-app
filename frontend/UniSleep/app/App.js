@@ -84,7 +84,6 @@ export default function BottomNavigation() {
         {(props) => <SleepScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
       </Tab.Screen>
       <Tab.Screen name="Profile" component={ProfileScreen} />
-      <Tab.Screen name="Feedback" component={FeedbackScreen}></Tab.Screen>
     </Tab.Navigator>
   );
 }
