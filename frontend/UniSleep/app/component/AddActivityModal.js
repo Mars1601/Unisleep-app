@@ -9,6 +9,7 @@ import {
   ScrollView,
   ActivityIndicator
 } from 'react-native';
+import styles from '../screencss/AddActivityModal.styles';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
@@ -68,6 +69,8 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
   const [dateType, setDateType] = useState('');
   const [charCount, setCharCount] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showMessage, setShowMessage] = useState(false);
+
   useEffect(() => {
     if (visible) {
       const currentDate = new Date();
@@ -191,10 +194,18 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
     }
 
     try {
-      setIsSubmitting(true);
       await onSubmit(formattedData);
+      setIsSubmitting(true);
       setRefresh(true);
-      onClose();
+      setShowMessage(true);
+
+      
+      setTimeout(() => {
+        setShowMessage(false);
+        setIsSubmitting(false);
+        onClose();
+      }, 1500);
+      
     } catch (error) {
       if (error.message.includes('conflicts with existing activities')) {
         newErrors.end_time = true;
@@ -284,7 +295,12 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
       animationType="slide"
       transparent={false}
     >
-      <ScrollView style={styles.container} stickyHeaderIndices={[1]}>
+      {showMessage ? (
+        <View style={styles.showMessageContainer}>
+            <Text style={styles.showMessageText}>Activity added successfully</Text>
+        </View>
+      ) : (
+        <ScrollView style={styles.container} stickyHeaderIndices={[1]}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <MaterialIcons name="close" size={39} color="#000" />
@@ -635,251 +651,10 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
           )}
         </TouchableOpacity>
       </ScrollView>
+      )}
     </Modal>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    paddingTop: 30,
-    backgroundColor: 'white',
-  },
-  headerText: {
-    fontSize: 35,
-    fontWeight: '600',
-  },
-  closeButton: {
-    padding: 8,
-  },
-  placeholder: {
-    width: 30,
-  },
-  contentContainer: {
-    flex: 1,
-    padding: 20,
-  },
-  inputContainer: {
-    marginBottom: 2,
-  },
-  descriptionInput: {
-    height: 120,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    textAlignVertical: 'top',
-    fontSize: 16,
-  },
-  charCount: {
-    textAlign: 'right',
-    color: '#666',
-    marginTop: 4,
-    fontSize: 12,
-  },
-  fieldLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 5,
-    marginTop: 2,
-    marginLeft: 5,
-  },
-  inputField: {
-    height: 38,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  inputError: {
-    borderColor: '#d32f2f',
-    borderWidth: 1,
-  },
-  saveButton: {
-    backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#ddd',
-    borderRadius: 25,
-    padding: 7,
-    margin: 20,
-    marginBottom: 20,
-    alignItems: 'center',
-  },saveButtonDisabled: {
-    opacity: 0.7,
-  },
-  saveButtonText: {
-    fontSize: 17,
-    fontWeight: '500',
-    color: '#000',
-  },loadingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadingText: {
-    marginLeft: 8,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioModalContent: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    paddingVertical: 20,
-    paddingHorizontal: 30,
-    width: '80%',
-  },
-  customModalContent: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    paddingTop: 20,
-    paddingHorizontal: 29,
-    paddingVertical: 22,
-    width: '95%',
-    maxHeight: '80%',
-  },
-  doneButton: {
-    backgroundColor: '#007AFF',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 20,
-    marginHorizontal: -30,
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  radioOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  radioCircle: {
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#007AFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  radioSelected: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#007AFF',
-  },
-  radioText: {
-    fontSize: 16,
-  },
-  frequencySection: {
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginBottom: 10,
-  },
-  frequencyOptions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  frequencyOption: {
-    padding: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    flex: 1,
-    marginHorizontal: 5,
-  },
-  frequencyOptionSelected: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
-  },
-  frequencyText: {
-    textAlign: 'center',
-    color: '#000',
-  },
-  frequencyTextSelected: {
-    color: '#fff',
-  },
-  daysSection: {
-    marginBottom: 20,
-  },
-  daysContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 3,
-  },
-  dayCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginHorizontal: 2,
-    marginVertical: 5,
-  },
-  dayCircleSelected: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
-  },
-  dayText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#000',
-  },
-  dayTextSelected: {
-    color: '#fff',
-  },
-  customRepetitionButton: {
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#007AFF',
-    marginHorizontal: 20,
-    marginTop: 10,
-    marginBottom: 15,
-  },
-  customRepetitionButtonText: {
-    color: '#007AFF',
-    textAlign: 'center',
-    fontSize: 16,
-  },
-  doneButton: {
-    backgroundColor: '#007AFF',
-    padding: 10,
-    borderRadius: 30,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  doneButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '500',
-  }
-});
 
 export default AddActivityModal;
