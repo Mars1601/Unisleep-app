@@ -12,6 +12,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     const [loading, setLoading] = useState(true);
     const [stepIndex, setStepIndex] = useState(0);
     const [feedback, setFeedback] = useState(false);
+    const [creatingRoutine, setCreatingRoutine] = useState(false);
     const today = moment().format("YYYY-MM-DD")
     const tutorialSteps = [
         'Benvenuto in UniSleep! Questa app ti aiuta a monitorare il tuo sonno e le tue attività giornaliere.',
@@ -60,6 +61,18 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
             setRefresh(false);
         }
     }, [refresh, isAuthenticated]);
+
+    const handleCreateRoutine = async () => {
+        setCreatingRoutine(true);
+        try {
+            await API.createRoutine();
+            setRefresh(true);
+        } catch (error) {
+            console.error("Failed to create routine:", error);
+        } finally {
+            setCreatingRoutine(false);
+        }
+    };
 
     const radius = 50;
     const strokeWidth = 8;
@@ -177,6 +190,15 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     
                 <TouchableOpacity onPress={() => setFeedback(true)}>
                     <Text>Feedback</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                    style={styles.createRoutineButton} 
+                    onPress={handleCreateRoutine} 
+                    disabled={creatingRoutine}
+                >
+                    <Text style={styles.createRoutineButtonText}>
+                    {creatingRoutine ? "Creating..." : "Create Routine"}
+                    </Text>
                 </TouchableOpacity>
             </View>
         );
