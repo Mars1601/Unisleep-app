@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import styles from "../screencss/FeedbackScreen.styles";
 import API from "../API.mjs";
-const FeedbackPage = ({setFeedback}) => {
+const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
     const questions = [
         "Do you wake up feeling rested and refreshed?",
         "How many hours of sleep do you usually get per night?",
@@ -18,7 +18,7 @@ const FeedbackPage = ({setFeedback}) => {
 
     const handleRating = (index, value) => {
         const newRatings = [...ratings];
-        newRatings[index] = value;
+        newRatings[index] = newRatings[index] === value ? 0 : value;
         setRatings(newRatings);
     };
 
@@ -28,6 +28,7 @@ const FeedbackPage = ({setFeedback}) => {
         setTimeout(() => {
             setShowMessage(false);
             setFeedback(false);
+            onFeedbackSubmit();
         }, 1000);
     };
 

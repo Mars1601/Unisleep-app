@@ -127,3 +127,6 @@ Content-Type: application/json
   "effective_end_time": "2025-01-08T06:00:00"
 }
 ###
+
+GET http://localhost:3001/api/lastfeedback
+###

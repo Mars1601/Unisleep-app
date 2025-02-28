@@ -48,17 +48,18 @@ export default function FeedbackDAO(){
                 reject(new Error("Invalid user ID provided"));
                 return;
             }
-    
             const sql = "SELECT * FROM feedback WHERE iduser = ? ORDER BY date DESC LIMIT 1";
             db.get(sql, [id], (err, row) => {
                 if (err) {
                     reject(err);
                     return;
                 }
-                resolve(row || null)
+                console.log("🔍 Feedback trovato per l'utente:", row); 
+                resolve(row || null);
             });
         });
     };
+    
     
 
     this.createFeedback = (iduser, q1, q2, q3, q4, q5) => {

@@ -322,6 +322,32 @@ const addFeedback = async (ratings) => {
   }
 }
 
+const getLastFeedbackDate = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/lastfeedback`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
+
+    const data = await response.json();
+    console.log("📌 Risposta API ricevuta nel frontend:", data); 
+    if (!response.ok) {
+      console.log("⚠️ Feedback can be submitted only once a week!");
+      return { message: "Feedback can be submitted only once a week!", lastFeedbackDate: null };
+    }
+
+    return data;
+  } catch (error) {
+    console.error("❌ Error fetching feedback date.");
+    return { message: "Error fetching feedback date.", lastFeedbackDate: null };
+  }
+};
+
+
+
 const API = {
   login,
   logout,
@@ -340,6 +366,7 @@ const API = {
   editActivity,
   deleteRepeatedActivities,
   addFeedback,
+  getLastFeedbackDate
   // Aggiungi altre chiamate API qui
 };
 

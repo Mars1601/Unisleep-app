@@ -129,6 +129,40 @@ const styles = StyleSheet.create({
       fontWeight: 'bold',
       color: '#6200ee',
   },
+  feedbackButton: {
+    backgroundColor: "#6200ee", // Viola intenso
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 25, // Bordo arrotondato
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5, // Ombra per Android
+  },
+  feedbackButtonText: {
+      color: "#FFFFFF", // Testo bianco
+      fontSize: 16,
+      fontWeight: "bold",
+      textTransform: "uppercase",
+      letterSpacing: 1, // Migliora leggibilità
+  },
+  nofeedbackText: {
+    textAlign: 'center',
+    fontSize: 14,  // Ridotto rispetto a prima
+    color: '#555',  // Grigio scuro per un aspetto più neutro
+    fontWeight: 'normal', // Non in grassetto per renderlo meno invasivo
+    backgroundColor: '#f5f5f5', // Grigio chiaro per mantenere la leggibilità senza essere troppo evidente
+    padding: 8,
+    borderRadius: 6,
+    marginTop: 8,
+    marginBottom: 8,
+    width: '85%', // Leggermente più stretto per integrarsi meglio nel layout
+    alignSelf: 'center'
+},
 
 
 });

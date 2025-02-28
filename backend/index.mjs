@@ -181,6 +181,26 @@ app.post('/api/feedback', isLoggedIn, async (req, res) => {
     }
 });
 
+app.get('/api/lastfeedback/', isLoggedIn, async (req, res) => {
+  try {
+    const iduser = req.user.id;
+    console.log(iduser)
+    const lastFeedback = await feedbackDAO.getLastFeedbackByUserId(iduser);
+    console.log(lastFeedback)
+    if (!lastFeedback) {
+      return res.status(404).json({ message: "No feedback found", lastFeedbackDate: null });
+    }
+    if (!lastFeedback.date) {
+      return res.status(500).json({ message: "Errore interno, data non trovata", lastFeedbackDate: null });
+    }
+    res.json({ lastFeedbackDate: lastFeedback.date });
+  } catch (err) {
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+
+
 
 // Suggested Activities API
 app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {

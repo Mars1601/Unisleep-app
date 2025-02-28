@@ -6,13 +6,15 @@ import moment from 'moment';
 import Svg, { Circle } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
 
-const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
+
+const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => {
     const [currentActivity, setCurrentActivity] = useState(null);
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
     const [stepIndex, setStepIndex] = useState(0);
     const [feedback, setFeedback] = useState(false);
     const today = moment().format("YYYY-MM-DD")
+    const [canGiveFeedback, setCanGiveFeedback] = useState(true);
     const tutorialSteps = [
         'Benvenuto in UniSleep! Questa app ti aiuta a monitorare il tuo sonno e le tue attività giornaliere.',
         'Nella schermata principale puoi vedere la tua qualità del sonno e le attività in corso.',
@@ -22,7 +24,31 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
         'Ora sei pronto per usare UniSleep!'
     ];
 
+    useEffect(() => {
+        const checkLastFeedback = async () => {
+            if(!isAuthenticated) return;
+            try {
+                const lastFeedback = await API.getLastFeedbackDate();
+                console.log("🔍 Ultimo feedback ricevuto:", lastFeedback);
+                if (lastFeedback?.lastFeedbackDate) {
+                    const lastFeedbackDate = moment(lastFeedback.lastFeedbackDate, "YYYY-MM-DD"); 
+                    const today = moment().startOf('day'); 
+                    const oneWeekAgo = moment().subtract(7, 'days').startOf('day');
+                    if (lastFeedbackDate.isSameOrAfter(oneWeekAgo)) {
+                        setCanGiveFeedback(false);
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching feedback date:", error);
+            }
+        };
+        checkLastFeedback();
+      
+        
+    }, [isAuthenticated]);
+
     const fetchActivities = async () => {
+        if(!isAuthenticated) return;
         try {
             const now = moment();
             const activities = await API.getActivityByDate(today);
@@ -46,18 +72,25 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
     };
 
     useEffect(() => {
-        fetchActivities();
-        const interval = setInterval(fetchActivities, 60000);
-        return () => clearInterval(interval);
-    }, []);
+        if(isAuthenticated){
+            fetchActivities();
+            const interval = setInterval(fetchActivities, 60000);
+            return () => clearInterval(interval);
+        }
+    }, [refresh, isAuthenticated]);
 
     useEffect(() => {
-        if (refresh) {
+        if (refresh && isAuthenticated) {
             fetchActivities();
             setRefresh(false);
         }
-    }, [refresh]);
+    }, [refresh, isAuthenticated]);
 
+    const handleFeedbackSubmit = () => {
+        setCanGiveFeedback(false); 
+        setFeedback(false);
+    };
+    
     const radius = 50;
     const strokeWidth = 8;
     const circumference = 2 * Math.PI * radius;
@@ -102,7 +135,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
         );
     }
         if (feedback) {
-            return <FeedbackPage  setFeedback={setFeedback}/>;
+            return <FeedbackPage  setFeedback={setFeedback} onFeedbackSubmit={handleFeedbackSubmit}/>;
         }
     
         return (
@@ -171,10 +204,14 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo }) => {
                         <Text style={styles.noActivityText}>No next activity</Text>
                     )}
                 </View>
-    
-                <TouchableOpacity onPress={() => setFeedback(true)}>
-                    <Text>Feedback</Text>
-                </TouchableOpacity>
+                
+                {canGiveFeedback ? (
+                    <TouchableOpacity onPress={() => setFeedback(true)} style={styles.feedbackButton}>
+                        <Text style={styles.feedbackButtonText}>Feedback</Text>
+                    </TouchableOpacity>
+                ) : (
+                    <Text style={styles.nofeedbackText}>You have already submit your feedback. Wait for next week!</Text>
+                )}
             </View>
         );
     };
