@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://172.20.10.2:3001/api';
+const SERVER_URL = 'http://192.168.1.9:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -105,7 +105,6 @@ const addActivity = async (activityData) => {
     
     if (!response.ok) {
       const errorData = await response.json();
-      console.log(errorData);
       throw new Error(errorData.error || 'Failed to add activity');
     }
     
@@ -207,12 +206,13 @@ const createRoutine = async () => {
       credentials: 'include'
     });
     
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to create routine');
+    if (response.ok) {
+      return true;
     }
-    return await response.json();
+    const errorText = await response.text();
+    throw new Error(`Network error: ${response.status} - ${errorText}`);
   } catch (error) {
+    console.log("Errore:"+ error);
     throw new Error(`Failed to create routine: ${error.message}`);
   }
 }
@@ -318,7 +318,7 @@ const addFeedback = async (ratings) => {
     }
     return await response.json();
   }catch (error) {
-    throw new Error(`Failed to create feedbacl: ${error.message}`);
+    throw new Error(`Failed to create feedback: ${error.message}`);
   }
 }
 

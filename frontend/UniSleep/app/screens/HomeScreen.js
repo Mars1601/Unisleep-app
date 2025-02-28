@@ -6,13 +6,13 @@ import moment from 'moment';
 import Svg, { Circle } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
 
-
 const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => {
     const [currentActivity, setCurrentActivity] = useState(null);
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
     const [stepIndex, setStepIndex] = useState(0);
     const [feedback, setFeedback] = useState(false);
+    const [creatingRoutine, setCreatingRoutine] = useState(false);
     const today = moment().format("YYYY-MM-DD")
     const [canGiveFeedback, setCanGiveFeedback] = useState(true);
     const tutorialSteps = [
@@ -86,11 +86,23 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
         }
     }, [refresh, isAuthenticated]);
 
+    const handleCreateRoutine = async () => {
+        setCreatingRoutine(true);
+        try {
+            await API.createRoutine();
+            setRefresh(true);
+        } catch (error) {
+            console.error("Failed to create routine:", error);
+        } finally {
+            setCreatingRoutine(false);
+        }
+    };
+
     const handleFeedbackSubmit = () => {
         setCanGiveFeedback(false); 
         setFeedback(false);
     };
-    
+
     const radius = 50;
     const strokeWidth = 8;
     const circumference = 2 * Math.PI * radius;
@@ -204,7 +216,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                         <Text style={styles.noActivityText}>No next activity</Text>
                     )}
                 </View>
-                
+    
                 {canGiveFeedback ? (
                     <TouchableOpacity onPress={() => setFeedback(true)} style={styles.feedbackButton}>
                         <Text style={styles.feedbackButtonText}>Feedback</Text>
@@ -212,6 +224,15 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                 ) : (
                     <Text style={styles.nofeedbackText}>You have already submit your feedback. Wait for next week!</Text>
                 )}
+                <TouchableOpacity 
+                    style={styles.createRoutineButton} 
+                    onPress={handleCreateRoutine} 
+                    disabled={creatingRoutine}
+                >
+                    <Text style={styles.createRoutineButtonText}>
+                    {creatingRoutine ? "Creating..." : "Create Routine"}
+                    </Text>
+                </TouchableOpacity>
             </View>
         );
     };

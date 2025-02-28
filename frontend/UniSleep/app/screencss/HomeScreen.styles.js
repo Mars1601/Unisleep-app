@@ -164,6 +164,21 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
 },
 
+  createRoutineButton: {
+    backgroundColor: "#6200ee", 
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 30,
+    width: "80%", 
+  },
+  createRoutineButtonText: {
+    color: "#ffffff",
+    fontSize: 18,
+    fontWeight: "bold",
+  }
 
 });
 

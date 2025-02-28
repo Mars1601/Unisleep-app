@@ -2,7 +2,9 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
     container: {
+        flex: 1,
         padding: 20,
+        paddingTop: 40,
     },
     title: {
         fontSize: 24,
@@ -12,6 +14,7 @@ const styles = StyleSheet.create({
     },
     questionContainer: {
         marginBottom: 20,
+        marginTop: 10,
     },
     questionText: {
         fontSize: 18,
@@ -38,17 +41,19 @@ const styles = StyleSheet.create({
     },
     closeButton: {
         position: "absolute",
-        top: 20,
-        right: 20,
-        backgroundColor: "#ddd",
+        top: 8, 
+        right: 17, 
+        backgroundColor: "#6200ee", 
         borderRadius: 20,
-        padding: 8,
-        zIndex: 10, 
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        zIndex: 999, 
+        elevation: 5, 
     },
     closeButtonText: {
         fontSize: 18,
         fontWeight: "bold",
-        color: "#333",
+        color: "#ffffff",
     },
     messageContainer: {
         position: "absolute",

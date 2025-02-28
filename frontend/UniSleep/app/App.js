@@ -21,7 +21,6 @@ export default function BottomNavigation() {
     const autoLogin = async () => {
       try {
         const user = await API.login("user1", "user1");
-        console.log(user)
         setIsAuthenticated(true);
       } catch (error) {
         console.error("Login failed:", error);

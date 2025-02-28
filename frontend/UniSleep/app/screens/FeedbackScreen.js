@@ -39,7 +39,7 @@ const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
                         <Text style={styles.messageText}>Thank you for your feedback!</Text>
                     </View>
                 ) : (
-                    <ScrollView style={styles.container}>
+            <>
             <TouchableOpacity style={styles.closeButton} onPress={() => setFeedback(false)}>
                 <Text style={styles.closeButtonText}>X</Text>
             </TouchableOpacity>
@@ -63,7 +63,7 @@ const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
                 </TouchableOpacity>
                 
             </ScrollView>
-        </ScrollView>
+        </>
                 )}
         </View>
     )
