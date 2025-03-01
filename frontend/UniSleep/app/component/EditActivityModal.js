@@ -370,6 +370,17 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
             )}
           </TouchableOpacity>
 
+          <Text style={styles.fieldLabel}>Date*</Text>
+          {!isSuggested && (
+            <TouchableOpacity
+              style={[styles.inputField, formErrors.date && styles.inputError]}
+              onPress={() => showPicker('date')}
+            >
+              <Text>{dayjs(form.date).format('YYYY-MM-DD')}</Text>
+              <MaterialIcons name="calendar-today" size={20} color="#666" />
+            </TouchableOpacity>
+          )}
+
           <Text style={styles.fieldLabel}>Start Time*</Text>
           <TouchableOpacity
             style={[styles.inputField, formErrors.start_time && styles.inputError]}
