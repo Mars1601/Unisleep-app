@@ -358,6 +358,22 @@ class SuggestedActivityController {
             throw err;
         }
     }
+
+    async deleteTodaySuggestedActivities(date) {
+        try {
+            if (!date) {
+                throw new Error('Date not specified.');
+            }
+    
+            const suggestedActivityDAO = new SuggestedActivityDAO();
+            const result = await suggestedActivityDAO.deleteTodaySuggestedActivities(date);
+    
+            return result;  
+        } catch (err) {
+            console.error(err);
+            throw err;
+        }
+    }
     
 
     async checkSuggestedActivity(id, userid, answer) {

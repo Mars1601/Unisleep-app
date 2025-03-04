@@ -59,6 +59,21 @@ export default function SuggestedActivityDAO() {
             });
         });
     };
+
+    this.deleteTodaySuggestedActivities = (date) => {
+        return new Promise(async (resolve, reject) => {
+            const query = 'DELETE FROM suggested_activities WHERE date = ?';
+            db.run(query, [date], function (err) {
+                if (err) {
+                    reject(err);
+                } else if (this.changes === 0) {
+                    reject(new Error("No suggested activities found today"));
+                } else{
+                    resolve(this.changes, {message: "Suggested activities deleted"});
+                }
+            });
+        });
+    };
     
     this.checkSuggestedActivity = (id, userid, answer) => {
         return new Promise(async (resolve, reject) => {

@@ -269,6 +269,20 @@ app.put('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   }
 });
 
+app.delete('/api/suggested-activities/all', isLoggedIn, async (req, res) => {
+  try {
+      const date = dayjs().format('YYYY-MM-DD');
+      const result = await suggestedActivityController.deleteTodaySuggestedActivities(date);
+      res.status(200).json(result);
+  } catch (err) {
+       if (err.message === "No suggested activities found today"){
+        res.status(404).json({error: "No suggested activities found today"});}
+        else {
+          res.status(503).json({ error: `Database error: ${err.message}` });
+      }
+  }
+});
+
 app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
   try {
       const result = await suggestedActivityController.deleteSuggestedActivity(Number(req.params.id));
@@ -288,6 +302,7 @@ app.delete('/api/suggested-activities/:id', isLoggedIn, async (req, res) => {
       }
   }
 });
+
 
 app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => {
   try {

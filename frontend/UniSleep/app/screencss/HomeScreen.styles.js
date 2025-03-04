@@ -163,22 +163,53 @@ const styles = StyleSheet.create({
     width: '85%', // Leggermente più stretto per integrarsi meglio nel layout
     alignSelf: 'center'
 },
+messageContainer: {
+  position: "absolute",
+  top: "70%",  
+  left: "10%", 
+  right: "10%",
+  backgroundColor: "rgba(0, 0, 0, 0.8)", 
+  padding: 20,
+  borderRadius: 10,
+  alignItems: "center",
+  justifyContent: "center",
+  zIndex: 10, 
+},
+messageText: {
+  fontSize: 20,
+  fontWeight: "bold",
+  color: "white",
+  textAlign: "center",
+},
+createRoutineButton: {
+  marginTop: 20,
+  backgroundColor: "#6200ee",
+  padding: 12,
+  borderRadius: 8,
+  alignItems: "center",
+  width: "80%",
+  alignSelf: "center",
+},
+createRoutineButtonText: {
+  color: "#fff",
+  fontSize: 18,
+  fontWeight: "bold",
+},
 
-  createRoutineButton: {
-    backgroundColor: "#6200ee", 
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 30,
-    width: "80%", 
-  },
-  createRoutineButtonText: {
-    color: "#ffffff",
-    fontSize: 18,
-    fontWeight: "bold",
-  }
+deleteRoutineButton: {
+  marginTop: 20,
+  backgroundColor: "#d32f2f",
+  padding: 12,
+  borderRadius: 8,
+  alignItems: "center",
+  width: "80%",
+  alignSelf: "center",
+},
+deleteRoutineButtonText: {
+  color: "#fff",
+  fontSize: 18,
+  fontWeight: "bold",
+},
 
 });
 

@@ -15,6 +15,10 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     const [creatingRoutine, setCreatingRoutine] = useState(false);
     const today = moment().format("YYYY-MM-DD")
     const [canGiveFeedback, setCanGiveFeedback] = useState(true);
+    const [showMessage, setShowMessage] = useState(false);
+    const [hasRoutine, setHasRoutine] = useState(false);
+    const [messageType, setMessageType] = useState("");
+
     const tutorialSteps = [
         'Benvenuto in UniSleep! Questa app ti aiuta a monitorare il tuo sonno e le tue attività giornaliere.',
         'Nella schermata principale puoi vedere la tua qualità del sonno e le attività in corso.',
@@ -29,7 +33,6 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
             if(!isAuthenticated) return;
             try {
                 const lastFeedback = await API.getLastFeedbackDate();
-                console.log("🔍 Ultimo feedback ricevuto:", lastFeedback);
                 if (lastFeedback?.lastFeedbackDate) {
                     const lastFeedbackDate = moment(lastFeedback.lastFeedbackDate, "YYYY-MM-DD"); 
                     const today = moment().startOf('day'); 
@@ -86,17 +89,61 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
         }
     }, [refresh, isAuthenticated]);
 
+    useEffect(() => {
+        const checkRoutine = async () => {
+            if (!isAuthenticated) return;
+            try {
+                const suggestedActivities = await API.getSuggestedActivityByDate(today);
+                setHasRoutine(suggestedActivities.length > 0);
+            } catch (error) {
+                console.error("Error checking routine:", error);
+            }
+        };
+    
+        checkRoutine();
+    }, [refresh, isAuthenticated]);
+
     const handleCreateRoutine = async () => {
         setCreatingRoutine(true);
         try {
             await API.createRoutine();
             setRefresh(true);
+            setTimeout(() => {
+                setMessageType("created");
+                setShowMessage(true);
+                setTimeout(() => {
+                    setShowMessage(false);
+                    setHasRoutine(true);
+                }, 1000);
+            }, 1000);
         } catch (error) {
             console.error("Failed to create routine:", error);
         } finally {
             setCreatingRoutine(false);
         }
     };
+    
+    const handleDeleteRoutine = async () => {
+        setCreatingRoutine(true);
+        try {
+            await API.deleteTodaySuggestedActivities();
+            setTimeout(() => {
+                setCreatingRoutine(false);
+                setHasRoutine(false);
+                setRefresh(true); 
+                    setTimeout(() => {
+                    setMessageType("deleted");
+                    setShowMessage(true);
+                    setTimeout(() => {
+                        setShowMessage(false);
+                    }, 1000);
+                }, 200);
+            }, 1000);
+        } catch (error) {
+            console.error("Failed to delete routine:", error);
+            setCreatingRoutine(false);
+        }
+    }; 
 
     const handleFeedbackSubmit = () => {
         setCanGiveFeedback(false); 
@@ -152,6 +199,13 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     
         return (
             <View style={styles.container}>
+                {showMessage && (
+                    <View style={styles.messageContainer}>
+                        <Text style={styles.messageText}>
+                            {messageType === "created" ? "Routine Created!" : "Routine Deleted!"}
+                        </Text>
+                    </View>
+                )}
                 <Text style={styles.title}>Today Sleep Quality</Text>
                 <View style={styles.circleContainer}>
                     <Svg width="120" height="120" viewBox="0 0 120 120">
@@ -224,15 +278,28 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                 ) : (
                     <Text style={styles.nofeedbackText}>You have already submit your feedback. Wait for next week!</Text>
                 )}
-                <TouchableOpacity 
+                {!hasRoutine ? 
+                (<TouchableOpacity 
                     style={styles.createRoutineButton} 
                     onPress={handleCreateRoutine} 
                     disabled={creatingRoutine}
                 >
                     <Text style={styles.createRoutineButtonText}>
-                    {creatingRoutine ? "Creating..." : "Create Routine"}
+                        {creatingRoutine ? "Creating..." : "Create Routine"}
                     </Text>
                 </TouchableOpacity>
+                ) : 
+                (<TouchableOpacity 
+                    style={styles.deleteRoutineButton} 
+                    onPress={handleDeleteRoutine} 
+                    disabled={creatingRoutine}
+                >
+                    <Text style={styles.deleteRoutineButtonText}>
+                        {creatingRoutine ? "Deleting..." : "Delete Routine"}
+                    </Text>
+                </TouchableOpacity>
+            )}
+
             </View>
         );
     };

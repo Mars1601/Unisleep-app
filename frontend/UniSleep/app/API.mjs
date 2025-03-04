@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://192.168.1.9:3001/api';
+const SERVER_URL = 'http://192.168.1.6:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -274,6 +274,18 @@ const deleteSuggestedActivity = async (id) => {
   }
 }
 
+const deleteTodaySuggestedActivities = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/all`, {
+      method: 'DELETE'
+    });
+    if (!response.ok) throw new Error('Delete failed');
+    return true;
+  } catch (error) {
+    throw new Error(`Failed to delete suggested activity: ${error.message}`);
+  }
+}
+
 const checkSuggestedActivity = async (id) => {
   try {
     const response = await fetch(`${SERVER_URL}/suggested-activities/${id}/check`, {
@@ -333,15 +345,12 @@ const getLastFeedbackDate = async () => {
     });
 
     const data = await response.json();
-    console.log("📌 Risposta API ricevuta nel frontend:", data); 
     if (!response.ok) {
-      console.log("⚠️ Feedback can be submitted only once a week!");
       return { message: "Feedback can be submitted only once a week!", lastFeedbackDate: null };
     }
 
     return data;
   } catch (error) {
-    console.error("❌ Error fetching feedback date.");
     return { message: "Error fetching feedback date.", lastFeedbackDate: null };
   }
 };
@@ -366,7 +375,8 @@ const API = {
   editActivity,
   deleteRepeatedActivities,
   addFeedback,
-  getLastFeedbackDate
+  getLastFeedbackDate,
+  deleteTodaySuggestedActivities
   // Aggiungi altre chiamate API qui
 };
 
