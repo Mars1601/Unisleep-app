@@ -56,6 +56,7 @@ export default function BottomNavigation() {
       <Tab.Screen 
         name="Home" 
         options={{
+          headerShown: false,
           headerTitle: 'UniSleep', 
           headerTitleStyle: {
             fontSize: 40,
