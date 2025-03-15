@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-    View,
-    Text,
-    ActivityIndicator,
-    TouchableOpacity,
-    SafeAreaView,
-    
-} from 'react-native';
+import { View, Text, ActivityIndicator, TouchableOpacity, SafeAreaView } from 'react-native';
 import styles from '../screencss/HomeScreen.styles';
 import API from '../API.mjs';
 import moment, { duration } from 'moment';
@@ -329,18 +322,12 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
             </View>
         );
     }
-
-    if (feedback) {
-        return <FeedbackPage setFeedback={setFeedback} onFeedbackSubmit={handleFeedbackSubmit} />;
-    }
-
-    return (
-        <SafeAreaView style={styles.safeArea}>
-         
-
-
-
-            {/* Header animato */}
+        if (feedback) {
+            return <FeedbackPage  setFeedback={setFeedback} onFeedbackSubmit={handleFeedbackSubmit}/>;
+        }
+    
+        return (
+            <SafeAreaView style={styles.safeArea}>
             <Animated.View style={[styles.headerContainer, headerStyle]}>
             < Animated.Image 
             source={{ uri: 'https://media.istockphoto.com/id/1433155192/it/foto/sfondo-ad-acquerello-astratto-blu-navy-sfondo-artistico-scuro-per-il-design.jpg?s=612x612&w=0&k=20&c=mrVqCBZ_Jj7XGPtdEOyBaAakZzeivHCjyY1QZYeoffg=' }} // Sostituisci con la tua immagine
@@ -359,7 +346,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
             </Animated.View>
             <Animated.View style={[styles.parallaxImage, parallaxImageStyle]}>
     {/* Inserisci qui la tua immagine/componente parallax */}
-</Animated.View>
+    </Animated.View>
 
 
             <Animated.ScrollView
@@ -370,114 +357,114 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                 nestedScrollEnabled={true}
                 persistentScrollbar={true}
             >
-                <Animated.View style={[styles.contentContainer, contentStyle]}>
-                
-                    {showMessage && (
-                        <View style={styles.messageContainer}>
-                            <Text style={styles.messageText}>
-                                {messageType === "created" ? "Routine Created!" : "Routine Deleted!"}
-                            </Text>
-                        </View>
-                    )}
-
-                    <View style={styles.cardContainer}>
-                        <Text style={styles.title}>Today Sleep Quality</Text>
-                        <View style={styles.circleContainer}>
-                            <Svg width="120" height="120" viewBox="0 0 120 120">
-                                <Circle cx="60" cy="60" r={radius} stroke="#E0E0E0" strokeWidth={strokeWidth} fill="none" />
-                                <Circle
-                                    cx="60"
-                                    cy="60"
-                                    r={radius}
-                                    stroke="#6200ee"
-                                    strokeWidth={strokeWidth}
-                                    fill="none"
-                                    strokeDasharray={circumference}
-                                    strokeDashoffset={circumference - progress}
-                                    strokeLinecap="round"
-                                    rotation="-90"
-                                    origin="60,60"
-                                />
-                            </Svg>
-                            <Text style={styles.sleepQuality}>70</Text>
-                        </View>
-
-                        <Text style={styles.title}>Current Activity</Text>
-                        <View style={styles.item}>
-                            {loading ? (
-                                <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
-                            ) : currentActivity?.category ? (
-                                <>
-                                    <Text style={styles.time}>
-                                        {moment(currentActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} -
-                                        {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-                                    </Text>
-                                    <Text style={styles.name}>
-                                        {currentActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
-                                        {currentActivity.description && (
-                                            <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
-                                        )}
-                                    </Text>
-                                </>
-                            ) : (
-                                <Text style={styles.noActivityText}>No current activity</Text>
-                            )}
-                        </View>
-
-                        <Text style={styles.title}>Next Activity</Text>
-                        <View style={styles.item}>
-                            {loading ? (
-                                <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
-                            ) : nextActivity?.category ? (
-                                <>
-                                    <Text style={styles.time}>
-                                        {moment(nextActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} -
-                                        {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-                                    </Text>
-                                    <Text style={styles.name}>
-                                        {nextActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
-                                        {nextActivity.description && (
-                                            <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
-                                        )}
-                                    </Text>
-                                </>
-                            ) : (
-                                <Text style={styles.noActivityText}>No next activity</Text>
-                            )}
-                        </View>
-
-                        {canGiveFeedback ? (
-                            <TouchableOpacity onPress={() => setFeedback(true)} style={styles.feedbackButton}>
-                                <Text style={styles.feedbackButtonText}>Feedback</Text>
-                            </TouchableOpacity>
-                        ) : (
-                            <Text style={styles.nofeedbackText}>You have already submit your feedback. Wait for next week!</Text>
-                        )}{!hasRoutine ? (
-                            <TouchableOpacity
-                                style={styles.createRoutineButton}
-                                onPress={handleCreateRoutine}
-                                disabled={creatingRoutine}
-                            >
-                                <Text style={styles.createRoutineButtonText}>
-                                    {creatingRoutine ? "Creating..." : "Create Routine"}
-                                </Text>
-                            </TouchableOpacity>
-                        ) : (
-                            <TouchableOpacity
-                                style={styles.deleteRoutineButton}
-                                onPress={handleDeleteRoutine}
-                                disabled={creatingRoutine}
-                            >
-                                <Text style={styles.deleteRoutineButtonText}>
-                                    {creatingRoutine ? "Deleting..." : "Delete Routine"}
-                                </Text>
-                            </TouchableOpacity>
-                        )}
+            <Animated.View style={[styles.contentContainer, contentStyle]}>
+                {showMessage && (
+                    <View style={styles.messageContainer}>
+                        <Text style={styles.messageText}>
+                            {messageType === "created" ? "Routine Created!" : "Routine Deleted!"}
+                        </Text>
                     </View>
-                </Animated.View>
+                )}
+                 <View style={styles.cardContainer}>
+                <Text style={styles.title}>Today Sleep Quality</Text>
+                <View style={styles.circleContainer}>
+                    <Svg width="120" height="120" viewBox="0 0 120 120">
+                        <Circle cx="60" cy="60" r={radius} stroke="#E0E0E0" strokeWidth={strokeWidth} fill="none" />
+                        <Circle 
+                            cx="60" 
+                            cy="60" 
+                            r={radius} 
+                            stroke="#6200ee" 
+                            strokeWidth={strokeWidth} 
+                            fill="none"
+                            strokeDasharray={circumference} 
+                            strokeDashoffset={circumference - progress} 
+                            strokeLinecap="round"
+                            rotation="-90" 
+                            origin="60,60" 
+                        />
+                    </Svg>
+                    <Text style={styles.sleepQuality}>70</Text>
+                </View>
+    
+                <Text style={styles.title}>Current Activity</Text>
+                <View style={styles.item}>
+                    {loading ? (
+                        <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
+                    ) : currentActivity?.category ? (
+                        <>
+                            <Text style={styles.time}>
+                                {moment(currentActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - 
+                                {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+                            </Text>
+                            <Text style={styles.name}>
+                                {currentActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                                {currentActivity.description && (
+                                    <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
+                                )}
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={styles.noActivityText}>No current activity</Text>
+                    )}
+                </View>
+    
+                <Text style={styles.title}>Next Activity</Text>
+                <View style={styles.item}>
+                    {loading ? (
+                        <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
+                    ) : nextActivity?.category ? (
+                        <>
+                            <Text style={styles.time}>
+                                {moment(nextActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - 
+                                {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+                            </Text>
+                            <Text style={styles.name}>
+                                {nextActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                                {nextActivity.description && (
+                                    <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
+                                )}
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={styles.noActivityText}>No next activity</Text>
+                    )}
+                </View>
+    
+                {canGiveFeedback ? (
+                    <TouchableOpacity onPress={() => setFeedback(true)} style={styles.feedbackButton}>
+                        <Text style={styles.feedbackButtonText}>Feedback</Text>
+                    </TouchableOpacity>
+                ) : (
+                    <Text style={styles.nofeedbackText}>You have already submit your feedback. Wait for next week!</Text>
+                )}
+                {!hasRoutine ? 
+                (<TouchableOpacity 
+                    style={styles.createRoutineButton} 
+                    onPress={handleCreateRoutine} 
+                    disabled={creatingRoutine}
+                >
+                    <Text style={styles.createRoutineButtonText}>
+                        {creatingRoutine ? "Creating..." : "Create Routine"}
+                    </Text>
+                </TouchableOpacity>
+                ) : 
+                (<TouchableOpacity 
+                    style={styles.deleteRoutineButton} 
+                    onPress={handleDeleteRoutine} 
+                    disabled={creatingRoutine}
+                >
+                    <Text style={styles.deleteRoutineButtonText}>
+                        {creatingRoutine ? "Deleting..." : "Delete Routine"}
+                    </Text>
+                </TouchableOpacity>
+            )}
+
+             </View>
+            </Animated.View>
             </Animated.ScrollView>
-        </SafeAreaView>
-    );
-};
+            </SafeAreaView>
+        );
+    };
 
 export default HomeScreen;
