@@ -21,7 +21,26 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 0, 0, 0.5)",
     height: 2,
     marginTop: 70,
-  }
+  },
+  messageContainer: {
+    bottom: 0,
+    marginTop: 20,
+    position: 'absolute',
+    width: '100%',
+    zIndex: 3000,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Colore nero trasparente
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 16,
+    alignItems: 'center',
+    marginHorizontal: 20,
+},
+messageText: {
+  fontSize: 20,
+  fontWeight: "bold",
+  color: "white",
+  textAlign: "center",
+},
 });
 
 export default styles;

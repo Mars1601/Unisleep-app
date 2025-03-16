@@ -12,10 +12,12 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scrollY, setScrollY] = useState(0);
-   const [error, setError] = useState(null);
+  const [showMessage, setShowMessage] = useState(false);
+  const [error, setError] = useState(null);
   const todayDate = moment().format("YYYY-MM-DD");
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+  const [messageType, setMessageType] = useState("");
 
   const suggestedCategories = ['sleeping_time', 'power_nap', 'recovery_sleep', 'relaxing_drink', 'energy_drink', 'coffee'];
   
@@ -105,6 +107,8 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
       } else {
         await API.editActivity(updatedActivity);
       }
+      setShowMessage(true);
+      setMessageType("editated");
       setRefresh(prev => !prev);
       setIsDetailModalVisible(false);
       setError(null);
@@ -123,12 +127,26 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
       } else {
         await API.deleteActivity(id);
       }
+      setShowMessage(true);
+      setMessageType("delete");
       setIsDetailModalVisible(false);
       setRefresh(prev => !prev);
     } catch (err) {
       setError(err.message);
     }
   };
+
+  // Gestisci la scomparsa del messaggio dopo 3 secondi
+  useEffect(() => {
+    if (showMessage) {
+      const timer = setTimeout(() => {
+        setShowMessage(false);
+      }, 1000); // Nasconde il messaggio dopo 3 secondi
+
+      // Pulisci il timer se il componente viene smontato
+      return () => clearTimeout(timer);
+    }
+  }, [showMessage]);
 
   const getCurrentTimePosition = () => {
     const itemHeight = 85; 
@@ -214,6 +232,13 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
 
   return (
     <View style={styles.container}>
+      {showMessage && (
+                    <View style={styles.messageContainer}>
+                        <Text style={styles.messageText}>
+                            {messageType === "delete" ? "Activity Deleted!"  : "Activity Edited!"}
+                        </Text>
+                    </View>
+                )}
       <Text style={styles.dateText}>Today, {moment(todayDate).format("DD MMMM YYYY")}</Text>
       
       {loading ? (
