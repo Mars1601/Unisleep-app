@@ -297,6 +297,25 @@ deleteRoutineButtonText: {
     fontSize: 20,
     color: '#6200ee',
   },
+  closeTutorialButton: {
+    position: 'absolute',
+    top: 20, 
+    right: 20,
+    zIndex: 1000,
+    backgroundColor: '#6200ee', 
+    width: 40,
+    height: 40,
+    borderRadius: 20, 
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 5,
+},
+  homeButtonText: {
+      color: 'white',
+      fontSize: 18,
+      fontWeight: 'bold',
+      textAlign: 'center',
+  },
 });
 
 export default styles;

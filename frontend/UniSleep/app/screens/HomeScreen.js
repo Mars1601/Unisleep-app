@@ -291,6 +291,11 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     if (info) {
         return (
             <View style={styles.container}>
+                {info && (
+                <TouchableOpacity style={styles.closeTutorialButton} onPress={() => setInfo(false)}>
+                    <Text style={styles.homeButtonText}>X</Text>
+                </TouchableOpacity>
+                )}
                 <View style={styles.tutorialBox}>
                     <Text style={styles.tutorialTitle}>Tutorial</Text>
                     <Text style={styles.tutorialText}>{tutorialSteps[stepIndex]}</Text>
@@ -356,7 +361,6 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                     <Animated.Text style={[styles.headerText, titleStyle]}>
                         UniSleep
                     </Animated.Text>
-                    
                 </View>
             </Animated.View>
             <Animated.View style={[styles.parallaxImage, parallaxImageStyle]}>
