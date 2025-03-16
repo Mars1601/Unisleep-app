@@ -33,13 +33,15 @@ const styles = StyleSheet.create({
       marginRight: 10,
   },
   headerText: {
-      zIndex: 200,
+      marginTop: 20,
+      marginBottom: 80,
+      zIndex: 1000,
       color: 'white',
       fontWeight: 'bold',
   },
   scrollView: {
       zIndex:1000,
-      backgroundColor: 'taransparent',
+      backgroundColor: 'transparent',
       flex: 1,
       marginTop: 80,
   },
@@ -165,7 +167,10 @@ const styles = StyleSheet.create({
 },
 
   infoButton: {
-      marginRight: 15,
+    marginTop: 100,
+    position: 'absolute',
+    top: 0,
+    right: 0,
       width: 40,
       height: 40,
       borderRadius: 20,
@@ -288,6 +293,18 @@ deleteRoutineButtonText: {
   },
   finishButton: {
       backgroundColor: '#4CAF50',
+  },
+  infoButton: {
+    position: 'absolute',
+    top: 60,
+    right: 20,
+    zIndex: 1000,
+    width: 40,
+    height: 40,
+  },
+  infoButtonText: {
+    fontSize: 20,
+    color: '#6200ee',
   },
 });
 

@@ -5,6 +5,7 @@ import API from '../API.mjs';
 import moment, { duration } from 'moment';
 import Svg, { Circle } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import Animated, {
     useSharedValue,
     clamp,
@@ -328,6 +329,9 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     
         return (
             <SafeAreaView style={styles.safeArea}>
+                <TouchableOpacity style={styles.infoButton} onPress={() => {setInfo(!info)}}>
+                                    <Ionicons name={info ? 'close' : 'information-circle'} size={24} color="white" />
+                                </TouchableOpacity>
             <Animated.View style={[styles.headerContainer, headerStyle]}>
             < Animated.Image 
             source={{ uri: 'https://media.istockphoto.com/id/1433155192/it/foto/sfondo-ad-acquerello-astratto-blu-navy-sfondo-artistico-scuro-per-il-design.jpg?s=612x612&w=0&k=20&c=mrVqCBZ_Jj7XGPtdEOyBaAakZzeivHCjyY1QZYeoffg=' }} // Sostituisci con la tua immagine
@@ -342,6 +346,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                     <Animated.Text style={[styles.headerText, titleStyle]}>
                         UniSleep
                     </Animated.Text>
+                    
                 </View>
             </Animated.View>
             <Animated.View style={[styles.parallaxImage, parallaxImageStyle]}>
