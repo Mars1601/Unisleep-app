@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ActivityIndicator, TouchableOpacity, SafeAreaView } from 'react-native';
 import styles from '../screencss/HomeScreen.styles';
 import API from '../API.mjs';
-import moment, { duration } from 'moment';
+import moment from 'moment';
 import Svg, { Circle } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -13,7 +13,6 @@ import Animated, {
     useAnimatedScrollHandler,
     interpolate,
     Extrapolation,
-
 } from 'react-native-reanimated';
 
 const HEADER_MAX_HEIGHT = 300;

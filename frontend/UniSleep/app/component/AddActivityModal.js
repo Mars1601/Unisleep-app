@@ -4,7 +4,6 @@ import {
   View,
   Text,
   TextInput,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator
@@ -36,11 +35,11 @@ const daysOfWeek = [
   { label: 'Sunday', value: 'sun' }
 ];
 
-const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
+const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh,selectedDate }) => {
   const [form, setForm] = useState({
     description: '',
     category: 'study',
-    date: new Date(),
+    date: new Date(selectedDate),
     start_time: new Date(),
     end_time: new Date(),
     repetition: 'Never',
@@ -69,7 +68,6 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
   const [dateType, setDateType] = useState('');
   const [charCount, setCharCount] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showMessage, setShowMessage] = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -79,7 +77,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
       setForm({
         description: '',
         category: 'study',
-        date: currentDate,
+        date: new Date(selectedDate),
         start_time: startTime,
         end_time: endTime,
         repetition: 'Never',
@@ -194,17 +192,14 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
     }
 
     try {
-      await onSubmit(formattedData);
       setIsSubmitting(true);
+      await onSubmit(formattedData);
       setRefresh(true);
-      setShowMessage(true);
-
-      
       setTimeout(() => {
-        setShowMessage(false);
         setIsSubmitting(false);
         onClose();
       }, 1500);
+     
       
     } catch (error) {
       if (error.message.includes('conflicts with existing activities')) {
@@ -295,11 +290,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
       animationType="slide"
       transparent={false}
     >
-      {showMessage ? (
-        <View style={styles.showMessageContainer}>
-            <Text style={styles.showMessageText}>Activity added successfully</Text>
-        </View>
-      ) : (
+    
         <ScrollView style={styles.container} stickyHeaderIndices={[1]}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
@@ -651,7 +642,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh }) => {
           )}
         </TouchableOpacity>
       </ScrollView>
-      )}
+     
     </Modal>
   );
 };

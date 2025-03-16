@@ -28,7 +28,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const CalendarScreen = ({ refresh, setRefresh }) => {
   // State for calendar views
-  const [viewMode, setViewMode] = useState('year'); // 'year', 'week'
+  const [viewMode, setViewMode] = useState('week'); // 'year', 'week'
   const [selectedDate, setSelectedDate] = useState(dayjs().format('YYYY-MM-DD'));
   const [selectedYear, setSelectedYear] = useState(dayjs().format('YYYY'));
   const [selectedMonth, setSelectedMonth] = useState(dayjs().format('MM'));
@@ -156,38 +156,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   const animatedOpacity = useRef(new Animated.Value(1)).current;
   const animatedTranslate = useRef(new Animated.Value(0)).current;
   
-  // Effect to handle transition animations
-  useEffect(() => {
-    if (isTransitioning) {
-      // Start transition animations
-      Animated.parallel([
-        Animated.timing(animatedOpacity, {
-          toValue: 0.4,
-          duration: 150,
-          useNativeDriver: true,
-        }),
-        Animated.timing(animatedTranslate, {
-          toValue: 20,
-          duration: 150,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        // Reset animations
-        Animated.parallel([
-          Animated.timing(animatedOpacity, {
-            toValue: 1,
-            duration: 150,
-            useNativeDriver: true,
-          }),
-          Animated.timing(animatedTranslate, {
-            toValue: 0,
-            duration: 150,
-            useNativeDriver: true,
-          }),
-        ]).start();
-      });
-    }
-  }, [isTransitioning, viewMode, animatedOpacity, animatedTranslate]);
+
 
   // Effect to scroll to the currently selected month
   useEffect(() => {
@@ -272,7 +241,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
       await loadYearActivities(selectedYear);
       setIsAddModalVisible(false);
     } catch (err) {
-      setError(`Failed to add activity: ${err.message}`);
+      throw err;
     }
   };
 
@@ -282,7 +251,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
       await loadYearActivities(selectedYear);
       setIsDetailModalVisible(false);
     } catch (err) {
-      setError(`Failed to update activity: ${err.message}`);
+      throw err;
     }
   };
 
@@ -368,8 +337,6 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
       });
     }
     
-    // Check if this month is the currently selected month
-    const isCurrentMonth = monthNumber === selectedMonth;
     
     return (
       <View style={[
