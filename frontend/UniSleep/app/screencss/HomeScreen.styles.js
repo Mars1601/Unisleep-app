@@ -3,6 +3,7 @@ import { StyleSheet,Dimensions } from 'react-native';
 const styles = StyleSheet.create({
   safeArea: {
       flex: 1,
+      backgroundColor: 'white',
   },
   headerContainer: {
       position: 'absolute',
@@ -64,11 +65,17 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   messageContainer: {
-      backgroundColor: '#4CAF50',
+      bottom: 0,
+      marginTop: 20,
+      position: 'absolute',
+      width: '90%',
+      zIndex: 3000,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)', // Colore nero trasparente
       borderRadius: 8,
       padding: 12,
       marginBottom: 16,
       alignItems: 'center',
+      marginHorizontal: 20,
   },
   messageText: {
     fontSize: 20,

@@ -329,6 +329,13 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     
         return (
             <SafeAreaView style={styles.safeArea}>
+              {showMessage && (
+                    <View style={styles.messageContainer}>
+                        <Text style={styles.messageText}>
+                            {messageType === "created" ? "Routine Created!" : "Routine Deleted!"}
+                        </Text>
+                    </View>
+                )}
                 <TouchableOpacity style={styles.infoButton} onPress={() => {setInfo(!info)}}>
                                     <Ionicons name={info ? 'close' : 'information-circle'} size={24} color="white" />
                                 </TouchableOpacity>
@@ -363,13 +370,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                 persistentScrollbar={true}
             >
             <Animated.View style={[styles.contentContainer, contentStyle]}>
-                {showMessage && (
-                    <View style={styles.messageContainer}>
-                        <Text style={styles.messageText}>
-                            {messageType === "created" ? "Routine Created!" : "Routine Deleted!"}
-                        </Text>
-                    </View>
-                )}
+              
                  <View style={styles.cardContainer}>
                 <Text style={styles.title}>Today Sleep Quality</Text>
                 <View style={styles.circleContainer}>
