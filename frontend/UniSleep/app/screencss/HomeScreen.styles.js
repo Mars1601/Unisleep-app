@@ -279,13 +279,17 @@ deleteRoutineButtonText: {
   }
   ,
   navButton: {
+    marginTop: 15,
     fontSize: 20,
+    padding: 5,
+    borderRadius: 4,
     fontWeight: 'bold',
-    color: '#6200ee',
+    alignItems: 'center',
+    backgroundColor: '#6200ee',
 },
   navButtonText: {
       color: 'white',
-      fontSize: 16,
+      fontSize: 18,
       fontWeight: '500',
   },
   disabledButton: {

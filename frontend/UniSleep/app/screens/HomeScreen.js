@@ -296,20 +296,23 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                     <Text style={styles.tutorialText}>{tutorialSteps[stepIndex]}</Text>
 
                     <View style={styles.buttonContainer}>
-                        <TouchableOpacity
-                            style={[styles.navButton, stepIndex === 0 && styles.disabledButton]}
-                            onPress={() => stepIndex > 0 && setStepIndex(stepIndex - 1)}
-                            disabled={stepIndex === 0}
-                        >
-                            <Text style={styles.navButtonText}>{"← Indietro"}</Text>
-                        </TouchableOpacity>
+                        {stepIndex > 0 && (
+                            <TouchableOpacity
+                                style={[styles.navButton, stepIndex === 0 && styles.disabledButton]}
+                                onPress={() => stepIndex > 0 && setStepIndex(stepIndex - 1)}
+                                >
+                                <Text style={styles.navButtonText}>{"← Indietro"}</Text>
+                            </TouchableOpacity>
+                        )}
+                        
 
                         <TouchableOpacity
-                            style={[styles.navButton, stepIndex === tutorialSteps.length - 1 && styles.finishButton]}
+                            style={[styles.navButton, stepIndex === tutorialSteps.length - 1]}
                             onPress={() => {
                                 if (stepIndex < tutorialSteps.length - 1) {
                                     setStepIndex(stepIndex + 1);
                                 } else {
+                                    setStepIndex(0);
                                     setInfo(false);
                                 }
                             }}
