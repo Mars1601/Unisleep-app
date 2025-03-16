@@ -197,25 +197,18 @@ const styles = StyleSheet.create({
       padding: 20,
   },
   feedbackButton: {
-    backgroundColor: "#6200ee", // Viola intenso
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 25, // Bordo arrotondato
-    alignItems: "center",
-    justifyContent: "center",
     marginTop: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5, // Ombra per Android
+    backgroundColor: "#6200ee",
+    padding: 12,
+    borderRadius: 8,
+    alignItems: "center",
+    width: "80%",
+    alignSelf: "center",
   },
   feedbackButtonText: {
-      color: "#FFFFFF", // Testo bianco
-      fontSize: 16,
-      fontWeight: "bold",
-      textTransform: "uppercase",
-      letterSpacing: 1, // Migliora leggibilità
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
   },
   nofeedbackText: {
     textAlign: 'center',
