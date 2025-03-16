@@ -577,7 +577,6 @@ class ActivityController {
         for (const act of activitiesToUpdate) {
             const actDate = dayjs(act.date);
             const newDate = actDate.add(dayOffset, 'day');
-            console.log(dayOffset);
             if (newDate.isBefore(currentDateTime, 'day')) continue;
 
             const updatedAct = {
@@ -611,7 +610,6 @@ class ActivityController {
             activity.series_id = null;
             activity.end_date = null;
         }
-        console.log(activity);
         await this.activityDao.editActivity(activity);
         return {
             message: 'Single activity updated',

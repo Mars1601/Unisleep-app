@@ -174,7 +174,6 @@ const getNextActivity = async () => {
     
 //edit Activity
 const editActivity= async (activity) => {
-  console.log(activity);
   try {
     const response = await fetch(`${SERVER_URL}/activities/${activity.id}`, {
       method: 'PUT',

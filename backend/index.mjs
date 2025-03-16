@@ -184,9 +184,7 @@ app.post('/api/feedback', isLoggedIn, async (req, res) => {
 app.get('/api/lastfeedback/', isLoggedIn, async (req, res) => {
   try {
     const iduser = req.user.id;
-    console.log(iduser)
     const lastFeedback = await feedbackDAO.getLastFeedbackByUserId(iduser);
-    console.log(lastFeedback)
     if (!lastFeedback) {
       return res.status(404).json({ message: "No feedback found", lastFeedbackDate: null });
     }
@@ -591,7 +589,6 @@ app.get('/api/activities/range/:startDate/:endDate', async (req, res) => {
 });
 
 app.get('/api/activities/current/current', async (req, res) => {
-  console.log(req)
   const iduser = '1';
   try{
     const currentActivity = await activityController.getCurrentActivity(iduser);
