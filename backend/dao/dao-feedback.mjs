@@ -54,7 +54,6 @@ export default function FeedbackDAO(){
                     reject(err);
                     return;
                 }
-                console.log("🔍 Feedback trovato per l'utente:", row); 
                 resolve(row || null);
             });
         });
