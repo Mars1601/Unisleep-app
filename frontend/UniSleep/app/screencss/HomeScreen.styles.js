@@ -174,23 +174,17 @@ const styles = StyleSheet.create({
 },
 
   infoButton: {
-    marginTop: 100,
-    position: 'absolute',
-    top: 0,
-    right: 0,
+      position: 'absolute',
+      top: '22',
+      right: 4,
       width: 40,
       height: 40,
       borderRadius: 20,
-      backgroundColor: '#6200ee',
       justifyContent: 'center',
       alignItems: 'center',
-  },
+      zIndex: 1000,
+    },
 
-  infoButtonText: {
-      fontSize: 22,
-      fontWeight: 'bold',
-      color: '#fff',
-  },
 
   tutorialContainer: {
       alignItems: 'center',
@@ -294,14 +288,7 @@ deleteRoutineButtonText: {
   finishButton: {
       backgroundColor: '#4CAF50',
   },
-  infoButton: {
-    position: 'absolute',
-    top: 60,
-    right: 20,
-    zIndex: 1000,
-    width: 40,
-    height: 40,
-  },
+  
   infoButtonText: {
     fontSize: 20,
     color: '#6200ee',

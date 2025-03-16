@@ -338,7 +338,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                 )}
                 <TouchableOpacity style={styles.infoButton} onPress={() => {setInfo(!info)}}>
                                     <Ionicons name={info ? 'close' : 'information-circle'} size={24} color="white" />
-                                </TouchableOpacity>
+                </TouchableOpacity>
             <Animated.View style={[styles.headerContainer, headerStyle]}>
             < Animated.Image 
             source={{ uri: 'https://media.istockphoto.com/id/1433155192/it/foto/sfondo-ad-acquerello-astratto-blu-navy-sfondo-artistico-scuro-per-il-design.jpg?s=612x612&w=0&k=20&c=mrVqCBZ_Jj7XGPtdEOyBaAakZzeivHCjyY1QZYeoffg=' }} // Sostituisci con la tua immagine

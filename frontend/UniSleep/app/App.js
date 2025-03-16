@@ -112,15 +112,7 @@ export default function BottomNavigation() {
             fontWeight: 'bold',
             color: '#6200ee',
             fontFamily: 'Gotham-Bold', 
-          },
-          headerStyle: {
-            backgroundColor: 'white', 
-          },
-          headerRight: () => (
-            <TouchableOpacity style={styles.infoButton} onPress={() => setInfo(!info)}>
-              <Text style={styles.infoButtonText}>{info ? 'X' : '?'}</Text>
-            </TouchableOpacity>
-          )          
+          }          
         }} 
       >
           {props => <HomeScreen {...props} refresh={refresh} setRefresh={setRefresh} isAuthenticated={isAuthenticated} info={info} setInfo={setInfo}/>}
