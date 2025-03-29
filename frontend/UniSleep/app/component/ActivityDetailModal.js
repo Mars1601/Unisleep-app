@@ -17,9 +17,10 @@ const ActivityDetailModal = ({
   visible, 
   activity, 
   onClose, 
-  onEdit,
-  onDelete,  
-  isSuggested
+  onEdit, 
+  onDelete, 
+  isSuggested, 
+  isSleepingTime,
 }) => {
 
   const [editModalVisible, setEditModalVisible] = useState(false);
@@ -137,11 +138,12 @@ const ActivityDetailModal = ({
                 </TouchableOpacity>
 
                 <TouchableOpacity 
-                  style={[styles.actionButton, styles.deleteButton]} 
+                  style={[styles.actionButton, styles.deleteButton, isSleepingTime && styles.disabledButton]} 
                   onPress={handleDeletePress}
+                  disabled={isSleepingTime}
                 >
-                  <MaterialIcons name="delete" size={20} color="#dc3545" />
-                  <Text style={[styles.actionButtonText, styles.deleteButtonText]}>
+                  <MaterialIcons name="delete" size={20} color={isSleepingTime ? "#999" : "#dc3545"} />
+                  <Text style={[styles.actionButtonText, styles.deleteButtonText,  isSleepingTime && styles.disabledButtonText]}>
                     Delete
                   </Text>
                 </TouchableOpacity>
@@ -265,6 +267,13 @@ const styles = StyleSheet.create({
   },
   deleteButtonText: {
     color: '#dc3545',
+  },
+  disabledButton: {
+    borderColor: '#999',
+    backgroundColor: '#trasparent',
+  },
+  disabledButtonText: {
+    color: '#999',
   },
 });
 

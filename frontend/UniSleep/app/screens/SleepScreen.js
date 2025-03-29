@@ -267,6 +267,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         onEdit={handleUpdateActivity}
         onDelete={handleDeleteActivity}
         isSuggested={suggestedCategories.includes(selectedActivity?.category)}
+        isSleepingTime={selectedActivity?.category === "sleeping_time"}
       />
       <View style={[styles.currentTimeLine, { top: getCurrentTimePosition() - scrollY}]}/>
     </View>
