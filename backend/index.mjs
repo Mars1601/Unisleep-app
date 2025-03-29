@@ -11,9 +11,11 @@ import { check, validationResult } from 'express-validator';
 import ActivityController from './controllers/controller-activity.mjs';
 import Activity from './components/activity.mjs';
 import dayjs from 'dayjs';
+import ConfigurationController from './controllers/controller-configuration.mjs';
 const feedbackDAO = new FeedbackDAO();
 const userDao = new UserDao();
 const suggestedActivityController = new SuggestedActivityController();
+const configurationController = new ConfigurationController();
 const app = new express();
 const port = 3001;
 
@@ -613,3 +615,40 @@ app.get('/api/activities/next/next',  async(req, res) => {
     res.status(503).json({ error: `Database error: ${err.message}` });
   }
 })
+
+// Configuration API
+
+app.get('/api/configuration', isLoggedIn, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ errors: errors.array() });
+  }
+  try {
+    const result = await configurationController.getConfiguration();
+    if (result) {
+      res.status(200).json(result);
+    } else {
+      res.status(404).json({ error: 'Configuration not found' });
+    }
+  } catch (err) {
+    if (err.message === 'Database error') {
+      res.status(505).json({ error: err.message });
+    } else {
+      res.status(400).json({ error: err.message });
+    }
+  }
+});
+
+app.put('/api/configuration', isLoggedIn, async (req, res) => {
+  try {
+      const configuration = {
+          power_nap_notification: req.body.power_nap_notification,
+          feedback_notification: req.body.feedback_notification
+      };
+      const result = await configurationController.editConfiguration(configuration);
+      res.status(200).json(result);
+  } catch (err) {
+      res.status(503).json({ error: `Database error: ${err.message}` });
+      
+  }
+});

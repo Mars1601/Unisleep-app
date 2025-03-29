@@ -130,3 +130,34 @@ Content-Type: application/json
 
 GET http://localhost:3001/api/lastfeedback
 ###
+
+## Get configuration
+GET http://localhost:3001/api/configuration
+###
+
+### Setting power-nap notification
+PUT http://localhost:3001/api/configuration
+Content-Type: application/json
+
+{   "power_nap_notification": 1,
+    "feedback_notification": 0
+}
+###
+
+### Setting feedback notification
+PUT http://localhost:3001/api/configuration
+Content-Type: application/json
+
+{   "power_nap_notification": 0,
+    "feedback_notification": 1
+}
+###
+
+### Resetting all settings
+PUT http://localhost:3001/api/configuration
+Content-Type: application/json
+
+{   "power_nap_notification": 0,
+    "feedback_notification": 0
+}
+###
