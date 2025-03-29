@@ -12,20 +12,24 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import EditActivityModal from './EditActivityModal'
-
+import DeleteConfirmationModal from './DeleteConfirmationModal';
 const ActivityDetailModal = ({ 
   visible, 
   activity, 
   onClose, 
-  onEdit, 
-  onDelete, 
+  onEdit,
+  onDelete,  
   isSuggested
 }) => {
 
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
   const handleEditPress = () => {
     setEditModalVisible(true);
+  };
+  const handleDeletePress = () => {
+    setDeleteModalVisible(true);
   };
 
   const handleEditSubmit = async (updatedActivity) => {
@@ -35,6 +39,23 @@ const ActivityDetailModal = ({
       onClose(); // Chiude ActivityDetailModal solo se onEdit ha successo
     } catch (error) {
       // Non chiudere i modal in caso di errore
+      throw error;
+    }
+  };
+
+  const handleDeleteConfirm = async (id, deleteOption = null) => {
+    try {
+      if (activity?.repetition && activity.repetition !== 'never' && deleteOption) {
+        // For repeated activities with specified option
+        await onDelete(id, deleteOption);
+      } else {
+        // For single activities or suggested activities
+        await onDelete(id);
+      }
+      setDeleteModalVisible(false);
+      onClose();
+    } catch (error) {
+      console.error('Error deleting activity:', error);
       throw error;
     }
   };
@@ -117,7 +138,7 @@ const ActivityDetailModal = ({
 
                 <TouchableOpacity 
                   style={[styles.actionButton, styles.deleteButton]} 
-                  onPress={() => onDelete(activity.id)}
+                  onPress={handleDeletePress}
                 >
                   <MaterialIcons name="delete" size={20} color="#dc3545" />
                   <Text style={[styles.actionButtonText, styles.deleteButtonText]}>
@@ -138,7 +159,16 @@ const ActivityDetailModal = ({
       onSubmit={handleEditSubmit}  
       isSuggested={isSuggested}
     />
+    ) && (
+      <DeleteConfirmationModal
+      visible={deleteModalVisible}
+      activity={activity}
+      onClose={() => setDeleteModalVisible(false)}
+      onConfirm={handleDeleteConfirm}
+      isSuggested={isSuggested}
+    />
     )}
+
     </>
   );
 };

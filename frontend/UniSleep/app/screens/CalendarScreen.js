@@ -43,7 +43,8 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
-  
+  const [deletingActivity, setDeletingActivity] = useState(false);
+  const [isActivityDeleted, setIsActivityDeleted] = useState(false);
   // Refs for animations & swipe
   const scrollX = useRef(new Animated.Value(0)).current;
   const weekViewRef = useRef();
@@ -255,13 +256,31 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     }
   };
 
-  const handleDeleteActivity = async (id) => {
+  const handleDeleteActivity = async (id, deleteOption = null) => {
     try {
-      await API.deleteActivity(id);
-      await loadYearActivities(selectedYear);
+      setDeletingActivity(true);
+      
+      if (deleteOption) {
+        // Handle deletion of repeated activities
+        const fromDate = selectedActivity ? dayjs(selectedActivity.startTime).format('YYYY-MM-DD') : null;
+        await API.deleteRepeatedActivities(id, deleteOption, fromDate);
+      } else {
+        // Handle deletion of single activities
+        await API.deleteActivity(id);
+      }
+      
+      // Close modals and refresh
       setIsDetailModalVisible(false);
-    } catch (err) {
-      setError(`Failed to delete activity: ${err.message}`);
+      setIsActivityDeleted(true);
+      
+      // Success message
+      
+      // Refresh activities
+      setRefresh(true);
+    } catch (error) {
+      console.error('Error deleting activity:', error);
+    } finally {
+      setDeletingActivity(false);
     }
   };
 
