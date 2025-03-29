@@ -9,8 +9,11 @@ import SleepScreen from './screens/SleepScreen';
 import HomeScreen from "./screens/HomeScreen";  
 import FeedbackScreen from "./screens/FeedbackScreen";
 import API from './API.mjs';
+import TutorialScreen from "./screens/TutorialScreen";
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
 const CustomHeader = ({ info, setInfo}) => {
   return (
@@ -64,7 +67,8 @@ const headerStyles = StyleSheet.create({
 export default function BottomNavigation() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [refresh, setRefresh] = useState(false);
-  const [info, setInfo] = useState(false)
+  const [info, setInfo] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(true); 
 
   useEffect(() => {
     const autoLogin = async () => {
@@ -102,29 +106,46 @@ export default function BottomNavigation() {
         tabBarInactiveTintColor: 'gray',
       })}
     >
-       <Tab.Screen 
-        name="Home" 
-        options={{
-          headerShown: false,
-          headerTitle: 'UniSleep', 
-          headerTitleStyle: {
-            fontSize: 40,
-            fontWeight: 'bold',
-            color: '#6200ee',
-            fontFamily: 'Gotham-Bold', 
-          }          
-        }} 
-      >
-          {props => <HomeScreen {...props} refresh={refresh} setRefresh={setRefresh} isAuthenticated={isAuthenticated} info={info} setInfo={setInfo}/>}
-        </Tab.Screen>
-      
-      <Tab.Screen name="Calendar" options={{headerShown: false}}>
-        {(props) => <CalendarScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
-      </Tab.Screen>
-      <Tab.Screen name="Sleep">
-        {(props) => <SleepScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
-      </Tab.Screen>
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      {showTutorial ? (
+  <Tab.Screen 
+    name="Tutorial" 
+    options={{
+      headerShown: false,
+      tabBarStyle: { display: 'none' }, 
+    }}
+  >
+    {(props) => <TutorialScreen {...props} onFinish={() => setShowTutorial(false)} />}
+  </Tab.Screen>
+    ) : (
+  <>
+    <Tab.Screen
+      name="Home"
+      options={{ headerShown: false }}
+    >
+      {(props) => (
+        <HomeScreen
+          {...props}
+          refresh={refresh}
+          setRefresh={setRefresh}
+          isAuthenticated={isAuthenticated}
+          info={info}
+          setInfo={setInfo}
+          setShowTutorial={setShowTutorial}
+        />
+      )}
+    </Tab.Screen>
+
+    <Tab.Screen name="Calendar" options={{ headerShown: false }}>
+      {(props) => <CalendarScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
+    </Tab.Screen>
+
+    <Tab.Screen name="Sleep">
+      {(props) => <SleepScreen {...props} refresh={refresh} setRefresh={setRefresh} />}
+    </Tab.Screen>
+
+    <Tab.Screen name="Profile" component={ProfileScreen} />
+  </>
+  )}
     </Tab.Navigator>
   );
 }

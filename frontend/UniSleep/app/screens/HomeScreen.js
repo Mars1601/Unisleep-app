@@ -6,6 +6,7 @@ import moment from 'moment';
 import Svg, { Circle } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import TutorialScreen from './TutorialScreen';
 import Animated, {
     useSharedValue,
     clamp,
@@ -14,16 +15,16 @@ import Animated, {
     interpolate,
     Extrapolation,
 } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
 
 const HEADER_MAX_HEIGHT = 300;
 const HEADER_MIN_HEIGHT = 200;
 const HEADER_SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
 
-const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => {
+const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setShowTutorial }) => {
     const [currentActivity, setCurrentActivity] = useState(null);
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [stepIndex, setStepIndex] = useState(0);
     const [feedback, setFeedback] = useState(false);
     const [creatingRoutine, setCreatingRoutine] = useState(false);
     const today = moment().format("YYYY-MM-DD");
@@ -31,6 +32,8 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     const [showMessage, setShowMessage] = useState(false);
     const [hasRoutine, setHasRoutine] = useState(false);
     const [messageType, setMessageType] = useState("");
+
+    const navigation = useNavigation();
 
     // Animated value per lo scroll
     const prevScrollY = useSharedValue(0);
@@ -143,15 +146,6 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
         }]
     }));
 
-
-    const tutorialSteps = [
-        'Benvenuto in UniSleep! Questa app ti aiuta a monitorare il tuo sonno e le tue attività giornaliere.',
-        'Nella schermata principale puoi vedere la tua qualità del sonno e le attività in corso.',
-        'Nella schermata calendario ti appariranno le tue attività ordinate per giorno.',
-        'Puoi aggiungere nuove attività premendo il pulsante + in basso a destra.',
-        'Per vedere informazioni dettagliate su un attività basta toccarla nella lista.',
-        'Ora sei pronto per usare UniSleep!'
-    ];
 
     useEffect(() => {
         const checkLastFeedback = async () => {
@@ -286,50 +280,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
     const circumference = 2 * Math.PI * radius;
     const progress = (70 / 100) * circumference;
 
-    // Se `info` è `true`, mostriamo solo il tutorial
-    if (info) {
-        return (
-            <View style={styles.container}>
-                {info && (
-                <TouchableOpacity style={styles.closeTutorialButton} onPress={() => setInfo(false)}>
-                    <Text style={styles.homeButtonText}>X</Text>
-                </TouchableOpacity>
-                )}
-                <View style={styles.tutorialBox}>
-                    <Text style={styles.tutorialTitle}>Tutorial</Text>
-                    <Text style={styles.tutorialText}>{tutorialSteps[stepIndex]}</Text>
-
-                    <View style={styles.buttonContainer}>
-                        {stepIndex > 0 && (
-                            <TouchableOpacity
-                                style={[styles.navButton, stepIndex === 0 && styles.disabledButton]}
-                                onPress={() => stepIndex > 0 && setStepIndex(stepIndex - 1)}
-                                >
-                                <Text style={styles.navButtonText}>{"← Indietro"}</Text>
-                            </TouchableOpacity>
-                        )}
-                        
-
-                        <TouchableOpacity
-                            style={[styles.navButton, stepIndex === tutorialSteps.length - 1]}
-                            onPress={() => {
-                                if (stepIndex < tutorialSteps.length - 1) {
-                                    setStepIndex(stepIndex + 1);
-                                } else {
-                                    setStepIndex(0);
-                                    setInfo(false);
-                                }
-                            }}
-                        >
-                            <Text style={styles.navButtonText}>
-                                {stepIndex < tutorialSteps.length - 1 ? "Avanti →" : "Fine"}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </View>
-        );
-    }
+    
         if (feedback) {
             return <FeedbackPage  setFeedback={setFeedback} onFeedbackSubmit={handleFeedbackSubmit}/>;
         }
@@ -343,7 +294,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated }) => 
                         </Text>
                     </View>
                 )}
-                <TouchableOpacity style={styles.infoButton} onPress={() => {setInfo(!info)}}>
+                <TouchableOpacity style={styles.infoButton} onPress={() => setShowTutorial(true)}>
                                     <Ionicons name={info ? 'close' : 'information-circle'} size={24} color="white" />
                 </TouchableOpacity>
             <Animated.View style={[styles.headerContainer, headerStyle]}>
