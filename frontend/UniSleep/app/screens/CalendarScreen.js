@@ -55,6 +55,12 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   // Performance optimization - prevent unnecessary renders
   const [isTransitioning, setIsTransitioning] = useState(false);
 
+  // State for message display
+  const [showMessage, setShowMessage] = useState(false);
+  const [message, setMessage] = useState("");
+
+
+
   // Process activities data
   const processActivities = (activitiesData) => {
     const processedItems = {};
@@ -107,6 +113,18 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     }
   };
 
+// Gestisci la scomparsa del messaggio dopo 3 secondi
+  useEffect(() => {
+    if (showMessage) {
+      const timer = setTimeout(() => {
+        setShowMessage(false);
+      }, 1000); // Nasconde il messaggio dopo 3 secondi
+
+      // Pulisci il timer se il componente viene smontato
+      return () => clearTimeout(timer);
+    }
+  }, [showMessage]);
+
   // Component initialization effect
   useEffect(() => {
     // When component mounts, set the initial year and month to the current date
@@ -125,7 +143,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       loadYearActivities(selectedYear);
-    }, 300); // Debounce for 300ms to prevent excessive API calls
+    }, 50); // Debounce for 300ms to prevent excessive API calls
     
     return () => clearTimeout(timer);
   }, [selectedYear, refresh]);
@@ -157,7 +175,14 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   const animatedOpacity = useRef(new Animated.Value(1)).current;
   const animatedTranslate = useRef(new Animated.Value(0)).current;
   
-
+  //effetc to hadel error toast
+  useEffect(() => {
+    if (error) {
+      setTimeout(() => {
+        setError(null);
+      }, 3000); // Show error for 3 seconds
+    }
+  })
 
   // Effect to scroll to the currently selected month
   useEffect(() => {
@@ -239,6 +264,8 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   const handleAddActivity = async (activityData) => {
     try {
       await API.addActivity(activityData);
+      setShowMessage(true);
+      setMessage('Activity added!');
       await loadYearActivities(selectedYear);
       setIsAddModalVisible(false);
     } catch (err) {
@@ -249,6 +276,8 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
   const handleEditActivity = async (updatedActivity) => {
     try {
       await API.editActivity(updatedActivity);
+      setShowMessage(true);
+      setMessage('Activity updated!');
       await loadYearActivities(selectedYear);
       setIsDetailModalVisible(false);
     } catch (err) {
@@ -265,9 +294,13 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
         const fromDate = selectedActivity ? dayjs(selectedActivity.startTime).format('YYYY-MM-DD') : null;
         console.log('Deleting repeated activities from:', fromDate);
         await API.deleteRepeatedActivities(id, deleteOption, fromDate);
+        setShowMessage(true);
+        setMessage('Repeated activities deleted!');
       } else {
         // Handle deletion of single activities
         await API.deleteActivity(id);
+        setShowMessage(true);
+        setMessage('Activity deleted!');
       }
       
       // Close modals and refresh
@@ -626,7 +659,12 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
-      
+      {showMessage && (
+            <View style={styles.messageShowContainer}>
+                        <Text style={styles.messageText}>{message}</Text>
+                    </View> 
+                )}
+
       <Animated.View 
         style={[
           styles.mainContent, 
@@ -661,6 +699,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
         onSubmit={handleAddActivity}
         setRefresh={setRefresh}
       />
+     
     </View>
   );
 };
@@ -977,7 +1016,27 @@ const styles = StyleSheet.create({
     right: 16,
     bottom: 16,
     backgroundColor: '#6200ee',
-  }
+  },
+  messageShowContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+    marginTop: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Colore nero trasparente
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 16,
+    alignItems: 'center',
+    marginHorizontal: 16,
+},
+messageText: {
+  fontSize: 20,
+  fontWeight: "bold",
+  color: "white",
+  textAlign: "center",
+}
 });
 
 export default CalendarScreen;

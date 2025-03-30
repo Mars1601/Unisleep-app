@@ -82,7 +82,6 @@ const deleteRepeatedActivities = async (id, deleteOption, fromDate = null) => {
       body: JSON.stringify({ deleteOption, fromDate }),
       credentials: 'include'
     });
-    console.log("Response:", response.json());
     if(!response.ok){
       const errorData = await response.json();
       throw new Error(errorData.error || 'Failed to delete repeated activities');
