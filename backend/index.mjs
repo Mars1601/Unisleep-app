@@ -470,8 +470,7 @@ app.delete('/api/activities/:id/repeated', isLoggedIn, [
 
   try {
       const { id } = req.params;
-      const { deleteOption = 'all', fromDate = null } = req.query;
-      
+      const { deleteOption = 'all', fromDate = null } = req.body;
       // Verifica che l'attività appartenga all'utente
       const activity = await activityController.getActivityById(id);
       if (!activity || activity.idUser !== req.user.id) {

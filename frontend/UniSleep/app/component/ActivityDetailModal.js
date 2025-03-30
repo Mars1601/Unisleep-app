@@ -161,8 +161,9 @@ const ActivityDetailModal = ({
       onSubmit={handleEditSubmit}  
       isSuggested={isSuggested}
     />
-    ) && (
-      <DeleteConfirmationModal
+    )}
+    {activity && (
+    <DeleteConfirmationModal
       visible={deleteModalVisible}
       activity={activity}
       onClose={() => setDeleteModalVisible(false)}

@@ -263,6 +263,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
       if (deleteOption) {
         // Handle deletion of repeated activities
         const fromDate = selectedActivity ? dayjs(selectedActivity.startTime).format('YYYY-MM-DD') : null;
+        console.log('Deleting repeated activities from:', fromDate);
         await API.deleteRepeatedActivities(id, deleteOption, fromDate);
       } else {
         // Handle deletion of single activities

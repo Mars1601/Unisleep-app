@@ -208,77 +208,97 @@ class ActivityController {
             const currentDate = dayjs();
             let startDate = currentDate;
 
-            // Gestione fromDate per l'opzione 'from-this'
+            // Handle fromDate for the 'from-this' option
             if (deleteOption === 'from-this') {
-                if (!fromDate) {
-                    throw new Error('fromDate is required for from-this option');
+                // Validate fromDate format
+                if (!dayjs(fromDate, 'YYYY-MM-DD', true).isValid()) {
+                    throw new Error('Invalid fromDate format. Expected YYYY-MM-DD');
                 }
-                // Verifica che fromDate corrisponda alla data dell'attività
-                if (fromDate !== activity.date) {
-                    throw new Error('The fromDate must match the activity date');
-                }
+
+                // Use the provided fromDate as the starting point
                 startDate = dayjs(fromDate);
-                if (startDate.isBefore(currentDate)) {
+
+                // Ensure we're not deleting past activities
+                if (startDate.isBefore(currentDate, 'day')) {
                     throw new Error('Cannot delete activities from past dates');
                 }
             }
 
-            // Gestione delle diverse opzioni di cancellazione
-            let deletionStartDate;
-            switch (deleteOption) {
-                case 'week':
-                    deletionStartDate = startDate;
-                    // Non cerchiamo oltre una settimana o oltre end_date
-                    activity.end_date = dayjs.min(
-                        dayjs(startDate).add(1, 'week'),
-                        dayjs(activity.end_date)
-                    ).format('YYYY-MM-DD');
-                    break;
-                case 'month':
-                    deletionStartDate = startDate;
-                    // Non cerchiamo oltre un mese o oltre end_date
-                    activity.end_date = dayjs.min(
-                        dayjs(startDate).add(1, 'month'),
-                        dayjs(activity.end_date)
-                    ).format('YYYY-MM-DD');
-                    break;
-                case 'from-this':
-                    deletionStartDate = startDate;
-                    break;
-                case 'all':
-                default:
-                    deletionStartDate = currentDate;
-                    break;
-            }
-
-            // Get related activities
+            // Fetch all related activities starting from the current date
             const relatedActivities = await this.activityDao.getRelatedActivities(
                 activity.idUser,
-                deletionStartDate.format('YYYY-MM-DD'),
+                currentDate.format('YYYY-MM-DD'),
                 activity
             );
 
-            // Delete activities
-            const deletedActivities = [];
-            for (const relatedActivity of relatedActivities) {
-                const activityDate = dayjs(relatedActivity.date);
-
-                // Verifichiamo che l'attività sia nel futuro e dopo startDate
-                if (activityDate.isAfter(currentDate) &&
-                    (activityDate.isAfter(deletionStartDate) || activityDate.isSame(deletionStartDate, 'day'))) {
-                    await this.activityDao.deleteActivity(relatedActivity.id);
-                    deletedActivities.push(relatedActivity);
+            // Filter activities to delete based on the delete option
+            let activitiesToDelete = [];
+            const selectedActivityDate = dayjs(activity.date);
+            switch (deleteOption) {
+                case 'week': {
+                    // Delete activities within the selected activity's week
+                    const startOfWeek = selectedActivityDate.startOf('week');
+                    const endOfWeek = selectedActivityDate.endOf('week').add(1, 'day'); // Include the end of the week
+                    activitiesToDelete = relatedActivities.filter(act => {
+                        const actDate = dayjs(act.date);
+                        return (actDate.isSame(startOfWeek, 'day') ||
+                            (actDate.isAfter(startOfWeek, 'day')) &&
+                                (actDate.isBefore(endOfWeek, 'day') || actDate.isSame(endOfWeek, 'day')));
+                    });
+                    break;
                 }
+
+                case 'month': {
+                    // Delete activities within the selected activity's month
+                    const startOfMonth = selectedActivityDate.startOf('month');
+                    const endOfMonth = selectedActivityDate.endOf('month');
+
+                    activitiesToDelete = relatedActivities.filter(act => {
+                        const actDate = dayjs(act.date);
+                        return (actDate.isSame(startOfMonth, 'day') ||
+                            (actDate.isAfter(startOfMonth, 'day')) &&
+                                (actDate.isBefore(endOfMonth, 'day') || actDate.isSame(endOfMonth, 'day')));
+                    });
+                    break;
+                }
+
+                case 'from-this': {
+                    // Delete activities starting from the specified date
+                    activitiesToDelete = relatedActivities.filter(act => {
+                        const actDate = dayjs(act.date);
+                        return actDate.isAfter(startDate, 'day') ||
+                            actDate.isSame(startDate, 'day');
+                    });
+                    break;
+                }
+
+                case 'all':
+                default:
+                    // Delete all future activities
+                    activitiesToDelete = relatedActivities;
+                    break;
             }
 
-            return {
-                message: `Deleted ${deletedActivities.length} activities`,
-                deletedActivities: deletedActivities,
-                deleteOption,
-                startDate: deletionStartDate.format('YYYY-MM-DD'),
-                endDate: activity.end_date
-            };
+            // Perform the deletion
+            const deletedIds = [];
+            for (const act of activitiesToDelete) {
+                await this.activityDao.deleteActivity(act.id);
+                deletedIds.push(act.id);
+            }
 
+            // Return the result with clear information
+            return {
+                message: `Successfully deleted ${deletedIds.length} activities`,
+                deleteOption,
+                deletedActivities: activitiesToDelete,
+                totalRelatedActivities: relatedActivities.length,
+                startDate: currentDate.format('YYYY-MM-DD'),
+                endDate: deleteOption === 'week'
+                    ? selectedActivityDate.endOf('week').format('YYYY-MM-DD')
+                    : deleteOption === 'month'
+                        ? selectedActivityDate.endOf('month').format('YYYY-MM-DD')
+                        : 'end of series'
+            };
         } catch (err) {
             console.error(err);
             if (err.message.includes('SQLITE_ERROR')) {
@@ -320,8 +340,8 @@ class ActivityController {
             const parsedNew = this.repetitionValidator.parseRepetition(activity.repetition);
 
             // If pattern changed, handle differently
-            if(activity.repetition === 'never' ){
-                return this.handleSingleEdit(activity,originalActivity);
+            if (activity.repetition === 'never') {
+                return this.handleSingleEdit(activity, originalActivity);
             }
             if (originalActivity.repetition !== activity.repetition) {
                 return this.handlePatternChange(activity, originalActivity, editOption, currentDateTime);
@@ -337,7 +357,7 @@ class ActivityController {
                     return this.handleNonCustomEdit(activity, originalActivity, editOption, dayOffset, currentDateTime);
                 default:
                     // Handle single activity edit
-                    return this.handleSingleEdit(activity,originalActivity);
+                    return this.handleSingleEdit(activity, originalActivity);
             }
 
         } catch (err) {
@@ -356,21 +376,21 @@ class ActivityController {
         // Generate new activities with new pattern
         const newActivities = [];
         if (editOption !== 'single') {
-    
+
             let startDate;
             if (editOption === 'all' && activitiesToDelete.length > 0) {
                 const earliestFutureActivity = activitiesToDelete[0];
                 const activityDayOfWeek = dayjs(activity.date).day();
                 // Start from the earliest future activity date
                 startDate = dayjs(earliestFutureActivity.date);
-                
+
                 // Adjust to match the day of week of the modified activity
                 if (startDate.day() !== activityDayOfWeek) {
                     // Move forward to the next occurrence of the desired day of week
                     const daysToAdd = (activityDayOfWeek + 7 - startDate.day()) % 7;
                     startDate = startDate.add(daysToAdd, 'day');
                 }
-    
+
                 // If the calculated start date is in the past, find the next valid date
                 if (startDate.isBefore(currentDateTime, 'day')) {
                     startDate = dayjs(activity.date);
@@ -386,10 +406,10 @@ class ActivityController {
                 date: startDate.format('YYYY-MM-DD'),
                 end_date: originalActivity.end_date
             });
-            const new_series_id=editOption == 'all' ? originalActivity.series_id : Date.now()
+            const new_series_id = editOption == 'all' ? originalActivity.series_id : Date.now()
             for (const date of dates) {
                 if (date.isBefore(currentDateTime, 'day')) continue;
-                
+
                 const newAct = {
                     ...activity,
                     end_date: originalActivity.end_date,//rimane la stessa di prima anche se i gionri scalano
@@ -407,7 +427,7 @@ class ActivityController {
             await this.activityDao.editActivity(activity);
             newActivities.push(activity);
         }
-    
+
         return {
             message: `Pattern changed and ${newActivities.length} activities created`,
             updatedActivities: newActivities
@@ -525,7 +545,7 @@ class ActivityController {
         } else {
             startDate = dayjs(activity.date);
         }
-        
+
         // Adjust end date if start date has shifted
         let endDate;
         if (originalActivity.end_date) {
@@ -537,7 +557,7 @@ class ActivityController {
         } else {
             endDate = startDate.add(1, 'year');
         }
-        const new_series_id=editOption == 'all' ? originalActivity.series_id : Date.now();
+        const new_series_id = editOption == 'all' ? originalActivity.series_id : Date.now();
         let currentDate = startDate;
         while (currentDate.isSame(endDate, 'day') || currentDate.isBefore(endDate, 'day')) {
             if (currentDate.isBefore(currentDateTime, 'day')) {
@@ -571,7 +591,7 @@ class ActivityController {
             return this.handleCustomPatternEdit(activity, originalActivity, editOption, dayOffset, currentDateTime);
         }
 
-        const new_series_id = editOption === 'all' ?  originalActivity.series_id: Date.now();
+        const new_series_id = editOption === 'all' ? originalActivity.series_id : Date.now();
         const activitiesToUpdate = await this.getActivitiesToDelete(originalActivity, editOption, currentDateTime, activity);
         const updatedActivities = [];
         for (const act of activitiesToUpdate) {
@@ -604,7 +624,7 @@ class ActivityController {
             activity.series_id = null;
             activity.end_date = null;
         }
-        
+
         if (activity.repetition === originalActivity.repetition) {
             activity.repetition = 'never'
             activity.series_id = null;
@@ -692,23 +712,23 @@ class ActivityController {
         }
     }
 
-    async getCurrentActivity(iduser){
-        try{
+    async getCurrentActivity(iduser) {
+        try {
             const now = dayjs().format('YYYY-MM-DD HH:mm:ss')
             const activity = await this.activityDao.getCurrentActivity(iduser);
             return activity ? activity : null;
-        }catch(error){
+        } catch (error) {
             console.error('Error fetching current activity:', error);
             throw error;
         }
     }
 
-    async getNextActivity(iduser){
-        try{
+    async getNextActivity(iduser) {
+        try {
             const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
             const activity = await this.activityDao.getNextActivity(iduser, now);
             return activity ? activity : null;
-        }catch(error){
+        } catch (error) {
             console.error('Error fetching next activity:', error);
             throw error;
         }
