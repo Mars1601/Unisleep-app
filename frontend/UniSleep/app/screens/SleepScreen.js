@@ -26,10 +26,18 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     const fetchActivities = async () => {
       try {
         const suggested_activities = await API.getSuggestedActivityByDate(todayDate);
+        const yesterdayActivities = await API.getSuggestedActivityByDate(moment().subtract(1, 'day').format("YYYY-MM-DD"));
+        const sleepingActivities = yesterdayActivities.filter(activity => activity.category === "sleeping_time");
+        const wake_up_activity = sleepingActivities.length > 0
+          ? { ...sleepingActivities[0],
+              category: "wake_up_time",
+              isWakeup: true
+            } : null;
         const activities = await API.getActivityByDate(todayDate);
         const data = [...suggested_activities, ...activities];
         const sortedActivities = data.sort((a, b) => a.start_time.localeCompare(b.start_time));
-        setActivities(sortedActivities);
+        const finalActivities = wake_up_activity ? [wake_up_activity, ...sortedActivities] : sortedActivities;
+        setActivities(finalActivities);
         sortedActivities.forEach((activity) => {
           if(activity.category === "power_nap"){
             const startTime = moment(activity.start_time, "YYYY-MM-DDTHH:mm:ss").toDate();
@@ -213,11 +221,14 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         <TouchableOpacity onPress={() => handleActivityPress(item)} disabled={!isEditable}>
           <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
             <Text style={styles.time}>
-              {moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+              {!item.isWakeup ? moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") : ""} {!item.isWakeup ? "- " : ""}{moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
             </Text>
-            <Text style={styles.name}>{item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}{item.description && (
+            <Text style={styles.name}>
+              {item.isWakeup ? " Wake-up Time" : item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+              {item.description && !item.isWakeup && (
                 <Text style={styles.description}>: {item.description}</Text>
-              )}</Text>   
+              )}
+            </Text>  
           </View>
         </TouchableOpacity>
       </View>
