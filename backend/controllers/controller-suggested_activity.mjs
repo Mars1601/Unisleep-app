@@ -86,6 +86,7 @@ class SuggestedActivityController {
             }
             
             const tomorrow = dayjs(today).add(1, 'day').format('YYYY-MM-DD');
+            const isDefaultCase = yesterdaySuggestedActivities.length === 0;
             const nextDayActivities = await activityDao.getActivityByDate(tomorrow, userid);
 
             const firstActivity = nextDayActivities.reduce((earliest, activity) => {
@@ -93,16 +94,27 @@ class SuggestedActivityController {
                 return activityStartTime.isBefore(earliest) ? activityStartTime : earliest;
             }, dayjs(`${tomorrow}T23:59:59`, 'YYYY-MM-DDTHH:mm:ss'));
 
-            let endTime1;
+            let startTime1, endTime1;
 
-            if (!firstActivity || firstActivity.isAfter(dayjs(`${tomorrow}T10:30:00`, 'YYYY-MM-DDTHH:mm:ss'))) {
-                // No first activity or starts after 10:30
-                endTime1 = dayjs(`${tomorrow}T09:00:00`, 'YYYY-MM-DDTHH:mm:ss');
-            } else {
-                endTime1 = firstActivity.subtract(90, 'minute');
-            } 
+            if (isDefaultCase) {
+                sleepingHours = 8;
+                suggestedSleepHours = 8;
+                startTime1 = dayjs(`${tomorrow}T00:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+                endTime1 = dayjs(`${tomorrow}T08:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+            }
+            else {
+                if (nextDayActivities.length === 0) {
+                    endTime1 = dayjs(`${tomorrow}T08:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+                }
+                else if (firstActivity.isAfter(dayjs(`${tomorrow}T10:30:00`, 'YYYY-MM-DDTHH:mm:ss'))){
+                    endTime1 = dayjs(`${tomorrow}T09:00:00`, 'YYYY-MM-DDTHH:mm:ss');
+                }
+                else {
+                    endTime1 = firstActivity.subtract(90, 'minute');
+                } 
             
-            let startTime1 = endTime1.subtract(suggestedSleepHours, 'hour');
+                startTime1 = endTime1.subtract(suggestedSleepHours, 'hour');
+            }   
             
             while (true) {
                 const overlappingActivity = activities.find(activity => {

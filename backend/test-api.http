@@ -100,7 +100,7 @@ POST http://localhost:3001/api/suggested-activities/routine
 ###
 
 ## Get Routine By Date
-GET http://localhost:3001/api/suggested-activities/2025-02-03
+GET http://localhost:3001/api/suggested-activities/2025-04-01
 ###
 
 # Edit suggested_activity
