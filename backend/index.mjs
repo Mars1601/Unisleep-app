@@ -311,7 +311,7 @@ app.post('/api/suggested-activities/:id/check', isLoggedIn, async (req, res) => 
           effective_start_time: req.body.effective_start_time,
           effective_end_time: req.body.effective_end_time
       };
-      const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user, answer);
+      const result = await suggestedActivityController.checkSuggestedActivity(Number(req.params.id), req.user.id, answer);
       res.status(200).json(result);
   } catch (err) {
       if (err.message === 'Invalid answer value.') {

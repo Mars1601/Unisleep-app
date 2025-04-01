@@ -156,13 +156,26 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
 
   const handleStatusUpdate = async (activityId, statusData) => {
     try {
-      await API.checkSuggestedActivity(activityId, statusData);
+      const mappedStatus = {
+        completed: "Yes",
+        not_done: "No",
+        partial: "Partially"
+      };
+  
+      const payload = {
+        answer: mappedStatus[statusData.status],
+        ...(statusData.actual_start_time && { effective_start_time: statusData.actual_start_time }),
+        ...(statusData.actual_end_time && { effective_end_time: statusData.actual_end_time })
+      };
+  
+      await API.checkSuggestedActivity(activityId, payload);
       setRefresh(prev => !prev);
     } catch (error) {
       console.error("Errore nel salvataggio:", error);
       throw error;
     }
   };
+  
   // Gestisci la scomparsa del messaggio dopo 3 secondi
   useEffect(() => {
     if (showMessage) {
@@ -263,12 +276,24 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
       {/* Parte destra - Mostra SOLO il componente Status quando necessario */}
       <View style={styles.rightSection}>
         {isSuggestedActivity && isFinished && (
-          <Status 
-            activityId={item.id}
-            userId={item.user_id}
-            onStatusUpdate={handleStatusUpdate(item.id, { status: item.answer })}
-            initialStatus={item.status} // Passa lo stato corrente se esiste
-          />
+          <>
+            <Status 
+              activityId={item.id}
+              userId={item.user_id}
+              onStatusUpdate={(id, statusData) => handleStatusUpdate(id, statusData)}
+              initialStatus={
+                item.check === 'Yes' ? 'completed' :
+                item.check === 'No' ? 'not_done' :
+                item.check === 'Partially' ? 'partial' :
+                ''
+              }
+            />
+            {item.check === 'Partially' && item.effective_start_time && item.effective_end_time && (
+              <Text style={{ fontSize: 12, color: '#555', marginTop: 4 }}>
+                Effective time: {moment(item.effective_start_time).format("HH:mm")} - {moment(item.effective_end_time).format("HH:mm")}
+              </Text>
+            )}
+          </>
         )}
       </View>
     </View>

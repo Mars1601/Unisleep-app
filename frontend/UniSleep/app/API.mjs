@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://172.21.16.129:3001/api';
+const SERVER_URL = 'http://192.168.1.244:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -287,7 +287,7 @@ const deleteTodaySuggestedActivities = async () => {
 
 const checkSuggestedActivity = async (activityId, answerData) => {
   try {
-    const response = await fetch(`${SERVER_URL}/api/suggested-activities/${activityId}/check`, {
+    const response = await fetch(`${SERVER_URL}/suggested-activities/${activityId}/check`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

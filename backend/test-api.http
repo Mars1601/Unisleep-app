@@ -118,13 +118,13 @@ DELETE http://localhost:3001/api/suggested-activities/110
 ###
 
 # Check suggested_activity
-POST http://localhost:3001/api/suggested-activities/check/111
+POST http://localhost:3001/api/suggested-activities/439/check
 Content-Type: application/json
 
 {
   "answer": "Partially",
-  "effective_start_time": "2025-01-07T22:00:00",
-  "effective_end_time": "2025-01-08T06:00:00"
+  "effective_start_time": "2025-04-01T10:00:00",
+  "effective_end_time": "2025-04-01T10:10:00"
 }
 ###
 

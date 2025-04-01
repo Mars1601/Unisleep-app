@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Modal, findNodeHandle, UIManager, TextInput, Alert } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import DateTimePicker from '@react-native-community/datetimepicker';
+import dayjs from 'dayjs';
 
 const Status = ({ activityId, userId, onStatusUpdate, initialStatus }) => {
   const [selectedStatus, setSelectedStatus] = useState(initialStatus || "");
@@ -81,8 +82,8 @@ const Status = ({ activityId, userId, onStatusUpdate, initialStatus }) => {
     try {
       await onStatusUpdate(activityId, { 
         status: 'partial',
-        actual_start_time: startTime.toISOString(),
-        actual_end_time: endTime.toISOString()
+        actual_start_time: dayjs(startTime).format('YYYY-MM-DDTHH:mm:ss'),
+        actual_end_time: dayjs(endTime).format('YYYY-MM-DDTHH:mm:ss')
       });
       setShowTimeInputModal(false);
     } catch (error) {

@@ -413,7 +413,8 @@ class SuggestedActivityController {
                 }
             }
             const currentTime = dayjs();
-            const activityEndTime = dayjs(answer.end_time, timeFormat);
+            const suggestedActivity = await suggestedActivityDAO.getSuggestedActivityById(id);
+            const activityEndTime = dayjs(suggestedActivity.end_time, timeFormat);
             if (currentTime.isBefore(activityEndTime)) {
                 throw new Error('Cannot check the activity because it is not yet finished.');
             }

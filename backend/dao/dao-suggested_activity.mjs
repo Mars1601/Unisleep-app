@@ -74,37 +74,37 @@ export default function SuggestedActivityDAO() {
             });
         });
     };
-    
+
     this.checkSuggestedActivity = (id, userid, answer) => {
         return new Promise(async (resolve, reject) => {
-            if (answer.answer === 'Partially'){
+            if (answer.answer === 'Partially') {
                 const query = `UPDATE suggested_activities SET "check" = ?, effective_start_time = ?, effective_end_time = ? WHERE id = ? AND userid = ?`;
                 db.run(query, [answer.answer, answer.effective_start_time, answer.effective_end_time, id, userid], function (err) {
                     if (err) {
                         reject(err);
                     }
                     if (this.changes !== 1) {
-                    reject(new Error("Suggested Activity not found or not associated to the user"));
+                        reject(new Error("Suggested Activity not found or not associated to the user"));
                     } else {
                         resolve({message: "Suggested activity checked"});
                     }
                 });
-            } else{
-                const query = `UPDATE suggested_activities SET "check" = ? WHERE id = ? AND userid = ?`;
-                db.run(query, [answer.answer, id, userid], function (err) {
+            } else {
+                const query = `UPDATE suggested_activities SET "check" = ?, "effective_start_time" = ?, "effective_end_time" = ? WHERE id = ? AND userid = ?`;
+                db.run(query, [answer.answer, null, null, id, userid], function (err) {
                     if (err) {
                         reject(err);
                     }
                     if (this.changes !== 1) {
-                    reject(new Error("Suggested Activity not found or not associated to the user"));
+                        reject(new Error("Suggested Activity not found or not associated to the user"));
                     } else {
                         resolve({message: "Suggested activity checked"});
                     }
                 });
             }
-            
         });
     };
+    
 
     this.getSuggestedActivityByDate = (date, userid) =>{
 
