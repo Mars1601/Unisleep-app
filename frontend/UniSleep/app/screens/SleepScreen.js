@@ -154,12 +154,13 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     }));
   };
 
-  const handleStatusUpdate = async (activityId, status) => {
+  const handleStatusUpdate = async (activityId, statusData) => {
     try {
-      await API.updateActivityStatus(activityId, status); // Salva lo stato nel backend
-      setRefresh(prev => !prev); // Aggiorna la lista attività
+      await API.checkSuggestedActivity(activityId, statusData);
+      setRefresh(prev => !prev);
     } catch (error) {
       console.error("Errore nel salvataggio:", error);
+      throw error;
     }
   };
   // Gestisci la scomparsa del messaggio dopo 3 secondi
@@ -264,7 +265,8 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         {isSuggestedActivity && isFinished && (
           <Status 
             activityId={item.id}
-            onStatusUpdate={handleStatusUpdate}
+            userId={item.user_id}
+            onStatusUpdate={handleStatusUpdate(item.id, { status: item.answer })}
             initialStatus={item.status} // Passa lo stato corrente se esiste
           />
         )}

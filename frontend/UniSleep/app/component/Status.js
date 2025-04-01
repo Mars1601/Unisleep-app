@@ -1,11 +1,19 @@
 import React, { useState, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Modal, findNodeHandle, UIManager } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Modal, findNodeHandle, UIManager, TextInput, Alert } from "react-native";
 import { Picker } from "@react-native-picker/picker";
+import DateTimePicker from '@react-native-community/datetimepicker';
 
-const Status = ({ activityId, onStatusUpdate, initialStatus }) => {
+const Status = ({ activityId, userId, onStatusUpdate, initialStatus }) => {
   const [selectedStatus, setSelectedStatus] = useState(initialStatus || "");
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [startTime, setStartTime] = useState(new Date());
+  const [endTime, setEndTime] = useState(new Date());
+  const [isLoading, setIsLoading] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [timePickerMode, setTimePickerMode] = useState('start'); // 'start' or 'end'
+  const [showTimeInputModal, setShowTimeInputModal] = useState(false);
+
   const buttonRef = useRef(null);
 
   const statusOptions = [
@@ -34,10 +42,54 @@ const Status = ({ activityId, onStatusUpdate, initialStatus }) => {
     }
   };
 
-  const handleStatusSelect = (value) => {
+  const handleStatusSelect = async (value) => {
     setSelectedStatus(value);
-    onStatusUpdate(activityId, value);
+    
+    if (value === 'partial') {
+      // Mostra il modal per inserire i nuovi orari
+      setShowTimeInputModal(true);
+    } else {
+      // Invia direttamente lo stato al backend
+      setIsLoading(true);
+      try {
+        await onStatusUpdate(activityId, { status: value });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
     setIsDropdownVisible(false);
+  };
+
+  const handleTimeChange = (event, selectedDate, mode) => {
+    const currentDate = selectedDate || (mode === 'start' ? startTime : endTime);
+    if (mode === 'start') {
+      setStartTime(currentDate);
+    } else {
+      setEndTime(currentDate);
+    }
+    setShowTimePicker(false);
+  };
+
+  const submitPartialStatus = async () => {
+    if (startTime >= endTime) {
+      Alert.alert("Error", "End time must be after start time");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await onStatusUpdate(activityId, { 
+        status: 'partial',
+        actual_start_time: startTime.toISOString(),
+        actual_end_time: endTime.toISOString()
+      });
+      setShowTimeInputModal(false);
+    } catch (error) {
+      Alert.alert("Error", "Failed to update activity status");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -46,12 +98,14 @@ const Status = ({ activityId, onStatusUpdate, initialStatus }) => {
         ref={buttonRef}
         style={dropdownStyles.statusButton}
         onPress={toggleDropdown}
+        disabled={isLoading}
       >
         <Text style={dropdownStyles.statusButtonText}>
-          {getStatusLabel(selectedStatus)}
+          {isLoading ? "Saving..." : getStatusLabel(selectedStatus)}
         </Text>
       </TouchableOpacity>
 
+      {/* Dropdown menu */}
       <Modal
         transparent={true}
         visible={isDropdownVisible}
@@ -83,11 +137,75 @@ const Status = ({ activityId, onStatusUpdate, initialStatus }) => {
           </View>
         </TouchableOpacity>
       </Modal>
+
+      {/* Modal per inserimento orari quando si seleziona "Partially" */}
+      <Modal
+        transparent={true}
+        visible={showTimeInputModal}
+        onRequestClose={() => setShowTimeInputModal(false)}
+        animationType="slide"
+      >
+        <View style={dropdownStyles.timeInputModal}>
+          <View style={dropdownStyles.timeInputContainer}>
+            <Text style={dropdownStyles.timeInputTitle}>Enter actual times</Text>
+            
+            <TouchableOpacity 
+              style={dropdownStyles.timeInputField}
+              onPress={() => {
+                setTimePickerMode('start');
+                setShowTimePicker(true);
+              }}
+            >
+              <Text>Start Time: {startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={dropdownStyles.timeInputField}
+              onPress={() => {
+                setTimePickerMode('end');
+                setShowTimePicker(true);
+              }}
+            >
+              <Text>End Time: {endTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</Text>
+            </TouchableOpacity>
+
+            <View style={dropdownStyles.timeInputButtons}>
+              <TouchableOpacity 
+                style={[dropdownStyles.timeInputButton, dropdownStyles.cancelButton]}
+                onPress={() => setShowTimeInputModal(false)}
+              >
+                <Text style={dropdownStyles.buttonText}>Cancel</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={[dropdownStyles.timeInputButton, dropdownStyles.submitButton]}
+                onPress={submitPartialStatus}
+                disabled={isLoading}
+              >
+                <Text style={dropdownStyles.buttonText}>
+                  {isLoading ? "Saving..." : "Submit"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Time picker */}
+      {showTimePicker && (
+        <DateTimePicker
+          value={timePickerMode === 'start' ? startTime : endTime}
+          mode="time"
+          display="default"
+          onChange={(event, selectedDate) => handleTimeChange(event, selectedDate, timePickerMode)}
+        />
+      )}
     </View>
   );
 };
 
 const dropdownStyles = StyleSheet.create({
+  // ... (mantieni gli stili esistenti)
   wrapper: {
     position: 'relative',
     zIndex: 1000,
@@ -129,6 +247,51 @@ const dropdownStyles = StyleSheet.create({
   menuItemText: {
     fontSize: 14,
     color: '#333',
+  },
+  timeInputModal: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  timeInputContainer: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    width: '80%',
+  },
+  timeInputTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  timeInputField: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 5,
+    padding: 10,
+    marginBottom: 15,
+  },
+  timeInputButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  timeInputButton: {
+    padding: 10,
+    borderRadius: 5,
+    width: '48%',
+    alignItems: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#ccc',
+  },
+  submitButton: {
+    backgroundColor: '#4285F4',
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
   },
 });
 

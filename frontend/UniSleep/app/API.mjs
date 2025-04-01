@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://172.22.17.230:3001/api';
+const SERVER_URL = 'http://172.21.16.129:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -285,26 +285,34 @@ const deleteTodaySuggestedActivities = async () => {
   }
 }
 
-const checkSuggestedActivity = async (id) => {
+const checkSuggestedActivity = async (activityId, answerData) => {
   try {
-    const response = await fetch(`${SERVER_URL}/suggested-activities/${id}/check`, {
-      method: 'PUT',
+    const response = await fetch(`${SERVER_URL}/api/suggested-activities/${activityId}/check`, {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include'
+      body: JSON.stringify(answerData)
     });
-    
+
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to check suggested activity');
+      
+      if (response.status === 400) {
+        throw new Error(errorData.error || 'Invalid input data');
+      } else if (response.status === 404) {
+        throw new Error('Suggested Activity not found or not associated to the user');
+      } else {
+        throw new Error(errorData.error || 'Database error');
+      }
     }
-    
+
     return await response.json();
   } catch (error) {
-    throw new Error(`Failed to check suggested activity: ${error.message}`);
+    console.error('Error checking suggested activity:', error);
+    throw error;
   }
-}
+};
 
 const addFeedback = async (ratings) => {
   try {
