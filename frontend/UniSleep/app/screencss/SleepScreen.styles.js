@@ -7,7 +7,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 2, },
+    elevation: 2, 
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',},
   suggested: { backgroundColor: "#e0e0e0" },
   pastActivity: { opacity: 0.5 },
   time: { fontSize: 20, fontWeight: "bold", marginBottom: 3 },
@@ -40,6 +46,31 @@ messageText: {
   fontWeight: "bold",
   color: "white",
   textAlign: "center",
+},
+itemContainer: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  padding: 12,
+  borderBottomWidth: 1,
+  borderBottomColor: '#eee',
+},
+rightSection: {
+  marginLeft: 10,
+  alignSelf: 'center',
+},
+leftSection: {
+  flex: 1, // Questo fa espandere la sezione sinistra
+},
+statusButton: {
+  backgroundColor: '#4285F4',
+  paddingVertical: 6,
+  paddingHorizontal: 12,
+  borderRadius: 4,
+},
+statusButtonText: {
+  color: 'white',
+  fontSize: 14,
 },
 });
 

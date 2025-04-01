@@ -4,6 +4,7 @@ import moment from "moment";
 import styles from "../screencss/SleepScreen.styles";
 import API from "../API.mjs";
 import ActivityDetailModal from "../component/ActivityDetailModal";
+import Status from "../component/Status";
 import dayjs from "dayjs";
 import { scheduleNotification } from "../component/NotificationModel";
 
@@ -18,8 +19,10 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
   const [messageType, setMessageType] = useState("");
+  const [dropdownVisibility, setDropdownVisibility] = useState({});
 
   const suggestedCategories = ['sleeping_time', 'power_nap', 'recovery_sleep', 'relaxing_drink', 'energy_drink', 'coffee'];
+
   
 
   useEffect(() => {
@@ -144,6 +147,21 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     }
   };
 
+  const toggleDropdown = (activityId) => {
+    setDropdownVisibility(prev => ({
+      ...prev,
+      [activityId]: !prev[activityId]
+    }));
+  };
+
+  const handleStatusUpdate = async (activityId, status) => {
+    try {
+      await API.updateActivityStatus(activityId, status); // Salva lo stato nel backend
+      setRefresh(prev => !prev); // Aggiorna la lista attività
+    } catch (error) {
+      console.error("Errore nel salvataggio:", error);
+    }
+  };
   // Gestisci la scomparsa del messaggio dopo 3 secondi
   useEffect(() => {
     if (showMessage) {
@@ -214,25 +232,46 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     const isPast = currentTime >= itemEndTime.format("HH:mm") && todayDate === dataEndTime;
     const isSuggested = suggestedCategories.includes(item.category);
     const isEditable = moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").isAfter(moment());
+    const isSuggestedActivity = suggestedCategories.includes(item.category);
+    const isFinished = moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").isBefore(moment()) && todayDate === dataEndTime;
+    const showDropdown = dropdownVisibility[item.id] && isSuggestedActivity && isFinished;
   
     return (
       <View>
-      {isCurrent && <View style={styles.currentTimeLine} />}
-        <TouchableOpacity onPress={() => handleActivityPress(item)} disabled={!isEditable}>
-          <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
-            <Text style={styles.time}>
-              {!item.isWakeup ? moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") : ""} {!item.isWakeup ? "- " : ""}{moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
-            </Text>
-            <Text style={styles.name}>
+     {isCurrent && <View style={styles.currentTimeLine} />}
+    <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
+      {/* Parte sinistra con orario e dettagli attività */}
+      <TouchableOpacity 
+        onPress={() => handleActivityPress(item)} 
+        disabled={!isEditable}
+        style={styles.leftSection}
+      >
+        <View>
+          <Text style={styles.time}>
+          {!item.isWakeup ? moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") : ""} {!item.isWakeup ? "- " : ""}{moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+          </Text>
+          <Text style={styles.name}>
               {item.isWakeup ? " Wake-up Time" : item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
               {item.description && !item.isWakeup && (
                 <Text style={styles.description}>: {item.description}</Text>
               )}
             </Text>  
-          </View>
-        </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
+
+      {/* Parte destra - Mostra SOLO il componente Status quando necessario */}
+      <View style={styles.rightSection}>
+        {isSuggestedActivity && isFinished && (
+          <Status 
+            activityId={item.id}
+            onStatusUpdate={handleStatusUpdate}
+            initialStatus={item.status} // Passa lo stato corrente se esiste
+          />
+        )}
       </View>
-    );
+    </View>
+  </View>
+  );
   };
 
 
