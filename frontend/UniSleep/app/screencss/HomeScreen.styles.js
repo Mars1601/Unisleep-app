@@ -47,19 +47,19 @@ const styles = StyleSheet.create({
       marginTop: 80,
   },
   contentContainer: {
-      paddingBottom: 32,
+      paddingBottom: 32
   },
   cardContainer: {
       top: -30,
       padding: 16,
+      paddingTop: 25,
       width: '100%',
-      backgroundColor: 'white',
+      backgroundColor: "#E3E4F8",
       borderRadius: 15,        
-     
   },
   container: {
     flex: 1, 
-    backgroundColor: '#f8f9fa', 
+    backgroundColor: '#F0E8B9', 
     padding: 20,
     justifyContent: 'center',
     alignItems: 'center'
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
       position: 'absolute',
       width: '90%',
       zIndex: 3000,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)', // Colore nero trasparente
+      backgroundColor: 'rgba(0, 0, 0, 0.5)', 
       borderRadius: 8,
       padding: 12,
       marginBottom: 16,
@@ -84,9 +84,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   title: {
-    fontSize: 24, 
+    fontSize: 28, 
     fontWeight: 'bold', 
-    color: '#6200ee', 
+    color: '#353A8A', 
     marginBottom: 15, 
     textAlign: 'center',
   },
@@ -94,24 +94,26 @@ const styles = StyleSheet.create({
       alignItems: 'center',
       justifyContent: 'center',
       position: 'relative',
-      marginVertical: 10,
+      marginVertical: 20,
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.3)',
+      borderRadius: 100,
+      backgroundColor: '#E3E4F8',
   },
   sleepQuality: {
       position: 'absolute',
       fontSize: 22,
       fontWeight: 'bold',
-      color: '#6200ee',
+      color: '#F1E182',
   },
   item: { 
     width: '90%', 
     padding: 15, 
     borderRadius: 10, 
     backgroundColor: 'white', 
-    shadowOpacity: 0.3,
     marginVertical: 10, 
     alignSelf: 'center',
     alignItems: 'center',
-    elevation: 5,
   },
   time: {
     fontSize: 18,
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
   },
   sleepQuality: {
     position: 'absolute',
-    fontSize: 26,
+    fontSize: 35,
     fontWeight: 'bold',
     color: '#000',
     textAlign: 'center',
@@ -159,8 +161,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 120,
-    height: 120,
+    width: 200,
+    height: 200,
     position: 'relative',
   },
   header: {

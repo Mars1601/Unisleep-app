@@ -276,7 +276,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
     };
 
     const radius = 50;
-    const strokeWidth = 8;
+    const strokeWidth = 10;
     const circumference = 2 * Math.PI * radius;
     const progress = (70 / 100) * circumference;
 
@@ -331,13 +331,13 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                  <View style={styles.cardContainer}>
                 <Text style={styles.title}>Today Sleep Quality</Text>
                 <View style={styles.circleContainer}>
-                    <Svg width="120" height="120" viewBox="0 0 120 120">
+                    <Svg width="200" height="200" viewBox="0 0 120 120">
                         <Circle cx="60" cy="60" r={radius} stroke="#E0E0E0" strokeWidth={strokeWidth} fill="none" />
                         <Circle 
                             cx="60" 
                             cy="60" 
                             r={radius} 
-                            stroke="#6200ee" 
+                            stroke="#F1E182" 
                             strokeWidth={strokeWidth} 
                             fill="none"
                             strokeDasharray={circumference} 
@@ -350,7 +350,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                     <Text style={styles.sleepQuality}>70</Text>
                 </View>
     
-                <Text style={styles.title}>Current Activity</Text>
+                <Text style={styles.title} marginTop="30" marginBottom="0">Current Activity</Text>
                 <View style={styles.item}>
                     {loading ? (
                         <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
@@ -372,7 +372,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                     )}
                 </View>
     
-                <Text style={styles.title}>Next Activity</Text>
+                <Text style={styles.title} marginTop="20" marginBottom="0">Next Activity</Text>
                 <View style={styles.item}>
                     {loading ? (
                         <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />

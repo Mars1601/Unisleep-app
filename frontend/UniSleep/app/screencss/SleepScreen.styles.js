@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',},
-  suggested: { backgroundColor: "#e0e0e0" },
+  suggested: { backgroundColor: "#F1E182" },
   pastActivity: { opacity: 0.5 },
   time: { fontSize: 20, fontWeight: "bold", marginBottom: 3 },
   name: { fontSize: 15, color: "#333"},
