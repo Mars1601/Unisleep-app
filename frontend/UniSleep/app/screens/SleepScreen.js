@@ -265,7 +265,33 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
           {!item.isWakeup ? moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") : ""} {!item.isWakeup ? "- " : ""}{moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
           </Text>
           <Text style={styles.name}>
-              {item.isWakeup ? " Wake-up Time" : item.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                    {item.isWakeup ? (
+            " Wake-up Time"
+          ) : item.category === "sleeping_time" ? (
+            "🛌 Sleeping Time"
+          ) : item.category === "power_nap" ? (
+            "💤 Power Nap")
+            : item.category === "recovery_sleep" ? (
+            "💤 Recovery Sleep")
+            : item.category === "relaxing_drink" ? (
+            "🍵 Relaxing Drink") 
+            : item.category === "energy_drink" ? (
+            "⚡ Energy Drink")
+            : item.category === "coffee" ? (  
+            "☕ Coffee")
+            : item.category === "study" ? (
+            "📚 Study")
+            : item.category === "sport" ? (
+            "🏋️‍♂️ Sport")
+            : item.category === "meal" ? (
+            "🍽️ Meal")
+            : item.category === "lecture" ? (
+            "📖 Lecture")
+            : item.category === "leisure" ? (
+            "🎮 Leisure")
+            : item.category === "other" ? (
+            "📝 Other")
+          : null}
               {item.description && !item.isWakeup && (
                 <Text style={styles.description}>: {item.description}</Text>
               )}
