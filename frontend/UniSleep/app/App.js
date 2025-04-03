@@ -11,6 +11,7 @@ import FeedbackScreen from "./screens/FeedbackScreen";
 import API from './API.mjs';
 import TutorialScreen from "./screens/TutorialScreen";
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { scheduleNotification } from "./component/NotificationModel";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -69,6 +70,7 @@ export default function BottomNavigation() {
   const [refresh, setRefresh] = useState(false);
   const [info, setInfo] = useState(false);
   const [showTutorial, setShowTutorial] = useState(true); 
+  const [showFeedback, setShowFeedback] = useState(false);
 
   useEffect(() => {
     const autoLogin = async () => {
@@ -83,7 +85,40 @@ export default function BottomNavigation() {
   
     autoLogin();
   }, []);
-  
+
+  useEffect(() => {
+    const interval = setInterval(async() => {
+      try{
+        const config = await API.getConfiguration();
+        if (config.feedback_notification == 1){
+          setShowFeedback(true);
+        }
+        if(config.power_nap_notification == 1){
+          const power_nap_time = new Date();
+          power_nap_time.setMinutes(power_nap_time.getMinutes() + 2);
+          scheduleNotification(
+            "Power Nap",
+            "Your power nap is scheduled in 10 minutes!",
+            power_nap_time,
+          )
+
+          await API.editConfiguration({
+            ...config,
+            power_nap_notification: 0
+          }); 
+
+        }
+      }catch (error) {
+        console.error("Error fetching config:", error);
+      }
+    }, 3000)
+    return () => clearInterval(interval);
+  }, [])
+
+  if (showFeedback) { 
+    return <FeedbackScreen setShowFeedback={setShowFeedback}/>;
+  }
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -146,6 +181,7 @@ export default function BottomNavigation() {
     <Tab.Screen name="Profile" component={ProfileScreen} />
   </>
   )}
-    </Tab.Navigator>
+  </Tab.Navigator>
+    
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import styles from "../screencss/FeedbackScreen.styles";
 import API from "../API.mjs";
-const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
+const FeedbackPage = ({setShowFeedback}) => {
     const questions = [
         "Do you wake up feeling rested and refreshed?",
         "How many hours of sleep do you usually get per night?",
@@ -15,7 +15,6 @@ const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
     ];
     const [ratings, setRatings] = useState(Array(questions.length).fill(0));
     const [showMessage, setShowMessage] = useState(false);
-
     const handleRating = (index, value) => {
         const newRatings = [...ratings];
         newRatings[index] = newRatings[index] === value ? 0 : value;
@@ -23,14 +22,28 @@ const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
     };
 
     const handleSubmit = async () => {
-        await API.addFeedback(ratings);
-        setShowMessage(true);
-        setTimeout(() => {
-            setShowMessage(false);
-            setFeedback(false);
-            onFeedbackSubmit();
-        }, 1000);
-    };
+        try {
+            console.log("Ratings:", ratings);
+            console.log("Type check:", ratings.map((r, i) => ({ i, value: r, type: typeof r })));
+            await API.addFeedback(ratings);
+            setShowMessage(true);
+        
+            const config = await API.getConfiguration();
+            console.log("Config prima della modifica:", config);
+        
+            await API.editConfiguration({
+                power_nap_notification: config.power_nap_notification,
+                feedback_notification: 0,
+            });
+            setTimeout(() => {
+                setShowMessage(false);
+                setShowFeedback(false); 
+            }, 1000);
+        } catch (error) {
+          console.error("Errore nel submit:", error);
+        }
+      };      
+    
 
     return(
         <View style={styles.container}>
@@ -40,7 +53,19 @@ const FeedbackPage = ({setFeedback, onFeedbackSubmit}) => {
                     </View>
                 ) : (
             <>
-            <TouchableOpacity style={styles.closeButton} onPress={() => setFeedback(false)}>
+            <TouchableOpacity style={styles.closeButton} onPress={async()=>{
+                try{
+                    const config = await API.getConfiguration();
+                    await API.editConfiguration({
+                        "power_nap_notification": config.power_nap_notification,
+                        "feedback_notification": 0
+                    })
+                    setShowFeedback(false)
+                }catch (error) {
+                    console.error("Error fetching config:", error);
+                }
+            }}   
+        >
                 <Text style={styles.closeButtonText}>X</Text>
             </TouchableOpacity>
             <ScrollView>

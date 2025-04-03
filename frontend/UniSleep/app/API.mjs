@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://172.20.10.2:3001/api';
+const SERVER_URL = 'http://10.17.73.9:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -327,6 +327,8 @@ const addFeedback = async (ratings) => {
         "q3": ratings[2],
         "q4": ratings[3],
         "q5": ratings[4],
+        "q6": ratings[5],
+        "q7": ratings[6],
       }),
       credentials: 'include'
     });
@@ -362,6 +364,61 @@ const getLastFeedbackDate = async () => {
   }
 };
 
+const getConfiguration = async () => { 
+  try {
+    const response = await fetch(`${SERVER_URL}/configuration`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include", 
+    });
+    if (!response.ok){
+      const errorData = await response.json();
+      throw new Error('Failed to fetch configuration'||errorData.error);
+    }
+    return await response.json();
+  }catch (error) {
+    throw new Error(`Failed to fetch configuration: ${error.message}`);
+  }
+};
+
+const editConfiguration = async (configuration) => {
+  try {
+    const response = await fetch(`${SERVER_URL}/configuration`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(configuration),
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      let errorData = {};
+      try {
+        errorData = await response.json(); // ⚠️ può crashare se body vuoto
+      } catch (err) {
+        throw new Error('Failed to edit configuration: empty error response');
+      }
+      throw new Error(errorData.error || 'Failed to edit configuration');
+    }
+
+    let data = null;
+    try {
+      data = await response.json(); // ⚠️ può crashare se non hai restituito JSON
+    } catch {
+      data = { success: true }; // fallback per risposte 204 No Content
+    }
+
+    console.log("Risposta dal server:", data);
+    return data;
+
+  } catch (error) {
+    throw new Error(`Failed to edit configuration: ${error.message}`);
+  }
+};
+
 
 
 const API = {
@@ -383,7 +440,9 @@ const API = {
   deleteRepeatedActivities,
   addFeedback,
   getLastFeedbackDate,
-  deleteTodaySuggestedActivities
+  deleteTodaySuggestedActivities,
+  getConfiguration,
+  editConfiguration,
   // Aggiungi altre chiamate API qui
 };
 
