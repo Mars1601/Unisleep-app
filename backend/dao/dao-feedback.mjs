@@ -61,29 +61,34 @@ export default function FeedbackDAO(){
     
     
 
-    this.createFeedback = (iduser, q1, q2, q3, q4, q5) => {
+    this.createFeedback = (iduser, q1, q2, q3, q4, q5, q6, q7) => {
         return new Promise((resolve, reject) => {
             if (!iduser || typeof iduser !== 'number' || iduser <= 0) {
                 reject(new Error("Invalid user ID provided"));
                 return;
             }
 
-            const questions = [q1, q2, q3, q4, q5];
-            questions.forEach((q) => {
+            const questions = [q1, q2, q3, q4, q5, q6, q7];
+            for (let q of questions) {
                 if (typeof q !== 'number' || q < 1 || q > 5) {
-                    reject(new Error("Invalid feedback values. Must be numbers between 1 and 5."));
-                    return;
+                    return reject(new Error("Invalid feedback values. Must be numbers between 1 and 5."));
                 }
-            });
-
-            const sql = "INSERT INTO feedback (iduser, q1, q2, q3, q4, q5, date) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            }
+            
+            
+            const sql = "INSERT INTO feedback (iduser, q1, q2, q3, q4, q5, q6, q7, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             const currentDate = dayjs().format('YYYY-MM-DD');
-            db.run(sql, [iduser, q1, q2, q3, q4, q5, currentDate], function(err){
+            
+            console.log("Tentativo di inserimento feedback:", {
+                iduser, q1, q2, q3, q4, q5, q6, q7, currentDate
+            })
+            
+            db.run(sql, [iduser, q1, q2, q3, q4, q5, q6, q7, currentDate], function(err){
                 if(err){
                     reject(err);
                     return;
                 }
-                resolve({id: this.lastID, iduser, q1, q2, q3, q4, q5, currentDate})
+                resolve({id: this.lastID, iduser, q1, q2, q3, q4, q5, q6, q7, currentDate})
             })
         })
     }

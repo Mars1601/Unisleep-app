@@ -157,7 +157,7 @@ app.get('/api/lastfeedback/:id', isLoggedIn,
 
 app.post('/api/feedback', isLoggedIn, async (req, res) => {
     const iduser = req.user.id;
-    const { q1, q2, q3, q4, q5 } = req.body;
+    const { q1, q2, q3, q4, q5, q6, q7 } = req.body;
     try {
         const lastFeedback = await feedbackDAO.getLastFeedbackByUserId(iduser);
 
@@ -168,7 +168,7 @@ app.post('/api/feedback', isLoggedIn, async (req, res) => {
                 return res.status(400).json({ error: "You can only submit feedback once every 7 days." });
             }
         }
-        const feedback = await feedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
+        const feedback = await feedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5, q6, q7);
         res.status(200).json(feedback);
 
     } catch (err) {
@@ -639,15 +639,26 @@ app.get('/api/configuration', isLoggedIn, async (req, res) => {
 });
 
 app.put('/api/configuration', isLoggedIn, async (req, res) => {
+  console.log("USER:", req.user);
   try {
       const configuration = {
           power_nap_notification: req.body.power_nap_notification,
           feedback_notification: req.body.feedback_notification
       };
       const result = await configurationController.editConfiguration(configuration);
-      res.status(200).json(result);
-  } catch (err) {
-      res.status(503).json({ error: `Database error: ${err.message}` });
       
+      if (result) {
+          const response = result.changes !== undefined ? 
+              { success: true, changes: result.changes } : 
+              { success: true };
+          
+          res.status(200).json(response);
+      } else {
+          res.status(200).json({ success: true });
+      }
+  } catch (err) {
+      console.error("Errore modifica configurazione:", err);
+      res.status(503).json({ error: `Database error: ${err.message}` });
   }
 });
+

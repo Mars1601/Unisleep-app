@@ -5,10 +5,11 @@ export default function ConfigurationDao() {
         return new Promise((resolve,reject)=>{
             const sql="UPDATE configuration SET power_nap_notification=?, feedback_notification=? WHERE id=?";
             db.run(sql,[configuration.power_nap_notification, configuration.feedback_notification, 1],function(err){
-                if(err){
+                if (err) {
                     reject(err);
-                }
-                resolve({ changes: this.changes });
+                  } else {
+                    resolve({ success: true, changes: this.changes });
+                  }
             });
         });
     };

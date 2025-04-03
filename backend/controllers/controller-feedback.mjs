@@ -35,12 +35,12 @@ class FeedbackController {
         }
     }
 
-    async createFeedback(iduser, q1, q2, q3, q4, q5){
+    async createFeedback(iduser, q1, q2, q3, q4, q5, q6, q7){
         try{
             if(!iduser) {
                 throw new Error('Suggested userId not specified.');
             }
-            return await FeedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5);
+            return await FeedbackDAO.createFeedback(iduser, q1, q2, q3, q4, q5, q6, q7);
         }catch(err){
             console.error(err);
             return err;
