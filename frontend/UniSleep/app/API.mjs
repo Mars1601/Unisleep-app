@@ -1,4 +1,4 @@
-const SERVER_URL = 'http://10.17.73.9:3001/api';
+const SERVER_URL = 'http://192.168.106.219:3001/api';
 
 const login = async (username, password) => {
   try { 
@@ -211,7 +211,6 @@ const createRoutine = async () => {
     const errorText = await response.text();
     throw new Error(`Network error: ${response.status} - ${errorText}`);
   } catch (error) {
-    console.log("Errore:"+ error);
     throw new Error(`Failed to create routine: ${error.message}`);
   }
 }
@@ -406,12 +405,11 @@ const editConfiguration = async (configuration) => {
 
     let data = null;
     try {
-      data = await response.json(); // ⚠️ può crashare se non hai restituito JSON
+      data = await response.json();
     } catch {
-      data = { success: true }; // fallback per risposte 204 No Content
+      data = { success: true };
     }
 
-    console.log("Risposta dal server:", data);
     return data;
 
   } catch (error) {

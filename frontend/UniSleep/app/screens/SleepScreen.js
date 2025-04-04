@@ -41,6 +41,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
         const sortedActivities = data.sort((a, b) => a.start_time.localeCompare(b.start_time));
         const finalActivities = wake_up_activity ? [wake_up_activity, ...sortedActivities] : sortedActivities;
         setActivities(finalActivities);
+        /* Notification Functionalities not used
         sortedActivities.forEach((activity) => {
           if(activity.category === "power_nap"){
             const startTime = moment(activity.start_time, "YYYY-MM-DDTHH:mm:ss").toDate();
@@ -55,6 +56,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
             }
           }
         })
+        */
       } catch (error) {
         console.error("Error fetching activities:", error);
       } finally {

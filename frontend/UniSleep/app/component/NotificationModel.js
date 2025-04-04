@@ -23,9 +23,6 @@ export async function requestNotificationPermissions() {
 export async function scheduleNotification(title, body, triggerDate) {
   const hasPermission = await requestNotificationPermissions();
   if (!hasPermission) return;
-
-  console.log(`Notifica programmata: ${title} - ${body} alle ${triggerDate}`);
-
   await Notifications.scheduleNotificationAsync({
     content: {
       title: title,
