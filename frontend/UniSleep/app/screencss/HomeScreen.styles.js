@@ -3,16 +3,23 @@ import { StyleSheet,Dimensions } from 'react-native';
 const styles = StyleSheet.create({
   safeArea: {
       flex: 1,
-      backgroundColor: 'white',
+      backgroundColor: '#F8F9FF',
   },
   headerContainer: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      overflow: 'hidden',
-      zIndex: 100,
-      backgroundColor: 'transparent',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+    zIndex: 100,
+    backgroundColor: 'transparent',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   parallaxImage: {
       position: 'absolute',
@@ -39,6 +46,12 @@ const styles = StyleSheet.create({
       zIndex: 1000,
       color: 'white',
       fontWeight: 'bold',
+      elevation: 20, // Ombra alternativa per Android
+      textShadowColor: 'rgba(249, 249, 250, 0.45)',
+      textShadowOffset: { width: 1, height: 2 },
+      textShadowRadius: 40, // Ridotto per Android
+      includeFontPadding: false,
+      letterSpacing: 1,
   },
   scrollView: {
       zIndex:1000,
@@ -55,7 +68,11 @@ const styles = StyleSheet.create({
       paddingTop: 25,
       width: '100%',
       backgroundColor: "#E3E4F8",
-      borderRadius: 15,        
+      borderRadius: 15,   
+      shadowOpacity: 1,
+      shadowRadius: 16,
+      elevation: 8,
+      marginBottom: 24,     
   },
   container: {
     flex: 1, 
@@ -87,6 +104,11 @@ const styles = StyleSheet.create({
     fontSize: 28, 
     fontWeight: 'bold', 
     color: '#353A8A', 
+    elevation: 2, // Ombra alternativa per Android
+      textShadowColor: 'rgba(142, 142, 146, 0.45)',
+      textShadowOffset: { width: 1, height: 3 },
+      textShadowRadius: 3, // Ridotto per Android
+      includeFontPadding: false,
     marginBottom: 15, 
     textAlign: 'center',
   },
@@ -100,6 +122,7 @@ const styles = StyleSheet.create({
       borderRadius: 100,
       backgroundColor: '#E3E4F8',
   },
+  
   sleepQuality: {
       position: 'absolute',
       fontSize: 22,

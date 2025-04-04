@@ -344,7 +344,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                             strokeDashoffset={circumference - progress} 
                             strokeLinecap="round"
                             rotation="-90" 
-                            origin="60,60" 
+                            origin="60,60"
                         />
                     </Svg>
                     <Text style={styles.sleepQuality}>70</Text>
