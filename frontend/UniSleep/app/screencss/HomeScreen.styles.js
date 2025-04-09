@@ -3,7 +3,8 @@ import { StyleSheet,Dimensions } from 'react-native';
 const styles = StyleSheet.create({
   safeArea: {
       flex: 1,
-      backgroundColor: '#F8F9FF',
+      backgroundColor: "#E3E4F8",
+
   },
   headerContainer: {
     position: 'absolute',
@@ -65,13 +66,10 @@ const styles = StyleSheet.create({
   cardContainer: {
       top: -30,
       padding: 16,
-      paddingTop: 25,
+      paddingTop: 45,
       width: '100%',
       backgroundColor: "#E3E4F8",
       borderRadius: 15,   
-      shadowOpacity: 1,
-      shadowRadius: 16,
-      elevation: 8,
       marginBottom: 24,     
   },
   container: {
@@ -112,16 +110,7 @@ const styles = StyleSheet.create({
     marginBottom: 15, 
     textAlign: 'center',
   },
-  circleContainer: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      position: 'relative',
-      marginVertical: 20,
-      borderWidth: 1,
-      borderColor: 'rgba(255,255,255,0.3)',
-      borderRadius: 100,
-      backgroundColor: '#E3E4F8',
-  },
+
   
   sleepQuality: {
       position: 'absolute',
@@ -180,13 +169,43 @@ const styles = StyleSheet.create({
     color: '#000',
     textAlign: 'center',
   },
-  circleContainer: {
+
+   circleContainer: {
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 200,
-    height: 200,
+    width: 180,
+    height: 180,
     position: 'relative',
+    borderRadius: 100,
+    backgroundColor: 'transparent',
+    margin: 0,
+    overflow: 'visible',
+    padding: 0,
+    elevation: 20,
+  },
+  
+  moonSvg: {
+    position: 'absolute',
+  },
+  
+  textBackground: {
+    position: 'absolute',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255,255,255,0.6)', // Sfondo semitrasparente
+  },
+  
+  sleepQuality: {
+    position: 'absolute',
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#333',
+    // Leggera ombra del testo per migliorare ancora la leggibilità
+    textShadowColor: 'rgba(21, 20, 20, 0.8)',
+    textShadowOffset: { width: 0.5, height: 0.5 },
+    textShadowRadius: 1,
   },
   header: {
     flexDirection: 'row',
@@ -341,6 +360,7 @@ deleteRoutineButtonText: {
       fontWeight: 'bold',
       textAlign: 'center',
   },
+
 });
 
 export default styles;
