@@ -69,9 +69,12 @@ const styles = StyleSheet.create({
       paddingTop: 45,
       width: '100%',
       backgroundColor: "#E3E4F8",
-      borderRadius: 15,   
+      borderRadius: 17,   
       marginBottom: 24,     
   },
+  
+
+
   container: {
     flex: 1, 
     backgroundColor: '#F0E8B9', 

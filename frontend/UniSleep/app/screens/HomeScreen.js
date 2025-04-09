@@ -335,7 +335,45 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
 
 
                             <Svg width="200" height="200" viewBox="0 0 120 120">
-                                <Circle cx="60" cy="60" r={radius} stroke="#E0E0E0" strokeWidth={strokeWidth} fill="none" />
+                                {/* Ombra esterna - leggermente più grande e spostata in basso */}
+                                {/* Ombra */}
+                                <Circle
+                                    cx="60"
+                                    cy="62"
+                                    r={radius}
+                                    stroke="#888888"
+                                    strokeWidth={strokeWidth}
+                                    strokeOpacity={0.3}
+                                    fill="none"
+                                />
+
+                                {/* Cerchio base */}
+                                <Circle
+                                    cx="60"
+                                    cy="60"
+                                    r={radius}
+                                    stroke="#BDBDBD"
+                                    strokeWidth={strokeWidth}
+                                    fill="none"
+                                />
+
+                                {/* Cerchio di progresso con ombra */}
+                                <Circle
+                                    cx="60"
+                                    cy="62"
+                                    r={radius}
+                                    stroke="#D9CB74"
+                                    strokeWidth={strokeWidth}
+                                    strokeOpacity={0.5}
+                                    fill="none"
+                                    strokeDasharray={circumference}
+                                    strokeDashoffset={circumference - progress}
+                                    strokeLinecap="round"
+                                    rotation="-90"
+                                    origin="60,60"
+                                />
+
+                                {/* Cerchio di progresso principale */}
                                 <Circle
                                     cx="60"
                                     cy="60"
@@ -380,7 +418,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                             {/* Valore numerico sovrapposto alla luna */}
                             <Text style={styles.sleepQuality}>70</Text>
                         </View>
-                
+
                         <Text style={styles.title} marginTop="30" marginBottom="0">Current Activity</Text>
                         <View style={styles.item}>
                             {loading ? (
