@@ -96,13 +96,13 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
         width: interpolate(
             scrollY.value,
             [0, HEADER_SCROLL_DISTANCE],
-            [50, 30],
+            [80, 50],
             Extrapolation.CLAMP
         ),
         height: interpolate(
             scrollY.value,
             [0, HEADER_SCROLL_DISTANCE],
-            [50, 30],
+            [80, 50],
             Extrapolation.CLAMP
         )
     }));
@@ -119,7 +119,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                 translateX: interpolate(
                     scrollY.value,
                     [0, HEADER_SCROLL_DISTANCE],
-                    [0, -20],
+                    [20, 10],
                     Extrapolation.CLAMP
                 )
             }
@@ -305,13 +305,15 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                     blurRadius={0}
                 />
                 <View style={styles.logoContainer}>
-                    <Animated.Image
-                        style={[styles.logo, logoStyle]}
-                        resizeMode="contain"
-                    />
                     <Animated.Text style={[styles.headerText, titleStyle]}>
                         UniSleep
                     </Animated.Text>
+                    <Animated.Image
+                        source={require('../../assets/images/logo.png')}
+                        style={[styles.logo, logoStyle]}
+                        resizeMode="contain"
+                    />
+
                 </View>
             </Animated.View>
             <Animated.View style={[styles.parallaxImage, parallaxImageStyle]}>

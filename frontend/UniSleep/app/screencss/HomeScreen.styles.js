@@ -39,7 +39,10 @@ const styles = StyleSheet.create({
       justifyContent: 'flex-start',
   },
   logo: {
-      marginRight: 10,
+    zIndex: 1000,
+    marginLeft: 10,
+    marginTop: 20,
+    marginBottom: 80,
   },
   headerText: {
       marginTop: 20,
