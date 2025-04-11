@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ActivityIndicator, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Text, ActivityIndicator, TouchableOpacity, SafeAreaView, Image } from 'react-native';
 import styles from '../screencss/HomeScreen.styles';
 import API from '../API.mjs';
 import moment from 'moment';
@@ -437,6 +437,12 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                             <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
                                         )}
                                     </Text>
+                                    {(currentActivity.category === "sleeping_time" || currentActivity.category === "power_nap" || currentActivity.category === "recovery_sleep" || currentActivity.category === "relaxing_drink" || currentActivity.category === "energy_drink" || currentActivity.category === "coffee") && (
+                                        <Image
+                                            source={require('../../assets/images/suggestedMark.png')}
+                                            style={styles.suggestedMark}
+                                        />
+                                    )}
                                 </>
                             ) : (
                                 <Text style={styles.noActivityText}>No current activity</Text>
@@ -485,7 +491,16 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                             <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
                                         )}
                                     </Text>
+                                    {(nextActivity.category === "sleeping_time" || nextActivity.category === "power_nap" || nextActivity.category === "recovery_sleep" || nextActivity.category === "relaxing_drink" || nextActivity.category === "energy_drink" || nextActivity.category === "coffee") && (
+                                        <Image
+                                            source={require('../../assets/images/suggestedMark.png')}
+                                            style={styles.suggestedMark}
+                                        />
+                                    )}
+
                                 </>
+
+
                             ) : (
                                 <Text style={styles.noActivityText}>No next activity</Text>
                             )}

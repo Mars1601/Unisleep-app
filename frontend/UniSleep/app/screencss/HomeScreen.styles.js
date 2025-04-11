@@ -6,6 +6,15 @@ const styles = StyleSheet.create({
       backgroundColor: "white",
 
   },
+  suggestedMark: {
+    opacity: 100,
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    left: 270,
+    top: -30,
+  },
+ 
   headerContainer: {
     position: 'absolute',
     top: 0,
@@ -100,7 +109,7 @@ const styles = StyleSheet.create({
     top: -31,
     elevation: 5,
     borderColor: 'black',
-    borderWidth: 1,
+    borderWidth: 0.2,
     zIndex: 1,
     width: '95%',
     height: 1,

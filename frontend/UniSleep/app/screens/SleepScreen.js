@@ -1,5 +1,5 @@
 import React, { act, useEffect, useState,useCallback } from "react";
-import { View, Text, FlatList, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from "react-native";
+import { View, Text, FlatList,Image, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from "react-native";
 import moment from "moment";
 import styles from "../screencss/SleepScreen.styles";
 import API from "../API.mjs";
@@ -177,6 +177,13 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
       throw error;
     }
   };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(moment().format("HH:mm"));
+    }, 60000);
+    return () => clearInterval(interval);
+  }, []);
   
   // Gestisci la scomparsa del messaggio dopo 3 secondi
   useEffect(() => {
@@ -191,51 +198,37 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
   }, [showMessage]);
 
   const getCurrentTimePosition = () => {
-    const itemHeight = 85; 
-    const padding = 16;
-
-    
     if (activities.length === 0) return 0;
-  
-    let lastPassedActivityIndex = -1;
-    let nextActivityIndex = -1;
-    let currentActivityIndex = -1;
     
+    // Altezza totale di un item (comprende altezza + margine)
+    const itemTotalHeight = 100; // 80px card + 20px margin
+    
+    // Trova l'attività corrente o la più vicina
     for (let i = 0; i < activities.length; i++) {
-      const activityStartTime = moment(activities[i].start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
-      const activityEndTime = moment(activities[i].end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm");
-      const date=moment(activities[i].end_time, "YYYY-MM-DD").format("YYYY-MM-DD");
-  
-      if (currentTime >= activityStartTime && currentTime < activityEndTime && date === todayDate) {
-        currentActivityIndex = i;
+      const startTime = moment(activities[i].start_time, "YYYY-MM-DDTHH:mm:ss");
+      const endTime = moment(activities[i].end_time, "YYYY-MM-DDTHH:mm:ss");
+      const now = moment();
+      
+      // Se siamo all'interno di questa attività
+      if (now.isBetween(startTime, endTime)) {
+        // Calcola la posizione proporzionale all'interno dell'attività
+        const totalMinutes = endTime.diff(startTime, 'minutes');
+        const minutesPassed = now.diff(startTime, 'minutes');
+        const progress = minutesPassed / totalMinutes;
+        
+        // Posizione = (indice × altezza totale) + (progressione × altezza carta)
+        return (i * itemTotalHeight) + (progress * 80);
       }
-
-      if (currentTime >= activityEndTime && date === todayDate) {
-        lastPassedActivityIndex = i;
-      } 
-  
-      else if (currentTime < activityStartTime && date === todayDate) {
-        nextActivityIndex = i; 
+      
+      // Se è la prossima attività futura
+      if (now.isBefore(startTime)) {
+        // Posiziona prima di questa attività
+        return i * itemTotalHeight;
       }
     }
-
-    // put the line at the same height of the current item
-    if (currentActivityIndex !== -1) {
-      //attività corrente è indice 1(la seconda), quindi 1*h + 1*padding(tra 1° e 2° attività) 
-      return (currentActivityIndex + 0.5) * itemHeight + padding * (currentActivityIndex); 
-    }
-    //put the line before the next activity 
-    if (nextActivityIndex !== -1) {
-      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex+0.5);
-    }
-  
-    // put the line after the last passed activity
-    if (lastPassedActivityIndex !== -1) {
-      //attvità ultima passata è 2, indici partono da 0 quindi +1 
-      return (lastPassedActivityIndex+1) * itemHeight + padding * (lastPassedActivityIndex+0.5); 
-    }
-  
-    return 0;
+    
+    // Se tutte le attività sono passate, posiziona dopo l'ultima
+    return activities.length * itemTotalHeight;
   };
   
 
@@ -253,15 +246,17 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
     const showDropdown = dropdownVisibility[item.id] && isSuggestedActivity && isFinished;
   
     return (
-      <View>
-     {isCurrent && <View style={styles.currentTimeLine} />}
-    <View style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivity : null]}>
+    <View >
+     <TouchableOpacity style={[styles.item, isSuggested ? styles.suggested : null ,isPast ? styles.pastActivityView : null]}
+     onPress={() => handleActivityPress(item)} 
+     disabled={!isEditable}
+     >
       {/* Parte sinistra con orario e dettagli attività */}
-      <TouchableOpacity 
-        onPress={() => handleActivityPress(item)} 
-        disabled={!isEditable}
-        style={styles.leftSection}
+      <View 
+        style={[styles.leftSection, isPast ? styles.pastActivity : null]}
       >
+      
+
         <View>
           <Text style={styles.time}>
           {!item.isWakeup ? moment(item.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm") : ""} {!item.isWakeup ? "- " : ""}{moment(item.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
@@ -299,10 +294,10 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
               )}
             </Text>  
         </View>
-      </TouchableOpacity>
+      </View>
 
       {/* Parte destra - Mostra SOLO il componente Status quando necessario */}
-      <View style={styles.rightSection}>
+      <View style={[styles.rightSection, isPast ? {opacity: 0.9}: null]}>
         {isSuggestedActivity && isFinished && (
           <>
             <Status 
@@ -324,7 +319,15 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
           </>
         )}
       </View>
-    </View>
+    
+        {isSuggested && (
+          <Image 
+            source={require('../../assets/images/suggestedMark.png')} 
+            style={styles.suggestedMark}
+          />
+        )}
+
+    </TouchableOpacity>
   </View>
   );
   };
@@ -344,24 +347,23 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
                         </Text>
                     </View>
                 )}
-      <Text style={styles.dateText}>Today, {moment(todayDate).format("DD MMMM YYYY")}</Text>
       
       {loading ? (
-        <ActivityIndicator size="large" color="#0000ff" />
+        <ActivityIndicator size="large" color="#1282A2" />
       ) : (
-        <ScrollView 
-          style={{ flex: 1 }}
-          onScroll =  {handleScroll}
-          scrollEventThrottle={16}
-          >
+        <View style={{ backgroundColor: "white", borderRadius: 17, width: '100%', marginBottom: 24 }}>
+        <Text style={styles.dateText}>Today, {moment(todayDate).format("DD MMMM YYYY")}</Text>
+        
           <FlatList
             data={activities}
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderItem}
-            scrollEnabled={false}
             nestedScrollEnabled={true} 
+            contentContainerStyle={styles.activitiesList}
+            scrollEventThrottle={16}
+            onScroll={handleScroll}
           />
-        </ScrollView>
+          </View>
 
       )}
       

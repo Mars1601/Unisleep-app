@@ -212,16 +212,17 @@ const dropdownStyles = StyleSheet.create({
     zIndex: 1000,
   },
   statusButton: {
-    backgroundColor: '#4285F4',
+    elevation: 5,
+    backgroundColor: '#0D6a93',
     paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 4,
-    minWidth: 140,
+    borderRadius: 10,
+    minWidth: 95,
+    marginHorizontal: 15,
     alignItems: 'center',
   },
   statusButtonText: {
     color: 'white',
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '500',
   },
   modalOverlay: {
@@ -231,7 +232,8 @@ const dropdownStyles = StyleSheet.create({
   dropdownMenu: {
     position: 'absolute',
     backgroundColor: 'white',
-    borderRadius: 4,
+    borderRadius: 9,
+    borderColor: '#f0f0f0',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -241,9 +243,10 @@ const dropdownStyles = StyleSheet.create({
   },
   menuItem: {
     paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
+    borderRadius: 9,
   },
   menuItemText: {
     fontSize: 14,
@@ -288,7 +291,7 @@ const dropdownStyles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
   submitButton: {
-    backgroundColor: '#4285F4',
+    backgroundColor: '#0D6a93',
   },
   buttonText: {
     color: 'white',

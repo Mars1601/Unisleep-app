@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     maxHeight: '80%',
   },
   doneButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#0D6a93',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
