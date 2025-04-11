@@ -1,40 +1,42 @@
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  container: { flex: 1,
-     backgroundColor: "white" },
-  dateText: { fontSize: 25, fontWeight: "bold", textAlign: "center",marginTop:30,color: "black" },
-   activitiesList: {
+  container: {
+    flex: 1,
+    backgroundColor: "white"
+  },
+  dateText: { fontSize: 25, fontWeight: "bold", textAlign: "center", marginTop: 30, color: "black" },
+  activitiesList: {
     padding: 16,
     paddingBottom: 80,
   },
-  item: { 
+  item: {
     elevation: 10,
     height: 80,
     borderColor: 'black',
     borderWidth: 1.5,
-    width: '100%', 
-    padding: 15, 
-    borderRadius: 10, 
-    backgroundColor: 'white', 
+    width: '100%',
+    padding: 15,
+    borderRadius: 10,
+    backgroundColor: 'white',
     marginTop: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  suggested:{
+  suggested: {
     elevation: 10,
     height: 80,
     borderColor: 'black',
     borderWidth: 1.5,
-    width: '100%', 
-    padding: 15, 
-    borderRadius: 10, 
-    backgroundColor: 'white', 
+    width: '100%',
+    padding: 15,
+    borderRadius: 10,
+    backgroundColor: 'white',
     marginTop: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center', 
+    alignItems: 'center',
   },
   suggestedMark: {
     opacity: 100,
@@ -44,25 +46,30 @@ const styles = StyleSheet.create({
     left: 270,
     top: -30,
   },
- 
-  pastActivityView:{
+
+  pastActivityView: {
     borderWidth: 1,
-    elevation:0,
+    elevation: 0,
   },
-  pastActivity: { 
+  pastActivity: {
     opacity: 0.5,
   },
-  time: { fontSize: 16,
+  time: {
+    fontSize: 16,
     fontWeight: '500',
     color: '#212121',
     marginBottom: 6
   },
-  name: {  fontSize: 12,
-    color: '#212121'},
-  description: {fontSize: 14,
+  name: {
+    fontSize: 12,
+    color: '#212121'
+  },
+  description: {
+    fontSize: 14,
     fontWeight: '500',
-    color: '#212121'},
-  
+    color: '#212121'
+  },
+
   currentTimeLine: {
     position: "absolute",
     left: 10,
@@ -84,38 +91,38 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     alignItems: 'center',
     marginHorizontal: 20,
-},
-messageText: {
-  fontSize: 20,
-  fontWeight: "bold",
-  color: "white",
-  textAlign: "center",
-},
-itemContainer: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  padding: 12,
-  borderBottomWidth: 1,
-  borderBottomColor: '#eee',
-},
-rightSection: {
-  marginLeft: 10,
-  alignSelf: 'center',
-},
-leftSection: {
-  flex: 1, // Questo fa espandere la sezione sinistra
-},
-statusButton: {
-  backgroundColor: '#4285F4',
-  paddingVertical: 6,
-  paddingHorizontal: 12,
-  borderRadius: 4,
-},
-statusButtonText: {
-  color: 'white',
-  fontSize: 14,
-},
+  },
+  messageText: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "white",
+    textAlign: "center",
+  },
+  itemContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  rightSection: {
+    marginLeft: 10,
+    alignSelf: 'center',
+  },
+  leftSection: {
+    flex: 1, // Questo fa espandere la sezione sinistra
+  },
+  statusButton: {
+    backgroundColor: '#4285F4',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 4,
+  },
+  statusButtonText: {
+    color: 'white',
+    fontSize: 14,
+  },
 });
 
 export default styles;
