@@ -3,7 +3,7 @@ import { View, Text, ActivityIndicator, TouchableOpacity, SafeAreaView } from 'r
 import styles from '../screencss/HomeScreen.styles';
 import API from '../API.mjs';
 import moment from 'moment';
-import Svg, { Circle, Ellipse } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Line } from 'react-native-svg';
 import FeedbackPage from './FeedbackScreen';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import TutorialScreen from './TutorialScreen';
@@ -331,10 +331,11 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
 
                     <View style={styles.cardContainer}>
                         <Text style={styles.title}>Today Sleep Quality</Text>
+                        <View style={styles.line}></View>
                         <View style={styles.circleContainer}>
 
 
-                            <Svg width="200" height="200" viewBox="0 0 120 120">
+                            <Svg width="180" height="180" viewBox="0 0 120 120">
                                 {/* Ombra esterna - leggermente più grande e spostata in basso */}
                                 {/* Ombra */}
                                 <Circle
@@ -362,7 +363,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                     cx="60"
                                     cy="62"
                                     r={radius}
-                                    stroke="#D9CB74"
+                                    stroke="#10769B"
                                     strokeWidth={strokeWidth}
                                     strokeOpacity={0.5}
                                     fill="none"
@@ -378,7 +379,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                     cx="60"
                                     cy="60"
                                     r={radius}
-                                    stroke="#F1E182"
+                                    stroke="#1282A2"
                                     strokeWidth={strokeWidth}
                                     fill="none"
                                     strokeDasharray={circumference}
@@ -388,41 +389,16 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                     origin="60,60"
                                 />
                             </Svg>
-                            {/* Luna con crateri in SVG - più grande */}
-                            <Svg width="150" height="150" viewBox="0 0 160 160" style={styles.moonSvg}>
-                                {/* Base della luna */}
-                                <Circle cx="80" cy="80" r="80" fill="#F5F5F5" />
 
-                                {/* Crateri della luna - riposizionati per essere più separati */}
-                                <Circle cx="45" cy="40" r="16" fill="#E8E8E8" opacity="0.7" />
-                                <Circle cx="120" cy="60" r="18" fill="#E5E5E5" opacity="0.6" />
-                                <Circle cx="80" cy="130" r="19" fill="#E0E0E0" opacity="0.6" />
-                                <Circle cx="30" cy="90" r="15" fill="#E2E2E2" opacity="0.7" />
-                                <Circle cx="130" cy="110" r="15" fill="#DADADA" opacity="0.6" />
-                                <Circle cx="50" cy="135" r="11" fill="#E0E0E0" opacity="0.5" />
-                                <Circle cx="115" cy="25" r="13" fill="#E2E2E2" opacity="0.6" />
-                                <Circle cx="65" cy="15" r="10" fill="#DADADA" opacity="0.5" />
-
-                                {/* Dettagli di crateri più piccoli - riposizionati */}
-                                <Circle cx="95" cy="45" r="7" fill="#E0E0E0" opacity="0.4" />
-                                <Circle cx="65" cy="85" r="9" fill="#E2E2E2" opacity="0.4" />
-                                <Circle cx="25" cy="60" r="6" fill="#E5E5E5" opacity="0.4" />
-                                <Circle cx="105" cy="95" r="8" fill="#E0E0E0" opacity="0.4" />
-                                <Circle cx="45" cy="110" r="7" fill="#E2E2E2" opacity="0.4" />
-                                <Circle cx="140" cy="75" r="6" fill="#E5E5E5" opacity="0.4" />
-                                <Circle cx="85" cy="30" r="8" fill="#E2E2E2" opacity="0.35" />
-                                <Circle cx="35" cy="30" r="5" fill="#E5E5E5" opacity="0.35" />
-                                <Circle cx="145" cy="45" r="7" fill="#E0E0E0" opacity="0.35" />
-                            </Svg>
-
-                            {/* Valore numerico sovrapposto alla luna */}
                             <Text style={styles.sleepQuality}>70</Text>
                         </View>
 
-                        <Text style={styles.title} marginTop="30" marginBottom="0">Current Activity</Text>
-                        <View style={styles.item}>
+                        <Text style={styles.title} marginTop="50" marginBottom="0">Current Activity</Text>
+                        <View style={styles.line}></View>
+
+                        <View style={currentActivity?.category ? styles.item : styles.noItem}>
                             {loading ? (
-                                <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
+                                <ActivityIndicator size="large" color="#1282A2" style={styles.loadingIndicator} />
                             ) : currentActivity?.category ? (
                                 <>
                                     <Text style={styles.time}>
@@ -430,7 +406,31 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                         {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
                                     </Text>
                                     <Text style={styles.name}>
-                                        {currentActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                                        {currentActivity.category === "sleeping_time" ? (
+                                            "🛌 Sleeping Time"
+                                        ) : currentActivity.category === "power_nap" ? (
+                                            "💤 Power Nap")
+                                            : currentActivity.category === "recovery_sleep" ? (
+                                                "💤 Recovery Sleep")
+                                                : currentActivity.category === "relaxing_drink" ? (
+                                                    "🍵 Relaxing Drink")
+                                                    : currentActivity.category === "energy_drink" ? (
+                                                        "⚡ Energy Drink")
+                                                        : currentActivity.category === "coffee" ? (
+                                                            "☕ Coffee")
+                                                            : currentActivity.category === "study" ? (
+                                                                "📚 Study")
+                                                                : currentActivity.category === "sport" ? (
+                                                                    "🏋️‍♂️ Sport")
+                                                                    : currentActivity.category === "meal" ? (
+                                                                        "🍽️ Meal")
+                                                                        : currentActivity.category === "lecture" ? (
+                                                                            "📖 Lecture")
+                                                                            : currentActivity.category === "leisure" ? (
+                                                                                "🎮 Leisure")
+                                                                                : currentActivity.category === "other" ? (
+                                                                                    "📝 Other")
+                                                                                    : " Wake-up Time"}
                                         {currentActivity.description && (
                                             <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
                                         )}
@@ -441,10 +441,12 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                             )}
                         </View>
 
-                        <Text style={styles.title} marginTop="20" marginBottom="0">Next Activity</Text>
-                        <View style={styles.item}>
+                        <Text style={styles.title} marginTop="50" marginBottom="0">Next Activity</Text>
+                        <View style={styles.line}></View>
+
+                        <View style={nextActivity?.category ? styles.item : styles.noItem}>
                             {loading ? (
-                                <ActivityIndicator size="large" color="#6200ee" style={styles.loadingIndicator} />
+                                <ActivityIndicator size="large" color="#1282A2" style={styles.loadingIndicator} />
                             ) : nextActivity?.category ? (
                                 <>
                                     <Text style={styles.time}>
@@ -452,7 +454,31 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                         {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
                                     </Text>
                                     <Text style={styles.name}>
-                                        {nextActivity.category.replace("_", " ").replace(/^./, (char) => char.toUpperCase())}
+                                        {nextActivity.category === "sleeping_time" ? (
+                                            "🛌 Sleeping Time"
+                                        ) : nextActivity.category === "power_nap" ? (
+                                            "💤 Power Nap")
+                                            : nextActivity.category === "recovery_sleep" ? (
+                                                "💤 Recovery Sleep")
+                                                : nextActivity.category === "relaxing_drink" ? (
+                                                    "🍵 Relaxing Drink")
+                                                    : nextActivity.category === "energy_drink" ? (
+                                                        "⚡ Energy Drink")
+                                                        : nextActivity.category === "coffee" ? (
+                                                            "☕ Coffee")
+                                                            : nextActivity.category === "study" ? (
+                                                                "📚 Study")
+                                                                : nextActivity.category === "sport" ? (
+                                                                    "🏋️‍♂️ Sport")
+                                                                    : nextActivity.category === "meal" ? (
+                                                                        "🍽️ Meal")
+                                                                        : nextActivity.category === "lecture" ? (
+                                                                            "📖 Lecture")
+                                                                            : nextActivity.category === "leisure" ? (
+                                                                                "🎮 Leisure")
+                                                                                : nextActivity.category === "other" ? (
+                                                                                    "📝 Other")
+                                                                                    : " Wake-up Time"}
                                         {nextActivity.description && (
                                             <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
                                         )}
@@ -463,7 +489,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                             )}
                         </View>
 
-                        {canGiveFeedback ? (
+                        {/*{canGiveFeedback ? (
                             <TouchableOpacity onPress={() => setFeedback(true)} style={styles.feedbackButton}>
                                 <Text style={styles.feedbackButtonText}>Feedback</Text>
                             </TouchableOpacity>
@@ -490,7 +516,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                     {creatingRoutine ? "Deleting..." : "Delete Routine"}
                                 </Text>
                             </TouchableOpacity>
-                            )}
+                            )}*/}
 
                     </View>
                 </Animated.View>

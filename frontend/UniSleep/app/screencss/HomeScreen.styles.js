@@ -3,7 +3,7 @@ import { StyleSheet,Dimensions } from 'react-native';
 const styles = StyleSheet.create({
   safeArea: {
       flex: 1,
-      backgroundColor: "#E3E4F8",
+      backgroundColor: "white",
 
   },
   headerContainer: {
@@ -66,15 +66,13 @@ const styles = StyleSheet.create({
   cardContainer: {
       top: -30,
       padding: 16,
-      paddingTop: 45,
+      paddingTop: 50,
       width: '100%',
-      backgroundColor: "#E3E4F8",
+      backgroundColor: "white",
       borderRadius: 17,   
       marginBottom: 24,     
   },
   
-
-
   container: {
     flex: 1, 
     backgroundColor: '#F0E8B9', 
@@ -95,6 +93,16 @@ const styles = StyleSheet.create({
       alignItems: 'center',
       marginHorizontal: 20,
   },
+  line:{
+    top: -31,
+    elevation: 5,
+    borderColor: 'black',
+    borderWidth: 1,
+    zIndex: 1,
+    width: '95%',
+    height: 1,
+    backgroundColor: 'black',
+  },
   messageText: {
     fontSize: 20,
     fontWeight: "bold",
@@ -102,16 +110,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   title: {
-    fontSize: 28, 
+    marginLeft: 20,
+    paddingHorizontal: 5,
+    alignSelf: 'flex-start',
+    backgroundColor: 'white',
+    zIndex: 2,
+    fontSize: 21, 
     fontWeight: 'bold', 
-    color: '#353A8A', 
-    elevation: 2, // Ombra alternativa per Android
+    color: 'Black', 
       textShadowColor: 'rgba(142, 142, 146, 0.45)',
       textShadowOffset: { width: 1, height: 3 },
       textShadowRadius: 3, // Ridotto per Android
       includeFontPadding: false,
-    marginBottom: 15, 
-    textAlign: 'center',
+    marginBottom: 19, 
   },
 
   
@@ -121,34 +132,49 @@ const styles = StyleSheet.create({
       fontWeight: 'bold',
       color: '#F1E182',
   },
-  item: { 
-    width: '90%', 
+  noItem:{
+    elevation: 0.3,
+    height: 80,
+    borderColor: '#C3DEEF',
+    borderWidth: 1.5,
+    width: '100%', 
     padding: 15, 
     borderRadius: 10, 
-    backgroundColor: 'white', 
+    backgroundColor: '#C3DEE5', 
     marginVertical: 10, 
     alignSelf: 'center',
     alignItems: 'center',
   },
+  item: { 
+    elevation: 0.3,
+    height: 80,
+    borderColor: 'black',
+    borderWidth: 1.5,
+    width: '100%', 
+    padding: 15, 
+    borderRadius: 10, 
+    backgroundColor: 'white', 
+    marginVertical: 10, 
+  },
   time: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#212121',
+    marginBottom: 6,
   },
   name: {
-    fontSize: 16,
-    color: '#555',
-    marginTop: 5,
-    textAlign: 'center',
+    fontSize: 12,
+    color: '#212121',
   },
   description: {
     fontSize: 14,
-    color: '#777',
+    fontWeight: '500',
+    color: '#212121',
   },
   noActivityText: {
+    margin: 'auto',
     fontSize: 16, 
     color: '#999', 
-    fontStyle: 'italic',
     textAlign: 'center',
   },
   loadingIndicator: {
@@ -185,7 +211,6 @@ const styles = StyleSheet.create({
     margin: 0,
     overflow: 'visible',
     padding: 0,
-    elevation: 20,
   },
   
   moonSvg: {

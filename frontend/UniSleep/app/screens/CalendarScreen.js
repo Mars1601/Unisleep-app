@@ -400,7 +400,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
             styles.monthName,
           ]}>{monthName}</Text>
           {loading && (
-            <ActivityIndicator size="small" color="#6200ee" style={styles.monthLoadingIndicator} />
+            <ActivityIndicator size="small" color="#1282A2" style={styles.monthLoadingIndicator} />
           )}
         </View>
         <View style={styles.daysOfWeekRow}>
@@ -484,7 +484,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     return (
       <View style={styles.weekViewHeader}>
         <TouchableOpacity onPress={handleBackToYear} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={24} color="#6200ee" />
+          <Ionicons name="chevron-back" size={24} color="#0D6a93" />
         </TouchableOpacity>
         
         <Text style={styles.currentMonthText}>{currentDayFormat}</Text>
@@ -598,7 +598,7 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
     if (loading) {
       return (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#6200ee" />
+          <ActivityIndicator size="large" color="#1282A2" />
         </View>
       );
     }
@@ -628,10 +628,23 @@ const CalendarScreen = ({ refresh, setRefresh }) => {
                 style={styles.activityCard}
                 onPress={() => handleActivityPress(item)}
               >
-                <Text style={styles.activityTitle}>{item.description}</Text>
                 <Text style={styles.activityTime}>{item.time}</Text>
-                <View style={styles.categoryLabel}>
-                  <Text style={styles.categoryText}>{item.category}</Text>
+                <View style={styles.categoryDescriptionBox}>
+                <Text style={styles.categoryText}>{ item.category === "study" ? (
+                                "📚 Study")
+                                : item.category === "sport" ? (
+                                "🏋️‍♂️ Sport")
+                                : item.category === "meal" ? (
+                                "🍽️ Meal")
+                                : item.category === "lecture" ? (
+                                "📖 Lecture")
+                                : item.category === "leisure" ? (
+                                "🎮 Leisure")
+                                : item.category === "other" ? (
+                                "📝 Other"): null
+                  
+                  }:</Text>
+                <Text style={styles.activityTitle}> {item.description}</Text>
                 </View>
               </TouchableOpacity>
             )}
@@ -754,11 +767,11 @@ const styles = StyleSheet.create({
   todayButton: {
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#0D6a93',
     borderRadius: 15,
   },
   todayButtonText: {
-    color: '#6200ee',
+    color: 'white',
     fontWeight: '500',
   },
     monthHeaderContainer: {
@@ -813,13 +826,14 @@ const styles = StyleSheet.create({
   todayCell: {
     width: 36,
     height: 36,
-    backgroundColor: '#6200ee',
+    borderWidth: 1,
+    borderColor: '#0D6a93',
     borderRadius: 20,
   },
   selectedDayCell: {
     width: 36,
     height: 36,
-    backgroundColor: '#6200ee',
+    backgroundColor: '#0D6a93',
     borderRadius: 20,
   },
   dayText: {
@@ -827,7 +841,7 @@ const styles = StyleSheet.create({
     color: '#212121',
   },
   todayText: {
-    color: '#ffffff',
+    color: 'black',
     fontWeight: 'bold',
   },
   selectedDayText: {
@@ -838,12 +852,12 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: '#6200ee',
+    backgroundColor: '#0D6a93',
     position: 'absolute',
     bottom: 5,
   },
   todayDot: {
-    backgroundColor: '#ffffff',
+    backgroundColor: '#0D6a93',
   },
   selectedDayDot: {
     backgroundColor: '#ffffff',
@@ -905,10 +919,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   selectedWeekDayText: {
-    color: '#6200ee',
+    color: '#0D6a93',
   },
   selectedWeekDayNumber: {
-    backgroundColor: '#6200ee',
+    backgroundColor: '#0D6a93',
   },
   selectedWeekDayNumberText: {
     color: '#ffffff',
@@ -918,20 +932,20 @@ const styles = StyleSheet.create({
   },
   todayWeekDayNumber: {
     borderWidth: 1,
-    borderColor: '#6200ee',
+    borderColor: '#0D6a93',
   },
   todayWeekDayNumberText: {
-    color: '#6200ff',
+    color: '#0D6a93',
   },
   weekDayDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#6200ee',
+    backgroundColor: '#0D6a93',
     marginTop: 3,
   },
   selectedWeekDayDot: {
-    backgroundColor: '#6200ee',
+    backgroundColor: '#0D6a93',
   },
   
   // Activities display
@@ -976,37 +990,37 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   activityCard: {
+    elevation: 10,
+    borderColor: 'black',
+    borderWidth: 1,
     backgroundColor: '#ffffff',
     borderRadius: 8,
     padding: 16,
     marginBottom: 12,
-    elevation: 2,
     shadowColor: '#000000',
     shadowOpacity: 0.1,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
   },
   activityTitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#212121',
+  },
+  activityTime: {
     fontSize: 16,
     fontWeight: '500',
     color: '#212121',
     marginBottom: 6,
   },
-  activityTime: {
-    fontSize: 14,
-    color: '#757575',
-    marginBottom: 8,
-  },
-  categoryLabel: {
-    backgroundColor: '#f5f5f5',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-  },
   categoryText: {
     fontSize: 12,
-    color: '#616161',
+    color: '#212121',
+  },
+
+  categoryDescriptionBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   
   // FAB
@@ -1015,7 +1029,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     bottom: 16,
-    backgroundColor: '#6200ee',
+    backgroundColor: '#0D6a93',
   },
   messageShowContainer: {
     position: 'absolute',

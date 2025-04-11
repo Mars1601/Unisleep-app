@@ -135,9 +135,9 @@ export default function BottomNavigation() {
             iconName = focused ? 'bed' : 'bed-outline';
           }
 
-          return <Ionicons name={iconName} size={size} color={color} />;
+          return <Ionicons name={iconName} size={size} color={'#0D6a93'} />;
         },
-        tabBarActiveTintColor: '#6200ee',
+        tabBarActiveTintColor: '#0D6a93',
         tabBarInactiveTintColor: 'gray',
       })}
     >

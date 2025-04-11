@@ -100,7 +100,7 @@ const YearPicker = ({
         style={styles.yearSelector}
         onPress={() => setIsPickerVisible(true)}
       >
-        <Text style={styles.yearText}>{selectedYear}</Text>
+        <Text style={styles.yearPicker}>{selectedYear}</Text>
         <Text style={styles.dropdownIcon}>▼</Text>
       </TouchableOpacity>
       
@@ -126,7 +126,7 @@ const YearPicker = ({
                     style={styles.closeButton} 
                     onPress={() => setIsPickerVisible(false)}
                   >
-                    <Ionicons name="close" size={24} color="#6200ee" />
+                    <Ionicons name="close" size={24} color="black" />
                   </TouchableOpacity>
                 </View>
                 
@@ -171,10 +171,14 @@ const styles = StyleSheet.create({
   yearSelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#0D6a93',
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 9,
+  },
+  yearPicker:{
+    fontSize: 16,
+    color: 'white',
   },
   yearText: {
     fontSize: 16,
@@ -182,7 +186,7 @@ const styles = StyleSheet.create({
   },
   dropdownIcon: {
     fontSize: 12,
-    color: '#6200ee',
+    color: 'white',
     marginLeft: 8,
   },
   modalOverlay: {
@@ -211,9 +215,9 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   pickerTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
-    color: '#212121',
+    textAlign: 'center',
   },
   closeButton: {
     padding: 4,
@@ -228,7 +232,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   selectedYearText: {
-    color: '#6200ee',
+    color: '#0D6a93',
     fontWeight: 'bold',
   }
 });

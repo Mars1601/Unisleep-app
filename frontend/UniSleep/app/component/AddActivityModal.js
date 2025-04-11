@@ -634,7 +634,7 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh,selectedDate 
         >
           {isSubmitting ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="small" color="#000" />
+              <ActivityIndicator size="small" color="white" />
               <Text style={[styles.saveButtonText, styles.loadingText]}>Saving...</Text>
             </View>
           ) : (

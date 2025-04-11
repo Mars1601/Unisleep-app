@@ -68,9 +68,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   saveButton: {
-    backgroundColor: '#fff',
+    backgroundColor: '#0D6a93',
     borderWidth: 2,
-    borderColor: '#ddd',
+    borderColor: '#1282a2',
     borderRadius: 25,
     padding: 7,
     margin: 20,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   saveButtonText: {
     fontSize: 17,
     fontWeight: '500',
-    color: '#000',
+    color: 'white',
   },loadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     width: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#007AFF',
+    borderColor: '#0D6a93',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#007AFF',
+    backgroundColor: '#0D6a93',
   },
   radioText: {
     fontSize: 16,
@@ -175,8 +175,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
   frequencyOptionSelected: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
+    backgroundColor: '#0D6a93',
+    borderColor: '#0D6a93',
   },
   frequencyText: {
     textAlign: 'center',
@@ -204,8 +204,8 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
   dayCircleSelected: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
+    backgroundColor: '#0D6a93',
+    borderColor: '#0D6a93',
   },
   dayText: {
     fontSize: 12,
@@ -219,18 +219,18 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#007AFF',
+    borderColor: '#0D6a93',
     marginHorizontal: 20,
     marginTop: 10,
     marginBottom: 15,
   },
   customRepetitionButtonText: {
-    color: '#007AFF',
+    color: '#0D6a93',
     textAlign: 'center',
     fontSize: 16,
   },
   doneButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#0D6a93',
     padding: 10,
     borderRadius: 30,
     alignItems: 'center',

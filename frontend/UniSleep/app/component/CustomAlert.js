@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   errorContainer: {
-    backgroundColor: '#ffebee',
-    borderColor: '#ef5350'
+    backgroundColor: '#C3DEE5',
+    borderColor: '#023066'
   },
   successContainer: {
     backgroundColor: '#e8f5e9',
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   errorText: {
-    color: '#c62828'
+    color: '#023066'
   },
   successText: {
     color: '#2e7d32'
