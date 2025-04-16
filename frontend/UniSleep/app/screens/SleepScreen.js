@@ -313,7 +313,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
                   }
                 />
                 {item.check === 'Partially' && item.effective_start_time && item.effective_end_time && (
-                  <Text style={{ fontSize: 12, color: '#555', marginTop: 4 }}>
+                  <Text style={{ fontSize: 9.5, color: '#555', position: 'absolute', bottom: -15 }}>
                     Effective time: {moment(item.effective_start_time).format("HH:mm")} - {moment(item.effective_end_time).format("HH:mm")}
                   </Text>
                 )}

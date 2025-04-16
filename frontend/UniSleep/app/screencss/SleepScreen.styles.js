@@ -120,6 +120,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#eee',
   },
   rightSection: {
+    position: 'relative',
     marginLeft: 10,
     alignSelf: 'center',
   },

@@ -8,13 +8,12 @@ const styles = StyleSheet.create({
   },
   suggestedMark: {
     opacity: 100,
-    width: 60,
-    height: 60,
+    width: 40,
+    height: 30,
     position: 'absolute',
-    right: -9,
-    top: -30,
+    right: -3,
+    top: 4,
   },
-
  
   headerContainer: {
     position: 'absolute',
