@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, ImageBackground } from "react-native";
 import styles from "../screencss/FeedbackScreen.styles";
 import API from "../API.mjs";
 const FeedbackPage = ({setShowFeedback}) => {
     const questions = [
-        "Do you wake up feeling rested and refreshed?",
-        "How many hours of sleep do you usually get per night?",
-        "How often do you experience difficulty falling asleep?",
-        "How do you feel after power nap?",
-        "How satisfied are you with our app?",
-        "How easy was it to use?",
-        "Would you recommend it to others?",
+        "1. Do you wake up feeling rested and refreshed?",
+        "2. How many hours of sleep do you usually get per night?",
+        "3. How often do you experience difficulty falling asleep?",
+        "4. How do you feel after power nap?",
+        "5. How satisfied are you with our app?",
+        "6. How easy was it to use?",
+        "7. Would you recommend it to others?",
         
     ];
     const [ratings, setRatings] = useState(Array(questions.length).fill(0));
@@ -46,6 +46,7 @@ const FeedbackPage = ({setShowFeedback}) => {
     
 
     return(
+        
         <View style={styles.container}>
             {showMessage ? (
                     <View style={styles.messageContainer}>
@@ -53,6 +54,11 @@ const FeedbackPage = ({setShowFeedback}) => {
                     </View>
                 ) : (
             <>
+            <ImageBackground 
+      source={require('../../assets/images/BackGround.jpg')} 
+      style={styles.background}
+      resizeMode="cover" // o 'contain', 'stretch', 'repeat'
+    >
             <TouchableOpacity style={styles.closeButton} onPress={async()=>{
                 try{
                     const config = await API.getConfiguration();
@@ -68,8 +74,16 @@ const FeedbackPage = ({setShowFeedback}) => {
         >
                 <Text style={styles.closeButtonText}>X</Text>
             </TouchableOpacity>
-            <ScrollView>
+
+            <ScrollView style={styles.content}>
+                <View style={styles.header}>
+                    <Text style={styles.headerText}>Feedback</Text>
+                    <View style={styles.placeholder} />
+                </View>
+                <View style={styles.contentContainer}>
+                <View style={styles.questionCard}>
                 {questions.map((question, index) => (
+                    <View key={index}>
                     <View key={index} style={styles.questionContainer}>
                         <Text style={styles.questionText}>{question}</Text>
                         <View style={styles.starsContainer}>
@@ -80,14 +94,18 @@ const FeedbackPage = ({setShowFeedback}) => {
                                     </Text>
                                 </TouchableOpacity>
                             ))}
+                            </View>
                         </View>
+                        {index < questions.length - 1 && <View style={styles.divider} />}
                     </View>
                 ))}
                 <TouchableOpacity onPress={handleSubmit} style={styles.button}>
                     <Text style={styles.buttonText}>Send</Text>
                 </TouchableOpacity>
-                
+                </View>
+                </View>
             </ScrollView>
+            </ImageBackground>
         </>
                 )}
         </View>
