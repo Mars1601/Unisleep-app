@@ -5,6 +5,21 @@ import ActivityDao from '../dao/dao-activity.mjs';
 
 
 class SuggestedActivityController {
+
+    async addSuggestedActivity(suggestedActivity) {
+        try {
+            if (!suggestedActivity) {
+                throw new Error('Suggested activity not specified.');
+            }
+            else {
+                const suggestedActivityDAO = new SuggestedActivityDAO();
+                await suggestedActivityDAO.addSuggestedActivity(suggestedActivity);
+            }
+        }catch (err) {
+            console.error(err);
+            throw err;
+        }
+    }
     async createRoutine(userid) {
         try {
             const activityDao = new ActivityDao();

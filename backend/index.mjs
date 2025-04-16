@@ -203,6 +203,29 @@ app.get('/api/lastfeedback/', isLoggedIn, async (req, res) => {
 
 
 // Suggested Activities API
+
+app.post('/api/suggested-activities/new', isLoggedIn, async (req, res) => {
+  try {
+      const suggestedActivity = {
+        category: req.body.category, 
+        userid: req.user.id, 
+        date: req.body.date, 
+        start_time: req.body.start_time, 
+        end_time: req.body.end_time, 
+        check: null
+      };
+      const result = await suggestedActivityController.addSuggestedActivity(suggestedActivity);
+      res.status(200).json(result);
+  } catch (err) {
+    if (err.message === "Suggested activity not specified."){
+      res.status(404).json({error: "Suggested activity not specified."});
+    }
+    else{
+        res.status(503).json({ error: `Database error: ${err.message}` });
+    }
+  }
+});
+
 app.post('/api/suggested-activities/routine', isLoggedIn, async (req, res) => {
   try {
       const result = await suggestedActivityController.createRoutine(req.user.id);

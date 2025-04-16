@@ -100,7 +100,7 @@ POST http://localhost:3001/api/suggested-activities/routine
 ###
 
 ## Get Routine By Date
-GET http://localhost:3001/api/suggested-activities/2025-04-01
+GET http://localhost:3001/api/suggested-activities/2025-04-16
 ###
 
 # Edit suggested_activity
@@ -159,5 +159,57 @@ Content-Type: application/json
 
 {   "power_nap_notification": 0,
     "feedback_notification": 0
+}
+###
+
+### Adding a new suggested activity- Yesterday Sleeping time
+POST http://localhost:3001/api/suggested-activities/new
+Content-Type: application/json
+
+{
+  "category": "sleeping_time", 
+  "date": "2025-04-15", 
+  "start_time": "2025-04-16T00:00:00", 
+  "end_time": "2025-04-16T08:00:00", 
+  "check": null
+}
+###
+
+### Adding a new suggested activity - Today Sleeping time
+POST http://localhost:3001/api/suggested-activities/new
+Content-Type: application/json
+
+{
+  "category": "sleeping_time", 
+  "date": "2025-04-16", 
+  "start_time": "2025-04-17T00:00:00", 
+  "end_time": "2025-04-17T08:00:00", 
+  "check": null
+}
+###
+
+### Adding a new suggested activity - Today Coffee time
+POST http://localhost:3001/api/suggested-activities/new
+Content-Type: application/json
+
+{
+  "category": "coffee", 
+  "date": "2025-04-16", 
+  "start_time": "2025-04-16T10:00:00", 
+  "end_time": "2025-04-16T10:10:00", 
+  "check": null
+}
+###
+
+### Adding a new suggested activity - Today Power Nap
+POST http://localhost:3001/api/suggested-activities/new
+Content-Type: application/json
+
+{
+  "category": "power_nap", 
+  "date": "2025-04-16", 
+  "start_time": "2025-04-16T17:30:00", 
+  "end_time": "2025-04-16T19:00:00", 
+  "check": null
 }
 ###
