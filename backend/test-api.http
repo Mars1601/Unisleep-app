@@ -135,32 +135,11 @@ GET http://localhost:3001/api/lastfeedback
 GET http://localhost:3001/api/configuration
 ###
 
-### Setting power-nap notification
-PUT http://localhost:3001/api/configuration
-Content-Type: application/json
 
-{   "power_nap_notification": 1,
-    "feedback_notification": 0
-}
-###
+#############################################################################################################################
 
-### Setting feedback notification
-PUT http://localhost:3001/api/configuration
-Content-Type: application/json
-
-{   "power_nap_notification": 0,
-    "feedback_notification": 1
-}
-###
-
-### Resetting all settings
-PUT http://localhost:3001/api/configuration
-Content-Type: application/json
-
-{   "power_nap_notification": 0,
-    "feedback_notification": 0
-}
-###
+# Procedure per lo Usability Test
+# 1. Prima dello Usability Test aggiungere un’attività suggerita sleeping_time relativa al giorno precedente
 
 ### Adding a new suggested activity- Yesterday Sleeping time
 POST http://localhost:3001/api/suggested-activities/new
@@ -175,6 +154,8 @@ Content-Type: application/json
 }
 ###
 
+#2.Aggiungere un’attività suggerita sleeping_time relativa al giorno corrente
+
 ### Adding a new suggested activity - Today Sleeping time
 POST http://localhost:3001/api/suggested-activities/new
 Content-Type: application/json
@@ -187,6 +168,8 @@ Content-Type: application/json
   "check": null
 }
 ###
+
+#3. Aggiungere un’attività suggerita coffee_time relativa al giorno corrente
 
 ### Adding a new suggested activity - Today Coffee time
 POST http://localhost:3001/api/suggested-activities/new
@@ -201,6 +184,8 @@ Content-Type: application/json
 }
 ###
 
+#4. Aggiungere un’attività suggerita power_nap relativa al giorno corrente
+
 ### Adding a new suggested activity - Today Power Nap
 POST http://localhost:3001/api/suggested-activities/new
 Content-Type: application/json
@@ -208,8 +193,78 @@ Content-Type: application/json
 {
   "category": "power_nap", 
   "date": "2025-04-16", 
-  "start_time": "2025-04-16T17:30:00", 
-  "end_time": "2025-04-16T19:00:00", 
+  "start_time": "2025-04-16T14:00:00", 
+  "end_time": "2025-04-16T14:45:00:00", 
   "check": null
 }
+
+#5. Aggiungere un’attività che avvenga durante lo svolgimento dell’esame, 
+# questo al fine di farla comparire in Home sotto la sezione “Current Activity”.
+
 ###
+# Create a new activity
+POST http://localhost:3001/api/activities
+Content-Type: application/json
+
+{
+    "category": "lecture",
+    "date": "2025-04-16",
+    "start_time": "2025-04-16T18:38:00",
+    "end_time": "2025-04-16T19:30:00",
+    "repetition": "never",
+    "description": "Lezione HCI"
+    
+}
+###
+
+# 6.Resettare tutte le impostazioni di configurazione delle notifiche
+PUT http://localhost:3001/api/configuration
+Content-Type: application/json
+
+{   "power_nap_notification": 0,
+    "feedback_notification": 0
+}
+###
+
+# 7. È iniziato lo Usability Test, dopo che l’utente ha terminato il task 4 
+# (Eliminazione di una singola attività tra quelle ripetute “Analysis 1” del lunedì della prossima settimana), 
+# settare la power-nap notification a 1 così da far ricevere la notifica all’utente.
+
+### Setting power-nap notification
+PUT http://localhost:3001/api/configuration
+Content-Type: application/json
+
+{   "power_nap_notification": 1,
+    "feedback_notification": 0
+}
+###
+
+# 8 controllare l'id dell'attività suggerita con categoria power_nap e poi modificare l'end-time 
+# in modo tale che termini poco prima dell'orario corrente, rendendo possibile il check, prestate attenzione agli orari da inserire
+
+## Get Routine By Date
+GET http://localhost:3001/api/suggested-activities/2025-04-16
+###
+
+# Edit suggested_activity
+PUT http://localhost:3001/api/suggested-activities/100
+Content-Type: application/json
+
+{
+  "start_time": "2025-01-07T11:30:00",
+  "end_time": "2025-01-07T12:00:00"
+}
+###
+
+# 9. Dopo che l’utente ha completato il task 7 (modifica dell’attività suggerita sleeping-time) 
+# settare la feedback notification a 1 così da far ricevere la notifica all’utente.
+
+### Setting feedback notification
+PUT http://localhost:3001/api/configuration
+Content-Type: application/json
+
+{   "power_nap_notification": 0,
+    "feedback_notification": 1
+}
+###
+
