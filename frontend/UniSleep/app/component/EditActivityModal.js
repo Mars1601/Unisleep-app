@@ -411,7 +411,7 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
           >
             {isSubmitting ? (
               <View style={styles.loadingContainer}>
-                <ActivityIndicator size="small" color="#000" />
+                <ActivityIndicator size="small" color="white" />
                 <Text style={[styles.saveButtonText, styles.loadingText]}>Saving Changes...</Text>
               </View>
             ) : (
@@ -879,23 +879,25 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
+  
   saveButton: {
-    backgroundColor: '#fff',
+    backgroundColor: '#0D6a93',
     borderWidth: 2,
-    borderColor: '#ddd',
+    borderColor: '#1282a2',
     borderRadius: 25,
     padding: 7,
     margin: 20,
     marginBottom: 20,
     alignItems: 'center',
   },
+  
   saveButtonDisabled: {
     opacity: 0.7,
   },
   saveButtonText: {
     fontSize: 17,
     fontWeight: '500',
-    color: '#000',
+    color: 'white',
   },
   loadingContainer: {
     flexDirection: 'row',

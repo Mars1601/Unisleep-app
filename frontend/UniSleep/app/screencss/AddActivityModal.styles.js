@@ -76,7 +76,9 @@ const styles = StyleSheet.create({
     margin: 20,
     marginBottom: 20,
     alignItems: 'center',
-  },saveButtonDisabled: {
+  },
+  
+  saveButtonDisabled: {
     opacity: 0.7,
   },
   saveButtonText: {

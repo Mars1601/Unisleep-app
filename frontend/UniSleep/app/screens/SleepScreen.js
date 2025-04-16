@@ -248,7 +248,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
 
     return (
       <View >
-        <TouchableOpacity style={[styles.item, isSuggested ? styles.suggested : null, isPast ? styles.pastActivityView : null]}
+        <TouchableOpacity style={[styles.item, (isSuggested || item.isWakeup )? styles.suggested : null, isPast ? styles.pastActivityView : null]}
           onPress={() => handleActivityPress(item)}
           disabled={!isEditable}
         >
@@ -321,7 +321,7 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
             )}
           </View>
 
-          {isSuggested && (
+          {(isSuggested || item.isWakeup)  && (
             <Image
               source={require('../../assets/images/suggestedMark.png')}
               style={styles.suggestedMark}
@@ -341,6 +341,8 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
 
   return (
     <View style={styles.container}>
+
+      
       {showMessage && (
         <View style={styles.messageContainer}>
           <Text style={styles.messageText}>
@@ -354,7 +356,6 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
       ) : (
         <View style={{ backgroundColor: "white", borderRadius: 17, width: '100%', marginBottom: 24 }}>
           <Text style={styles.dateText}>Today, {moment(todayDate).format("DD MMMM YYYY")}</Text>
-
           <FlatList
             data={activities}
             keyExtractor={(item) => item.id.toString()}

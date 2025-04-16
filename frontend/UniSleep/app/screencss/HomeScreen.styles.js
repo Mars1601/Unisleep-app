@@ -11,9 +11,10 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     position: 'absolute',
-    left: 270,
+    right: -9,
     top: -30,
   },
+
  
   headerContainer: {
     position: 'absolute',
@@ -147,12 +148,12 @@ const styles = StyleSheet.create({
   noItem:{
     elevation: 0.3,
     height: 80,
-    borderColor: '#C3DEEF',
+    borderColor: '#E1EDF0',
     borderWidth: 1.5,
     width: '100%', 
     padding: 15, 
     borderRadius: 10, 
-    backgroundColor: '#C3DEE5', 
+    backgroundColor: '#E1EDF0', 
     marginVertical: 10, 
     alignSelf: 'center',
     alignItems: 'center',
@@ -168,6 +169,20 @@ const styles = StyleSheet.create({
     backgroundColor: 'white', 
     marginVertical: 10, 
   },
+
+  suggested:{
+    elevation: 0.3,
+    height: 80,
+    borderColor: 'black',
+    borderWidth: 1.5,
+    width: '100%', 
+    padding: 15, 
+    borderRadius: 10, 
+    backgroundColor: '#C3DEE5',
+    marginVertical: 10, 
+  },
+
+
   time: {
     fontSize: 16,
     fontWeight: '500',

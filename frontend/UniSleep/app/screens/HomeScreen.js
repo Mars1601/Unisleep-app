@@ -300,7 +300,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
             </TouchableOpacity>
             <Animated.View style={[styles.headerContainer, headerStyle]}>
                 < Animated.Image
-                    source={{ uri: 'https://media.istockphoto.com/id/1433155192/it/foto/sfondo-ad-acquerello-astratto-blu-navy-sfondo-artistico-scuro-per-il-design.jpg?s=612x612&w=0&k=20&c=mrVqCBZ_Jj7XGPtdEOyBaAakZzeivHCjyY1QZYeoffg=' }} // Sostituisci con la tua immagine
+                    source={require('../../assets/images/BackGround.jpg')} // Sostituisci con la tua immagine
                     style={[styles.parallaxImage, parallaxImageStyle]}
                     blurRadius={0}
                 />
@@ -398,7 +398,17 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                         <Text style={styles.title} marginTop="50" marginBottom="0">Current Activity</Text>
                         <View style={styles.line}></View>
 
-                        <View style={currentActivity?.category ? styles.item : styles.noItem}>
+                        <View style={[
+                            currentActivity?.category ? styles.item : styles.noItem,
+                            (currentActivity?.category === "sleeping_time" ||
+                                currentActivity?.category === "power_nap" ||
+                                currentActivity?.category === "recovery_sleep" ||
+                                currentActivity?.category === "relaxing_drink" ||
+                                currentActivity?.category === "energy_drink" ||
+                                currentActivity?.category === "coffee" ||
+                                currentActivity?.category === "wake_up_time") ?
+                                styles.suggested : null
+                        ]}>
                             {loading ? (
                                 <ActivityIndicator size="large" color="#1282A2" style={styles.loadingIndicator} />
                             ) : currentActivity?.category ? (
@@ -437,7 +447,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                             <Text style={styles.description}>: {currentActivity.description.trim()}</Text>
                                         )}
                                     </Text>
-                                    {(currentActivity.category === "sleeping_time" || currentActivity.category === "power_nap" || currentActivity.category === "recovery_sleep" || currentActivity.category === "relaxing_drink" || currentActivity.category === "energy_drink" || currentActivity.category === "coffee") && (
+                                    {(currentActivity.category === "sleeping_time" || currentActivity.category === "power_nap" || currentActivity.category === "recovery_sleep" || currentActivity.category === "relaxing_drink" || currentActivity.category === "energy_drink" || currentActivity.category === "coffee" || currentActivity.category === "wake_up_time") && (
                                         <Image
                                             source={require('../../assets/images/suggestedMark.png')}
                                             style={styles.suggestedMark}
@@ -452,7 +462,17 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                         <Text style={styles.title} marginTop="50" marginBottom="0">Next Activity</Text>
                         <View style={styles.line}></View>
 
-                        <View style={nextActivity?.category ? styles.item : styles.noItem}>
+                        <View style={[
+                            nextActivity?.category ? styles.item : styles.noItem,
+                            (nextActivity?.category === "sleeping_time" ||
+                                nextActivity?.category === "power_nap" ||
+                                nextActivity?.category === "recovery_sleep" ||
+                                nextActivity?.category === "relaxing_drink" ||
+                                nextActivity?.category === "energy_drink" ||
+                                nextActivity?.category === "coffee" ||
+                                nextActivity?.category === "wake_up_time") ?
+                                styles.suggested : null
+                        ]}>
                             {loading ? (
                                 <ActivityIndicator size="large" color="#1282A2" style={styles.loadingIndicator} />
                             ) : nextActivity?.category ? (
@@ -491,7 +511,7 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
                                             <Text style={styles.description}>: {nextActivity.description.trim()}</Text>
                                         )}
                                     </Text>
-                                    {(nextActivity.category === "sleeping_time" || nextActivity.category === "power_nap" || nextActivity.category === "recovery_sleep" || nextActivity.category === "relaxing_drink" || nextActivity.category === "energy_drink" || nextActivity.category === "coffee") && (
+                                    {(nextActivity.category === "sleeping_time" || nextActivity.category === "power_nap" || nextActivity.category === "recovery_sleep" || nextActivity.category === "relaxing_drink" || nextActivity.category === "energy_drink" || nextActivity.category === "coffee" || nextActivity.category === "wake_up_time") && (
                                         <Image
                                             source={require('../../assets/images/suggestedMark.png')}
                                             style={styles.suggestedMark}

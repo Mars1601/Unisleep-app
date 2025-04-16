@@ -2,14 +2,15 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: 'white',
     flex: 1,
-    backgroundColor: "white"
   },
   dateText: { fontSize: 25, fontWeight: "bold", textAlign: "center", marginTop: 30, color: "black" },
   activitiesList: {
     padding: 16,
     paddingBottom: 80,
   },
+
   item: {
     elevation: 10,
     height: 80,
@@ -32,20 +33,31 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 15,
     borderRadius: 10,
-    backgroundColor: 'white',
+    backgroundColor: '#C3DEE5',
     marginTop: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+
   suggestedMark: {
+    opacity: 100,
+    width: 40,
+    height: 30,
+    position: 'absolute',
+    right: -3,
+    top: 4,
+  },
+
+ /* suggestedMark: {
     opacity: 100,
     width: 60,
     height: 60,
     position: 'absolute',
-    left: 270,
+    right: -9,
     top: -30,
-  },
+  },*/
+
 
   pastActivityView: {
     borderWidth: 1,
@@ -68,7 +80,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     color: '#212121'
-  },
+  },  
+
 
   currentTimeLine: {
     position: "absolute",
