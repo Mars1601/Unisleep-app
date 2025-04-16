@@ -107,7 +107,6 @@ const styles = StyleSheet.create({
   },
   line:{
     top: -31,
-    elevation: 5,
     borderColor: 'black',
     borderWidth: 0.2,
     zIndex: 1,
@@ -128,11 +127,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     zIndex: 2,
     fontSize: 21, 
-    fontWeight: 'bold', 
+    fontWeight: 500, 
     color: 'Black', 
-      textShadowColor: 'rgba(142, 142, 146, 0.45)',
-      textShadowOffset: { width: 1, height: 3 },
-      textShadowRadius: 3, // Ridotto per Android
+      
       includeFontPadding: false,
     marginBottom: 19, 
   },
