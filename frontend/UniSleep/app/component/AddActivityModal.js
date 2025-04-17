@@ -135,13 +135,6 @@ const AddActivityModal = ({ visible, onClose, onSubmit, setRefresh,selectedDate 
     const selectedDate = dayjs(form.date).startOf('day');
     const currentDate = dayjs().startOf('day');
 
-    if (selectedDate.isBefore(currentDate)) {
-      newErrors.date = true;
-      showAlert('Cannot select a past date');
-      setFormErrors(newErrors);
-      return;
-    }
-
     const startTime = dayjs(form.start_time);
     const endTime = dayjs(form.end_time);
     const minutesDiff = endTime.diff(startTime, 'minute');

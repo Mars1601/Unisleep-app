@@ -131,15 +131,6 @@ class ActivityController {
             const activityDate = dayjs(activity.date);
             const activityStartTime = dayjs(activity.start_time);
 
-            // Validazioni temporali
-            if (activityDate.format('YYYY-MM-DD') === currentDateTime.format('YYYY-MM-DD')) {
-                if (activityStartTime.isBefore(currentDateTime)) {
-                    throw new Error('Cannot add activities with start time before current time.');
-                }
-            } else if (activityDate.isBefore(currentDateTime, 'day')) {
-                throw new Error('Cannot add activities for past dates.');
-            }
-
             const originalStartTime = dayjs(activity.start_time);
             const originalEndTime = dayjs(activity.end_time);
 
@@ -320,13 +311,7 @@ class ActivityController {
             const activityDate = dayjs(activity.date);
             const startTime = dayjs(activity.start_time);
             const endTime = dayjs(activity.end_time);
-
-            if (activityDate.isSame(currentDateTime, 'day') && startTime.isBefore(currentDateTime)) {
-                throw new Error('Cannot edit activities to start before current time.');
-            }
-            if (activityDate.isBefore(currentDateTime, 'day')) {
-                throw new Error('Cannot edit activities for past dates.');
-            }
+            
             if (startTime.isAfter(endTime)) {
                 throw new Error('Start time must be before end time.');
             }

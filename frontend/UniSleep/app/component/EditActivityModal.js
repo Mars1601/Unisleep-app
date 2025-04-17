@@ -129,13 +129,6 @@ const EditActivityModal = ({ visible, activity, onClose, onSubmit, isSuggested }
     const selectedDate = dayjs(form.date).startOf('day');
     const currentDate = dayjs().startOf('day');
 
-    if (selectedDate.isBefore(currentDate)) {
-      newErrors.date = true;
-      setFormErrors(newErrors);
-      showAlert('Cannot select a past date');
-      return;
-    }
-
     const startDateTime = dayjs(form.start_time);
     const endDateTime = dayjs(form.end_time);
 
