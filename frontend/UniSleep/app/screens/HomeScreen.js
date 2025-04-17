@@ -21,7 +21,10 @@ const HEADER_MAX_HEIGHT = 300;
 const HEADER_MIN_HEIGHT = 200;
 const HEADER_SCROLL_DISTANCE = HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT;
 
-const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setShowTutorial }) => {
+const HomeScreen = ({
+    refresh, setRefresh, info, setInfo, isAuthenticated, setShowTutorial,
+    feedbackMessageVisible, setFeedbackMessageVisible
+  }) => {
     const [currentActivity, setCurrentActivity] = useState(null);
     const [nextActivity, setNextActivity] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -291,10 +294,19 @@ const HomeScreen = ({ refresh, setRefresh, info, setInfo, isAuthenticated, setSh
             {showMessage && (
                 <View style={styles.messageContainer}>
                     <Text style={styles.messageText}>
-                        {messageType === "created" ? "Routine Created!" : "Routine Deleted!"}
+                    {messageType === "created" ? "Routine Created!" :
+                    messageType === "deleted" ? "Routine Deleted!" :
+                    messageType === "feedback" ? "Thank you for your feedback!" : ""}
                     </Text>
                 </View>
-            )}
+                )}
+
+                {feedbackMessageVisible && (
+                <View style={styles.messageContainer}>
+                    <Text style={styles.messageText}>Thank you for your feedback!</Text>
+                </View>
+                )
+            }
             <TouchableOpacity style={styles.infoButton} onPress={() => setShowTutorial(true)}>
                 <Ionicons name={info ? 'close' : 'information-circle'} size={24} color="white" />
             </TouchableOpacity>

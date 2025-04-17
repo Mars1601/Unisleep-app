@@ -71,6 +71,7 @@ export default function BottomNavigation() {
   const [info, setInfo] = useState(false);
   const [showTutorial, setShowTutorial] = useState(true); 
   const [showFeedback, setShowFeedback] = useState(false);
+  const [feedbackMessageVisible, setFeedbackMessageVisible] = useState(false);
 
   useEffect(() => {
     const autoLogin = async () => {
@@ -116,7 +117,12 @@ export default function BottomNavigation() {
   }, [])
 
   if (showFeedback) { 
-    return <FeedbackScreen setShowFeedback={setShowFeedback}/>;
+    return (
+      <FeedbackScreen 
+        setShowFeedback={setShowFeedback}
+        setFeedbackMessageVisible={setFeedbackMessageVisible}
+      />
+    );
   }
 
   return (
@@ -166,6 +172,8 @@ export default function BottomNavigation() {
           info={info}
           setInfo={setInfo}
           setShowTutorial={setShowTutorial}
+          feedbackMessageVisible={feedbackMessageVisible}
+          setFeedbackMessageVisible={setFeedbackMessageVisible}
         />
       )}
     </Tab.Screen>

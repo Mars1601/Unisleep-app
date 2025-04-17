@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ImageBackground } from "react-native";
 import styles from "../screencss/FeedbackScreen.styles";
 import API from "../API.mjs";
-const FeedbackPage = ({setShowFeedback}) => {
+const FeedbackPage = ({ setShowFeedback, setFeedbackMessageVisible }) => {
     const questions = [
         "1. In the morning do you feel rested and ready to face the day?",
         "2. How satisfied you feel with your average hours of sleep?",
@@ -23,28 +23,31 @@ const FeedbackPage = ({setShowFeedback}) => {
 
     const handleSubmit = async () => {
         try {
-            console.log("Ratings:", ratings);
-            console.log("Type check:", ratings.map((r, i) => ({ i, value: r, type: typeof r })));
-            await API.addFeedback(ratings);
-            setShowMessage(true);
-        
-            const config = await API.getConfiguration();
-            console.log("Config prima della modifica:", config);
-        
-            await API.editConfiguration({
-                power_nap_notification: config.power_nap_notification,
-                feedback_notification: 0,
-            });
-            setTimeout(() => {
-                setShowMessage(false);
-                setShowFeedback(false); 
-            }, 1000);
+          await API.addFeedback(ratings);
+          const config = await API.getConfiguration();
+      
+          await API.editConfiguration({
+            power_nap_notification: config.power_nap_notification,
+            feedback_notification: 0,
+          });
+      
+          setShowFeedback(false); // Chiude la schermata
+      
+          // Mostra il messaggio in Home
+          setTimeout(() => {
+            if (typeof setFeedbackMessageVisible === 'function') {
+              setFeedbackMessageVisible(true);
+              setTimeout(() => {
+                setFeedbackMessageVisible(false);
+              }, 2000); // Nascondi dopo 2s
+            }
+          }, 100);
+      
         } catch (error) {
           console.error("Errore nel submit:", error);
         }
-      };      
+    };
     
-
     return(
         
         <View style={styles.container}>
