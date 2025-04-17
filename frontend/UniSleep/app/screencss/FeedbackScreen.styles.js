@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
         fontSize: 18,
         marginBottom: 0,
     },
-    starsContainer: {
+    emojiContainer: {
         flexDirection: "row", 
         gap: 10, 
         backgroundColor: "#f8f9fa",

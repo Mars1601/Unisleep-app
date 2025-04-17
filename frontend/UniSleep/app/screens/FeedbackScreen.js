@@ -4,13 +4,13 @@ import styles from "../screencss/FeedbackScreen.styles";
 import API from "../API.mjs";
 const FeedbackPage = ({setShowFeedback}) => {
     const questions = [
-        "1. Do you wake up feeling rested and refreshed?",
-        "2. How many hours of sleep do you usually get per night?",
-        "3. How often do you experience difficulty falling asleep?",
-        "4. How do you feel after power nap?",
-        "5. How satisfied are you with our app?",
-        "6. How easy was it to use?",
-        "7. Would you recommend it to others?",
+        "1. In the morning do you feel rested and ready to face the day?",
+        "2. How satisfied you feel with your average hours of sleep?",
+        "3. Do you fall asleep easily?",
+        "4. How do you feel after the power naps?",
+        "5. During the various tasks of the day, are you able to stay focused on what you are doing?",
+        "6. Does the sleep routine proposed by the application generally meet your habits and needs?",
+        "7. Was the app helpful in keeping track of your daily sleep hours?",
         
     ];
     const [ratings, setRatings] = useState(Array(questions.length).fill(0));
@@ -84,16 +84,22 @@ const FeedbackPage = ({setShowFeedback}) => {
                 <View style={styles.questionCard}>
                 {questions.map((question, index) => (
                     <View key={index}>
-                    <View key={index} style={styles.questionContainer}>
-                        <Text style={styles.questionText}>{question}</Text>
-                        <View style={styles.starsContainer}>
-                            {[1,2,3,4,5].map((star)=> (
-                                <TouchableOpacity key={star} onPress={() => handleRating(index,star)}>
-                                    <Text style={styles.star}>
-                                        {ratings[index] >= star ? "★" : "☆"}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
+                        <View key={index} style={styles.questionContainer}>
+                            <Text style={styles.questionText}>{question}</Text>
+                            <View style={styles.emojiContainer}>
+                                {[1,2,3,4,5].map((level) => {
+                                    const emoji = ["😞","😕","😐","😊","😍"][level - 1];
+                                    return (
+                                    <TouchableOpacity key={level} onPress={() => handleRating(index, level)}>
+                                        <Text style={[
+                                        styles.star,
+                                        { opacity: ratings[index] === level ? 1 : 0.4 }
+                                        ]}>
+                                        {emoji}
+                                        </Text>
+                                    </TouchableOpacity>
+                                    );
+                                })}
                             </View>
                         </View>
                         {index < questions.length - 1 && <View style={styles.divider} />}
