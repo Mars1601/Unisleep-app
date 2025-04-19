@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   
   container: {
     flex: 1, 
-    backgroundColor: '#F0E8B9', 
+    backgroundColor: 'transparent',
     padding: 20,
     justifyContent: 'center',
     alignItems: 'center'
@@ -410,6 +410,12 @@ deleteRoutineButtonText: {
       fontSize: 18,
       fontWeight: 'bold',
       textAlign: 'center',
+  },
+  tutorialImage: {
+    width: '100%',
+    height: 300,
+    marginVertical: 20,
+    borderRadius: 12,
   },
 
 });

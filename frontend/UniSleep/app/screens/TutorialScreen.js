@@ -1,14 +1,38 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ImageBackground} from 'react-native';
 import styles from '../screencss/HomeScreen.styles';
 
 const tutorialSteps = [
-    'Welcome to UniSleep! This app helps you track your sleep and daily activities.',
-    'On the main screen, you can view your sleep quality and ongoing activities.',
-    'In the calendar screen, your activities will be displayed by day.',
-    'You can add new activities by tapping the + button at the bottom right.',
-    'To view detailed information about an activity, just tap it in the list.',
-    'Now you are ready to use UniSleep!'
+    {    
+        text: 'Welcome to UniSleep! This app helps you track your sleep and daily activities.',
+    },
+    {
+        text: 'On the main screen, you can view your sleep quality and ongoing activities.\nThe sleep quality is based on the data collected by the Smartwatch during the hours of sleep and on the duration of the rest.',
+        image: require('../../assets/images/Screenshot_1744969004.png')
+    },
+    {
+        text: 'In the calendar screen, your activities will be displayed by day.\nYou can add new activities by tapping the + button at the bottom right.',
+        image: require('../../assets/images/WhatsApp Image 2025-04-19 at 10.33.27.jpeg')
+    },
+    {
+        text: 'Fill in the details to create a new activity: description, time, date, category and repetition.',
+        image: require('../../assets/images/Screenshot_1744969025.png')
+    },
+    {
+        text: 'Tap on an activity to see its full details.\nFrom here, you can also edit or delete it using the buttons below.',
+        image: require('../../assets/images/Screenshot_1744969014.png')
+    },
+    {
+        text: 'The light blue activities are suggested by the app to improve your daily routine and sleep quality',
+        image: require('../../assets/images/WhatsApp Image 2025-04-19 at 10.33.28.jpeg')
+    },
+    {
+        text: 'Record each suggested activity as completed, partially done, or not done.',
+        image: require('../../assets/images/Screenshot_1744971091.png')
+    },
+    {
+        text: 'Now you are ready to use UniSleep!'
+    }
 ];
 
 export default function TutorialScreen({ onFinish }) {
@@ -29,14 +53,27 @@ export default function TutorialScreen({ onFinish }) {
     }
 
     return (
-        <View style={styles.container}>
+        <ImageBackground
+        source={require('../../assets/images/BackGround.jpg')}
+        style={styles.container}
+        resizeMode="cover"
+        >
             <TouchableOpacity style={styles.closeTutorialButton} onPress={onFinish}>
                 <Text style={styles.homeButtonText}>X</Text>
             </TouchableOpacity>
 
             <View style={styles.tutorialBox}>
                 <Text style={styles.tutorialTitle}>Tutorial</Text>
-                <Text style={styles.tutorialText}>{tutorialSteps[currentStep]}</Text>
+                {tutorialSteps[currentStep].image && (
+                    <Image
+                        source={tutorialSteps[currentStep].image}
+                        style={styles.tutorialImage}
+                        resizeMode="contain"
+                    />
+                )}
+                <Text style={styles.tutorialText}>
+                    {tutorialSteps[currentStep].text}
+                </Text>
 
                 <View style={styles.buttonContainer}>
                     { currentStep > 0 && (
@@ -51,7 +88,7 @@ export default function TutorialScreen({ onFinish }) {
                     </TouchableOpacity>
                 </View>
             </View>
-        </View>
+        </ImageBackground>
     );
 }
     
