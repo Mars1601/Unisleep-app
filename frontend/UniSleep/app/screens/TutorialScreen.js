@@ -76,14 +76,16 @@ export default function TutorialScreen({ onFinish }) {
                 </Text>
 
                 <View style={styles.buttonContainer}>
-                    { currentStep > 0 && (
+                    { currentStep > 0 ? (
                         <TouchableOpacity style={styles.navButton} onPress={handleBack}>
-                            <Text style={styles.navButtonText}>← Back</Text>
-                        </TouchableOpacity>
+                            <Text style={styles.navButtonText}>« Back</Text>
+                        </TouchableOpacity> 
+                    ) : (
+                        <View style={styles.nav} /> 
                     )}
-                    <TouchableOpacity style={styles.navButton} onPress={handleNext}>
+                    <TouchableOpacity style={styles.navButton1} onPress={handleNext}>
                         <Text style={styles.navButtonText}>
-                            {currentStep < tutorialSteps.length - 1 ? 'Next →' : 'Finish'}
+                            {currentStep < tutorialSteps.length - 1 ? 'Next »' : 'Finish'}
                         </Text>
                     </TouchableOpacity>
                 </View>
