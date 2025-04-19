@@ -301,19 +301,21 @@ const RoutineScreen = ({ refresh, setRefresh, navigation }) => {
           <View style={[styles.rightSection, isPast ? { opacity: 0.9 } : null]}>
             {isSuggestedActivity && isFinished && (
               <>
-                <Status
-                  activityId={item.id}
-                  userId={item.user_id}
-                  onStatusUpdate={(id, statusData) => handleStatusUpdate(id, statusData)}
-                  initialStatus={
-                    item.check === 'Yes' ? 'completed' :
-                      item.check === 'No' ? 'not_done' :
-                        item.check === 'Partially' ? 'partial' :
-                          ''
-                  }
-                />
+              <View style={{ marginTop: 13 }}>
+                  <Status
+                    activityId={item.id}
+                    userId={item.user_id}
+                    onStatusUpdate={(id, statusData) => handleStatusUpdate(id, statusData)}
+                    initialStatus={
+                      item.check === 'Yes' ? 'completed' :
+                        item.check === 'No' ? 'not_done' :
+                          item.check === 'Partially' ? 'partial' :
+                            ''
+                    }
+                  />
+                </View>
                 {item.check === 'Partially' && item.effective_start_time && item.effective_end_time && (
-                  <Text style={{ fontSize: 9.5, color: '#555', position: 'absolute', bottom: -15 }}>
+                  <Text style={{ fontSize: 9.5, color: '#555', marginTop: 6 }}>
                     Effective time: {moment(item.effective_start_time).format("HH:mm")} - {moment(item.effective_end_time).format("HH:mm")}
                   </Text>
                 )}
