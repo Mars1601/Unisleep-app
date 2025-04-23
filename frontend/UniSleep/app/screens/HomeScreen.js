@@ -426,8 +426,7 @@ const HomeScreen = ({
                             ) : currentActivity?.category ? (
                                 <>
                                     <Text style={styles.time}>
-                                        {moment(currentActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} -
-                                        {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+                                        {moment(currentActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(currentActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
                                     </Text>
                                     <Text style={styles.name}>
                                         {currentActivity.category === "sleeping_time" ? (
@@ -490,8 +489,7 @@ const HomeScreen = ({
                             ) : nextActivity?.category ? (
                                 <>
                                     <Text style={styles.time}>
-                                        {moment(nextActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} -
-                                        {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
+                                        {moment(nextActivity.start_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")} - {moment(nextActivity.end_time, "YYYY-MM-DDTHH:mm:ss").format("HH:mm")}
                                     </Text>
                                     <Text style={styles.name}>
                                         {nextActivity.category === "sleeping_time" ? (

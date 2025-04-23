@@ -14,6 +14,7 @@ const FeedbackPage = ({ setShowFeedback, setFeedbackMessageVisible }) => {
         
     ];
     const [ratings, setRatings] = useState(Array(questions.length).fill(0));
+    const [showIntro, setShowIntro] = useState(true);
     const [showMessage, setShowMessage] = useState(false);
     const handleRating = (index, value) => {
         const newRatings = [...ratings];
@@ -55,68 +56,122 @@ const FeedbackPage = ({ setShowFeedback, setFeedbackMessageVisible }) => {
                     <View style={styles.messageContainer}>
                         <Text style={styles.messageText}>Thank you for your feedback!</Text>
                     </View>
-                ) : (
-            <>
-            <ImageBackground 
-      source={require('../../assets/images/BackGround.jpg')} 
-      style={styles.background}
-      resizeMode="cover" // o 'contain', 'stretch', 'repeat'
-    >
-            <TouchableOpacity style={styles.closeButton} onPress={async()=>{
-                try{
-                    const config = await API.getConfiguration();
-                    await API.editConfiguration({
-                        "power_nap_notification": config.power_nap_notification,
-                        "feedback_notification": 0
-                    })
-                    setShowFeedback(false)
-                }catch (error) {
-                    console.error("Error fetching config:", error);
-                }
-            }}   
-        >
-                <Text style={styles.closeButtonText}>X</Text>
-            </TouchableOpacity>
-
-            <ScrollView style={styles.content}>
-                <View style={styles.header}>
-                    <Text style={styles.headerText}>Feedback</Text>
-                    <View style={styles.placeholder} />
-                </View>
-                <View style={styles.contentContainer}>
-                <View style={styles.questionCard}>
-                {questions.map((question, index) => (
-                    <View key={index}>
-                        <View key={index} style={styles.questionContainer}>
-                            <Text style={styles.questionText}>{question}</Text>
-                            <View style={styles.emojiContainer}>
-                                {[1,2,3,4,5].map((level) => {
-                                    const emoji = ["😞","😕","😐","😊","😍"][level - 1];
-                                    return (
-                                    <TouchableOpacity key={level} onPress={() => handleRating(index, level)}>
-                                        <Text style={[
-                                        styles.star,
-                                        { opacity: ratings[index] === level ? 1 : 0.4 }
-                                        ]}>
-                                        {emoji}
-                                        </Text>
-                                    </TouchableOpacity>
-                                    );
-                                })}
+                ) : (showIntro ? (
+                    <ImageBackground 
+                        source={require('../../assets/images/BackGround.jpg')} 
+                        style={styles.background}
+                        resizeMode="cover" // o 'contain', 'stretch', 'repeat'
+                    >
+                        <TouchableOpacity style={styles.closeButton} onPress={async () => {
+                            try {
+                                const config = await API.getConfiguration();
+                                await API.editConfiguration({
+                                power_nap_notification: config.power_nap_notification,
+                                feedback_notification: 0,
+                                });
+                                setShowFeedback(false);
+                            } catch (error) {
+                                console.error("Error updating config on close:", error);
+                            }
+                            }}>
+                            <Text style={styles.closeButtonText}>X</Text>
+                        </TouchableOpacity>
+                        <View style={styles.contentContainer}>
+                            <View style={styles.feedbackBox}>
+                                <Text style={[styles.headerText, { fontSize: 20, marginBottom: 40, color: "#000", textAlign: "center" }]}>
+                                Would you like to compile your weekly feedback?
+                                </Text>
+                                <View style={styles.buttonContainer}>
+                                <TouchableOpacity
+                                    style={[styles.navButton]}
+                                    onPress={async () => {
+                                    try {
+                                        const config = await API.getConfiguration();
+                                        await API.editConfiguration({
+                                        power_nap_notification: config.power_nap_notification,
+                                        feedback_notification: 0,
+                                        });
+                                        setShowFeedback(false);
+                                    } catch (error) {
+                                        console.error("Error updating config on remind later:", error);
+                                    }
+                                    }}
+                                >
+                                    <Text style={styles.navButtonText}>Remind me later</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={[styles.navButton1]}
+                                    onPress={() => setShowIntro(false)} 
+                                >
+                                    <Text style={[styles.navButtonText, ]}>Yes</Text>
+                                </TouchableOpacity>
+                                </View>
                             </View>
                         </View>
-                        {index < questions.length - 1 && <View style={styles.divider} />}
-                    </View>
-                ))}
-                <TouchableOpacity onPress={handleSubmit} style={styles.button}>
-                    <Text style={styles.buttonText}>Send</Text>
+                    </ImageBackground>
+                  ) : (
+        
+            <ImageBackground 
+                    source={require('../../assets/images/BackGround.jpg')} 
+                    style={styles.background}
+                    resizeMode="cover" // o 'contain', 'stretch', 'repeat'
+                >
+                <TouchableOpacity style={styles.closeButton} onPress={async()=>{
+                    try{
+                        const config = await API.getConfiguration();
+                        await API.editConfiguration({
+                            "power_nap_notification": config.power_nap_notification,
+                            "feedback_notification": 0
+                        })
+                        setShowFeedback(false)
+                    }catch (error) {
+                        console.error("Error fetching config:", error);
+                    }
+                }}   
+            >
+                    <Text style={styles.closeButtonText}>X</Text>
                 </TouchableOpacity>
-                </View>
-                </View>
-            </ScrollView>
-            </ImageBackground>
-        </>
-                )}
+    
+                <ScrollView style={styles.content}>
+                    <View style={styles.header}>
+                        <Text style={styles.headerText}>Feedback</Text>
+                        <View style={styles.placeholder} />
+                    </View>
+                    <View style={styles.contentContainer}>
+                    <View style={styles.questionCard}>
+                    {questions.map((question, index) => (
+                        <View key={index}>
+                            <View key={index} style={styles.questionContainer}>
+                                <Text style={styles.questionText}>{question}</Text>
+                                <View style={styles.emojiContainer}>
+                                    {[1,2,3,4,5].map((level) => {
+                                        const emoji = ["😞","😕","😐","😊","😍"][level - 1];
+                                        return (
+                                        <TouchableOpacity key={level} onPress={() => handleRating(index, level)}>
+                                            <Text style={[
+                                            styles.star,
+                                            { opacity: ratings[index] === level ? 1 : 0.4 }
+                                            ]}>
+                                            {emoji}
+                                            </Text>
+                                        </TouchableOpacity>
+                                        );
+                                    })}
+                                </View>
+                            </View>
+                            {index < questions.length - 1 && <View style={styles.divider} />}
+                        </View>
+                    ))}
+                    <TouchableOpacity onPress={handleSubmit} style={styles.button}>
+                        <Text style={styles.buttonText}>Send</Text>
+                    </TouchableOpacity>
+                    </View>
+                    </View>
+                </ScrollView>
+            </ImageBackground> 
+        ))}
+                  
+            
         </View>
     )
 }
