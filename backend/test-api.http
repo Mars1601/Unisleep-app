@@ -147,9 +147,9 @@ Content-Type: application/json
 
 {
   "category": "sleeping_time", 
-  "date": "2025-04-15", 
-  "start_time": "2025-04-16T00:00:00", 
-  "end_time": "2025-04-16T08:00:00", 
+  "date": "2025-04-22", 
+  "start_time": "2025-04-23T00:00:00", 
+  "end_time": "2025-04-23T08:00:00", 
   "check": null
 }
 ###
@@ -162,9 +162,9 @@ Content-Type: application/json
 
 {
   "category": "sleeping_time", 
-  "date": "2025-04-16", 
-  "start_time": "2025-04-17T00:00:00", 
-  "end_time": "2025-04-17T08:00:00", 
+  "date": "2025-04-21", 
+  "start_time": "2025-04-22T00:00:00", 
+  "end_time": "2025-04-22T08:00:00", 
   "check": null
 }
 ###
@@ -177,9 +177,9 @@ Content-Type: application/json
 
 {
   "category": "coffee", 
-  "date": "2025-04-16", 
-  "start_time": "2025-04-16T10:00:00", 
-  "end_time": "2025-04-16T10:10:00", 
+  "date": "2025-04-22", 
+  "start_time": "2025-04-22T10:00:00", 
+  "end_time": "2025-04-22T10:10:00", 
   "check": null
 }
 ###
@@ -192,9 +192,9 @@ Content-Type: application/json
 
 {
   "category": "power_nap", 
-  "date": "2025-04-16", 
-  "start_time": "2025-04-16T14:00:00", 
-  "end_time": "2025-04-16T14:45:00:00", 
+  "date": "2025-04-22", 
+  "start_time": "2025-04-22T14:00:00", 
+  "end_time": "2025-04-22T14:45:00:00", 
   "check": null
 }
 
@@ -207,12 +207,12 @@ POST http://localhost:3001/api/activities
 Content-Type: application/json
 
 {
-    "category": "lecture",
-    "date": "2025-04-16",
-    "start_time": "2025-04-16T18:38:00",
-    "end_time": "2025-04-16T19:30:00",
+    "category": "sport",
+    "date": "2025-04-22",
+    "start_time": "2025-04-22T20:00:00",
+    "end_time": "2025-04-22T22:00:00",
     "repetition": "never",
-    "description": "Lezione HCI"
+    "description": "Gym"
     
 }
 ###
@@ -229,6 +229,17 @@ Content-Type: application/json
 # 7. È iniziato lo Usability Test, dopo che l’utente ha terminato il task 4 
 # (Eliminazione di una singola attività tra quelle ripetute “Analysis 1” del lunedì della prossima settimana), 
 # settare la power-nap notification a 1 così da far ricevere la notifica all’utente.
+
+#API Users
+## Login
+POST http://localhost:3001/api/sessions HTTP/1.1
+content-type: application/json
+
+{
+  "username": "user1",
+  "password": "user1"
+}
+###
 
 ### Setting power-nap notification
 PUT http://localhost:3001/api/configuration

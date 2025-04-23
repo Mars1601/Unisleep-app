@@ -361,15 +361,16 @@ deleteRoutineButtonText: {
     fontSize: 18,
     textAlign: 'center',
 },
-  buttonContainer: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      width: '80%',
-  }
+buttonContainer: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  width: '90%',
+  gap: 10,
+}
   ,
   navButton: {
     marginTop: 15,
-    marginRight: 15,
+    marginLeft: 10,
     borderRadius: 25,
     paddingVertical: 8,
     paddingHorizontal: 35,
@@ -379,7 +380,7 @@ deleteRoutineButtonText: {
 },
   navButton1: {
     marginTop: 15,
-    marginLeft: -8,
+    marginRight: 10,
     fontSize: 20,
     paddingVertical: 8,
     paddingHorizontal: 35,
@@ -406,7 +407,7 @@ deleteRoutineButtonText: {
   },
   closeTutorialButton: {
     position: 'absolute',
-    top: 21, 
+    top: 10, 
     right: 6,
     zIndex: 1000,
     backgroundColor: 'transparent', 
