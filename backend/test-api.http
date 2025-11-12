@@ -147,9 +147,9 @@ Content-Type: application/json
 
 {
   "category": "sleeping_time", 
-  "date": "2025-04-22", 
-  "start_time": "2025-04-23T00:00:00", 
-  "end_time": "2025-04-23T08:00:00", 
+  "date": "2025-06-29", 
+  "start_time": "2025-06-30T00:00:00", 
+  "end_time": "2025-06-30T08:00:00", 
   "check": null
 }
 ###
@@ -162,9 +162,9 @@ Content-Type: application/json
 
 {
   "category": "sleeping_time", 
-  "date": "2025-04-21", 
-  "start_time": "2025-04-22T00:00:00", 
-  "end_time": "2025-04-22T08:00:00", 
+  "date": "2025-06-30", 
+  "start_time": "2025-07-01T00:00:00", 
+  "end_time": "2025-07-01T08:00:00", 
   "check": null
 }
 ###
@@ -177,9 +177,9 @@ Content-Type: application/json
 
 {
   "category": "coffee", 
-  "date": "2025-04-22", 
-  "start_time": "2025-04-22T10:00:00", 
-  "end_time": "2025-04-22T10:10:00", 
+  "date": "2025-06-30", 
+  "start_time": "2025-06-30T10:00:00", 
+  "end_time": "2025-06-30T10:10:00", 
   "check": null
 }
 ###
@@ -192,9 +192,9 @@ Content-Type: application/json
 
 {
   "category": "power_nap", 
-  "date": "2025-04-22", 
-  "start_time": "2025-04-22T14:00:00", 
-  "end_time": "2025-04-22T14:45:00:00", 
+  "date": "2025-06-30", 
+  "start_time": "2025-06-30T14:00:00", 
+  "end_time": "2025-06-30T14:45:00", 
   "check": null
 }
 
@@ -208,9 +208,9 @@ Content-Type: application/json
 
 {
     "category": "sport",
-    "date": "2025-04-22",
-    "start_time": "2025-04-22T20:00:00",
-    "end_time": "2025-04-22T22:00:00",
+    "date": "2025-06-30",
+    "start_time": "2025-06-30T10:00:00",
+    "end_time": "2025-06-30T12:30:00",
     "repetition": "never",
     "description": "Gym"
     
